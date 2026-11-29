@@ -2,6 +2,13 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.0.1, 30 November 2026
+
+### Added
+
+- Wizard: a round **×** button takes an answer back, and what it answered is open again. On a grouped card it sits after each answered row's pen, so a row can go back to unanswered; the line over the rows says so. On other questions it sits beside the answer you picked, left of its pen, on a follow-up's answer, and on an answer you typed. A ranking or a number has it beside Recorded, and keeps your order or value, ready to record again. A bracket keeps Run it again.
+- Wizard: taking an answer back keeps its note, and stays on the question. A napping companion wakes for it, and says nothing about it.
+
 ## Wizard 1.0.0 and skill 1.0.0, 29 November 2026
 
 Version 1.0: the fixes chosen in UX Findings, Round 1, from the methodical UX inspection of every journey through the wizard.
