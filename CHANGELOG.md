@@ -2,6 +2,38 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.0.0 and skill 1.0.0, 29 November 2026
+
+Version 1.0: the fixes chosen in UX Findings, Round 1, from the methodical UX inspection of every journey through the wizard.
+
+### Added
+
+- Wizard: a first visit says what the wizard is for, in three steps on the first card: get a round (Claude writes one when you ask it to send your open decisions through the Decision Wizard), load it, and hand it back.
+- Wizard: a copy button beside a folder's path, in the question that asks you to connect it. The path goes to the clipboard, ready for the folder picker's address bar, and the button shows a check once it's copied.
+- Wizard: coming back to a round partway, a toast says where you are and how many questions are still open, such as "Back at C2, Error message tone. 5 of 7 questions still open." It shows when you open the round from Load, and when the page opens after you've been away longer than a nap.
+- Wizard: a ranking moved away from the recommended order names that order in words, with Use this order to put it back.
+- Wizard: the progress bar is a progress bar to a screen reader, named by where you are and how many are answered. Its flags and hat say their names when the mouse rests on them.
+
+### Changed
+
+- Wizard: "No round loaded" is said once, on the card. The header line says what the wizard does, the question list steps aside until a round is loaded, and Load's empty list says what it will hold.
+- Wizard: Load shows Projects once a round names a project or a folder is connected.
+- Wizard: in a grouped table, a row's picked answer is filled green with a check, and Continue is a plain button until a row is answered. Once a row is answered, the bar under the card says Next instead of Skip: stays open.
+- Wizard: a popup is titled by what it holds: Show the provider comparison opens The provider comparison.
+- Wizard: the summary's bar fills by the share answered, and its line says that questions you leave open go back marked open. Reset all is now Clear answers, a plain red word set apart from Save round, the same name its question uses. A brainstorm's is Clear brainstorm.
+- Wizard: a round's project is named first and its folder second, by the folder's own name, in the chip above the question, the summary, the question that asks you to connect the folder, and the Loaded toast. A folder that holds other projects' rounds says so where you connect it.
+- Wizard: in a brainstorm, the bar's buttons say where they go, such as "On to White's question" or "Back to Blue's question", apart from the chat's own Back and Next question. The topic's context starts folded, and on a computer the chat fits the window below where it starts, down to 240 px, so its answer box is in view. The list beside the cards fades where it's cut while more of it is below.
+- Wizard: in Options, one Add a companion button offers From a folder, Make one, and the companions folder, in place of Add, Create, and Pick a folder. Hiding Quill or Swoop sits behind the more button beside the companion you chose, as "Hide Quill from this list".
+- Wizard: in the companion builder, the ring on each moment says it's a pose ("greet pose"), with a tip on what it shows.
+- Wizard: the companion's opening lines end when you move to another question. An opener, such as the late-night one, is said once in three hours instead of on every round, and the line just said for a moment isn't picked again next time, even after the page reloads. A round you come back to partway is greeted with how many questions are left and the time they may take.
+- Wizard: one name for each action: Load a round, Save round, Clear answers, Connect folder (Connect a folder in Load, before a project is named), Mark as answered, and Question in place of Issue on the bar, in the summary, and in the hints.
+- Skill: tells the user to connect the folder rather than pick it, and says that a popup's title drops a leading Show.
+
+### Fixed
+
+- Wizard: on a phone, after you answer, the next question opens at its top instead of scrolled past its question and context. Back does the same, and so does each step of a brainstorm.
+- Wizard: the Loaded toast, and every other toast, sits above Back, Skip, and Finish now instead of over them.
+
 ## Wizard 0.15.2, 27 November 2026
 
 ### Fixed
