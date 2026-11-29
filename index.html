@@ -249,6 +249,23 @@ button{font-family:inherit}
 .opnote:hover{border-color:var(--green2);color:var(--ink)}
 .opnote.has{border-style:solid;border-color:var(--gold);color:var(--amber);background:var(--gold-soft);opacity:1}
 .opnote:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* Clear: a round button beside the pen that takes an answer back. On an option it sits left of the pen, on a typed
+   answer where the pen would be, on a grouped row after the row's pen. */
+.aclear{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1.5px dashed var(--line);border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;vertical-align:middle;transition:opacity .12s,border-color .12s,color .12s}
+.aclear svg{width:calc(13px*var(--fs));height:calc(13px*var(--fs))}
+.aclear:hover{border-style:solid;border-color:var(--red);color:var(--red)}
+.aclear:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.aclear.off{visibility:hidden}
+.owrap>.aclear{position:absolute;inset-inline-end:49px;top:50%;transform:translateY(-50%);width:34px;height:34px;background:var(--card);opacity:.75}
+.owrap:hover>.aclear,.owrap>.aclear:focus-visible{opacity:1}
+.ocards .owrap>.aclear{top:auto;bottom:9px;transform:none}
+.owrap.clr>.opt{padding-inline-end:96px}
+.owrap.cwrap>.opt{padding-inline-end:14px}
+.owrap.cwrap.clr>.opt{padding-inline-end:54px}
+.owrap.cwrap>.aclear{inset-inline-end:9px}
+.recline{display:flex;align-items:center;gap:8px;margin:6px 0 12px}
+.recline .recorded{margin:0}
+.recline .aclear{width:28px;height:28px}
 .fups{margin-top:20px;padding-top:16px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:20px}
 .fuphead{font-size:calc(13.5px*var(--fs));color:var(--muted)}
 .fuphead b{color:var(--ink)}
@@ -279,6 +296,8 @@ button{font-family:inherit}
 .btable.stack .bops{text-align:left;white-space:normal;padding-bottom:6px}
 .btable.stack .bopt{margin:4px 6px 0 0}
 .btable.stack .bpen{margin:4px 0 0 2px}
+.bops .aclear{margin-left:6px}
+.btable.stack .bops .aclear{margin:4px 0 0 4px}
 .bopt{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:calc(13.5px*var(--fs));font-weight:600;cursor:pointer;margin-left:6px}
 .bopt:hover{border-color:var(--green2)}
 .bopt.sel{border-color:var(--green);background:var(--green);color:var(--bg);font-weight:700}
@@ -894,7 +913,7 @@ img.mimg.pix{image-rendering:pixelated}
   .btable td,.btable th{border-bottom:none;padding:10px 12px}
   .bl{width:auto}
   .bops{text-align:left;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:2px}
-  .bopt,.bpen{margin-left:0}
+  .bopt,.bpen,.bops .aclear{margin-left:0}
   .head-meta,.hbtn .hlab{display:none}
   h1{white-space:normal;overflow-wrap:anywhere}
   .hbtn{padding:0 10px}
@@ -1699,7 +1718,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.0.0";
+var WIZARD_VERSION = "1.0.1";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -2598,7 +2617,7 @@ function optionsHTML(opts, saved, act, fattr, rec, labId){
   for(var i=0;i<opts.length;i++){
     var lab = optLabel(opts[i]), sel = saved && saved.status === "picked" && saved.answer === lab;
     var isRec = !!(rec && rec.label === lab), why = (isRec && rec.because) ? whyText(rec) : "";
-    h += '<div class="owrap">';
+    h += '<div class="owrap' + (sel ? " clr" : "") + '">';
     if(card){
       var tx = optText(opts[i]);
       h += '<button type="button" class="ocard' + (sel ? " sel" : "") + (isRec ? " rec" : "") + '" data-action="' + act + '" data-i="' + i + '"' + fattr + ' aria-pressed="' + (sel ? "true" : "false") + '">';
@@ -2611,6 +2630,7 @@ function optionsHTML(opts, saved, act, fattr, rec, labId){
       h += '<span class="num">' + (i+1) + '</span><span class="lab" ' + dirA(lab) + '>' + esc(lab) + (why ? '<span class="rwhy" ' + dirA(rec.because) + '>' + esc(why) + '</span>' : '') + '</span>' + (isRec ? hatHTML() : '') + '</button>';
     }
     var nTip = 'Pick "' + lab + '" and add a note' + (SETTINGS.keys && i < 9 ? " (Shift+" + (i+1) + ")" : "");
+    if(sel) h += clearBtn("clear-answer", fattr, false);
     h += '<button type="button" class="opnote' + (sel && hasNote(saved) ? " has" : "") + '" data-action="' + act + '-note" data-i="' + i + '"' + fattr + ' aria-label="' + esc(nTip) + '" title="' + esc(nTip) + '"><span aria-hidden="true">&#9998;</span></button>';
     h += '</div>';
   }
@@ -2620,8 +2640,10 @@ function optionsHTML(opts, saved, act, fattr, rec, labId){
 function customHTML(label, saved, ids, acts, fattr, separate){
   var csel = saved && saved.status === "custom";
   var h = separate ? '<div class="opts ocustom">' : "";
-  h += '<button type="button" class="opt custom' + (csel ? " sel" : "") + '" data-action="' + acts[0] + '"' + fattr + ' aria-pressed="' + (csel ? "true" : "false") + '" aria-expanded="false" aria-controls="' + ids[0] + '">';
+  h += '<div class="owrap cwrap' + (csel ? " clr" : "") + '"><button type="button" class="opt custom' + (csel ? " sel" : "") + '" data-action="' + acts[0] + '"' + fattr + ' aria-pressed="' + (csel ? "true" : "false") + '" aria-expanded="false" aria-controls="' + ids[0] + '">';
   h += '<span class="num" aria-hidden="true">&#9998;</span><span class="lab">' + esc(label || "Custom answer (type it)") + '</span></button>';
+  if(csel) h += clearBtn("clear-answer", fattr, false);
+  h += '</div>';
   h += '<div class="cpanel" id="' + ids[0] + '" style="display:none">';
   h += '<textarea id="' + ids[1] + '"' + (fattr ? ' class="fctext"' + fattr : "") + ' dir="auto" aria-label="Your own answer" placeholder="Type the answer"></textarea>';
   h += '<div class="crow"><button type="button" class="btn" id="' + ids[2] + '" data-action="' + acts[1] + '"' + fattr + ' disabled>Record answer</button>';
@@ -2662,6 +2684,12 @@ ICO.grip = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" 
 ICO.up = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
 ICO.down = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 ICO.chev = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+ICO.x = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+/* The round button that clears an answer. Off, it keeps its place unseen, so a row's buttons don't move when it comes. */
+function clearBtn(act, attrs, off){
+  var tip = "Clear this answer";
+  return '<button type="button" class="aclear' + (off ? " off" : "") + '" data-action="' + act + '"' + attrs + ' aria-label="' + tip + '" title="' + tip + '"' + (off ? ' tabindex="-1" aria-hidden="true"' : '') + '>' + ICO.x + '</button>';
+}
 /* Recommendations: a round can name the option it recommends, with the reason. Wizard recommendations in Options turns them off. */
 function recOf(o){
   if(!SETTINGS.recs || !o || typeof o.recommend !== "string") return null;
@@ -2876,9 +2904,14 @@ function renderSingle(q){
 
 /* Shared pieces for ranking, number, and bracket questions. */
 var rankDrafts = {}, numDrafts = {}, draftIdx = -1, draftKey = null;
-function recordedHTML(a){
+/* A recorded order or number can be cleared beside its badge. A typed answer has its own clear, and a bracket has
+   Run it again. */
+function recordedHTML(a, q){
   if(!a || !done1(a)) return "";
-  return '<div class="recorded">Recorded: ' + (a.status === "custom" ? "custom answer" : a.status === "ranked" ? "ranked" : "picked") + '</div>';
+  var b = '<div class="recorded">Recorded: ' + (a.status === "custom" ? "custom answer" : a.status === "ranked" ? "ranked" : "picked") + '</div>';
+  var t = qType(q);
+  if(a.status === "custom" || (t !== "rank" && t !== "number")) return b;
+  return '<div class="recline">' + b + clearBtn("clear-answer", "", false) + '</div>';
 }
 function recHead(text, dirSrc){ return '<div class="rechead">' + ICO.hat + '<span ' + dirA(dirSrc || text) + '>' + esc(text) + '</span></div>'; }
 function whyTail(why){ return why ? " because " + why : "."; }
@@ -2902,7 +2935,7 @@ function typeTail(q, saved, hint){
 function typeHead(q, a){
   var h = chromeTop(q);
   h += '<div class="qcard">';
-  h += headHTML(q) + (ctxBefore() ? contextHTML(q, q.id, true) : "") + recordedHTML(a);
+  h += headHTML(q) + (ctxBefore() ? contextHTML(q, q.id, true) : "") + recordedHTML(a, q);
   return h;
 }
 
@@ -3231,7 +3264,7 @@ function renderBatch(q){
   h += headHTML(q);
   var pre = ctxBefore();
   if(pre) h += contextHTML(q, q.id, true);
-  h += '<div class="bmeta"><span><b>' + done + '</b> of <b>' + q.items.length + '</b> rows answered</span><span>Pen adds a note on any row</span></div>';
+  h += '<div class="bmeta"><span><b>' + done + '</b> of <b>' + q.items.length + '</b> rows answered</span><span>Pen adds a note on any row, and &times; clears its answer</span></div>';
   h += '<table class="btable">';
   for(var i=0;i<q.items.length;i++){
     var it = q.items[i];
@@ -3247,6 +3280,7 @@ function renderBatch(q){
     }
     var hasC = ia.comment && ia.comment.trim().length > 0;
     h += '<button type="button" class="bpen' + (hasC ? " has" : "") + '" data-action="bpen" data-item="' + esc(it.id) + '" aria-label="' + (hasC ? "Note" : "Add a note") + '"' + bn + ' aria-expanded="' + (show ? "true" : "false") + '" aria-controls="crow-' + esc(it.id) + '"><span aria-hidden="true">&#9998;</span></button>';
+    h += clearBtn("bclear", ' data-item="' + esc(it.id) + '"' + bn, !ia.answer);
     h += '</td></tr>';
     h += '<tr class="bcrow" id="crow-' + esc(it.id) + '" style="' + (show ? "" : "display:none") + '"><td colspan="2"><textarea dir="auto" data-role="bcomment" data-item="' + esc(it.id) + '" aria-label="Note on this row"' + bn + ' placeholder="Note for this row">' + esc(ia.comment || "") + '</textarea></td></tr>';
   }
@@ -3576,6 +3610,54 @@ function bpen(itemId){
   }
   var pen = document.querySelector('#app .bpen[aria-controls="crow-' + String(itemId).replace(/["\\]/g, "\\$&") + '"]');
   if(pen) pen.setAttribute("aria-expanded", hidden ? "true" : "false");
+}
+/* Clear: the round button beside an answer takes it back, and the row, question, or follow-up is open again. A note
+   stays, and so does what you had: a ranking keeps its order and a number its value, ready to record again. Taking an
+   answer back is a choice, so a napping companion wakes for it, but it says nothing about it. */
+function bclear(itemId){
+  var q = cur();
+  if(!q || !isBatch(q)) return;
+  var a = batchState(q), ia = a.items[itemId];
+  if(!ia || !ia.answer) return;
+  var was = q.options.indexOf(ia.answer);
+  delete ia.answer;
+  if(!unitHas(ia)) delete a.items[itemId];
+  state.answers[q.id] = a;
+  markChanged();
+  saveState();
+  if(sleeping) wakeUp();
+  restartNudge();
+  scrollKeep(render);
+  var sel = '#app .bopt[data-item="' + String(itemId).replace(/["\\]/g, "\\$&") + '"]';
+  focusQuiet(document.querySelector(sel + '[data-i="' + Math.max(0, was) + '"]') || document.querySelector(sel));
+  srSay("Cleared. " + batchDone(q) + " of " + q.items.length + " rows answered.");
+  if(GRID || q.items.length > 5) gridShow();
+}
+function clearAnswer(fi){
+  var q = cur();
+  if(!q || isBatch(q) || isHat(q)) return;
+  var f = fi === null ? q : fups(q)[fi];
+  if(!f) return;
+  var prev = state.answers[f.id];
+  if(!done1(prev)) return;
+  var t = qType(q), opts = Array.isArray(f.options) ? f.options.map(optLabel) : [];
+  if(fi === null && t === "rank" && prev.status === "ranked" && Array.isArray(prev.answer)) rankDrafts[q.id] = prev.answer.map(String);
+  if(fi === null && t === "number" && prev.status === "picked" && typeof prev.answer === "number") numDrafts[q.id] = prev.answer;
+  state.answers[f.id] = withNote(prev, { status:"open", answer:"" });
+  noteHold = null;
+  customOpen = false;
+  markChanged();
+  saveState();
+  if(sleeping) wakeUp();
+  restartNudge();
+  scrollKeep(render);
+  var fa = fi === null ? "" : '[data-f="' + fi + '"]', k = prev.status === "picked" ? opts.indexOf(String(prev.answer)) : -1, to = null;
+  if(prev.status === "custom") to = document.querySelector('#app [aria-controls="' + (fi === null ? "cpanel" : "fcp-" + fi) + '"]');
+  else if(t === "rank" && fi === null) to = document.querySelector('#app [data-action="rk-record"]');
+  else if(t === "number" && fi === null) to = document.getElementById("numrec");
+  else if(k !== -1) to = document.querySelector('#app [data-action="' + (fi === null ? "pick" : "fpick") + '"]' + fa + '[data-i="' + k + '"]');
+  focusQuiet(to);
+  srSay(fi === null ? "Answer cleared. This question is open again." : "Answer cleared. This follow-up is open again.");
 }
 function bcomment(itemId, val){
   var q = cur();
@@ -12556,6 +12638,8 @@ document.addEventListener("click", function(ev){
   else if(act === "fpick-note"){ pickNote(parseInt(el.getAttribute("data-f"), 10), parseInt(el.getAttribute("data-i"), 10)); }
   else if(act === "bpick"){ bpick(el.getAttribute("data-item"), parseInt(el.getAttribute("data-i"), 10)); }
   else if(act === "bpen"){ bpen(el.getAttribute("data-item")); }
+  else if(act === "bclear"){ bclear(el.getAttribute("data-item")); }
+  else if(act === "clear-answer"){ clearAnswer(el.hasAttribute("data-f") ? parseInt(el.getAttribute("data-f"), 10) : null); }
   else if(act === "note-toggle"){ toggleNote(el.getAttribute("data-note")); }
   else if(act === "ctx-toggle"){ ctxToggle(el); }
   else if(act === "rk-move"){ rankMove(parseInt(el.getAttribute("data-i"), 10), parseInt(el.getAttribute("data-d"), 10)); }
