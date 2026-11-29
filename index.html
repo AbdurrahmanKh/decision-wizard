@@ -76,6 +76,7 @@ html[data-topbar="bar"] #app .ptop{position:sticky;top:var(--topbar-h,60px);z-in
 
 .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;margin-top:20px}
 #side{position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+#side.more::after{content:"";position:sticky;bottom:-8px;display:block;height:44px;margin:-44px -8px -8px;background:linear-gradient(to bottom,transparent,var(--card) 85%);pointer-events:none}
 .sitem{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:9px;padding:7px 9px;font-size:calc(13.5px*var(--fs));line-height:1.3;cursor:pointer;color:var(--ink)}
 .sitem:hover{background:var(--line2)}
 .sitem.cur{background:var(--green-soft);font-weight:700}
@@ -133,7 +134,7 @@ html[data-topbar="bar"] #app .ptop{position:sticky;top:var(--topbar-h,60px);z-in
 .pfill.first{border-radius:999px 0 0 999px}
 .pfill.first.last{border-radius:999px}
 .pfill.last:not(.first){border-radius:0 999px 999px 0}
-.pflag{position:absolute;bottom:50%;width:12px;height:22px;margin-left:-1px;pointer-events:none}
+.pflag{position:absolute;bottom:50%;width:12px;height:22px;margin-left:-1px;cursor:default}
 .pflag svg{display:block;width:12px;height:22px}
 .pflag .pole{stroke:var(--line)}
 .pflag .cloth{fill:var(--line)}
@@ -141,7 +142,7 @@ html[data-topbar="bar"] #app .ptop{position:sticky;top:var(--topbar-h,60px);z-in
 [data-theme="dark"] .pflag .cloth{fill:#5E5A47}
 .pflag.done .pole{stroke:var(--green)}
 .pflag.done .cloth{fill:var(--green)}
-.phat{position:absolute;bottom:2px;width:26px;height:26px;margin-left:-13px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.phat{position:absolute;bottom:2px;width:26px;height:26px;margin-left:-13px;cursor:default;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .phat svg{display:block;width:26px;height:26px}
 .pchap{font-size:calc(13px*var(--fs));color:var(--muted);white-space:nowrap}
 .pchap b{color:var(--amber);font-weight:700}
@@ -280,7 +281,8 @@ button{font-family:inherit}
 .btable.stack .bpen{margin:4px 0 0 2px}
 .bopt{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:calc(13.5px*var(--fs));font-weight:600;cursor:pointer;margin-left:6px}
 .bopt:hover{border-color:var(--green2)}
-.bopt.sel{border-color:var(--green);background:var(--green-soft);color:var(--green);font-weight:700}
+.bopt.sel{border-color:var(--green);background:var(--green);color:var(--bg);font-weight:700}
+.bopt.sel::before{content:"";display:inline-block;width:.62em;height:.32em;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-.2em) rotate(-45deg);margin-right:7px}
 .bopt:focus-visible,.bpen:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 .bpen{border:1.5px dashed var(--line);background:transparent;color:var(--muted);border-radius:999px;width:32px;height:32px;font-size:calc(14px*var(--fs));cursor:pointer;margin-left:8px;vertical-align:middle}
 .bpen.has{border-color:var(--gold);color:var(--amber);border-style:solid;background:var(--gold-soft)}
@@ -307,12 +309,19 @@ button{font-family:inherit}
 .sumcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin:0 0 16px}
 .sumcard h2{font-family:'Bricolage Grotesque',sans-serif;font-size:calc(26px*var(--fs));font-weight:800;margin-bottom:6px}
 .sumstats{font-size:calc(15.5px*var(--fs));color:var(--muted);margin-bottom:16px}
+.fsteps{list-style:none;counter-reset:fs;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.fsteps li{counter-increment:fs;position:relative;padding-left:36px;font-size:calc(15px*var(--fs));line-height:1.5;color:var(--muted)}
+.fsteps li b{color:var(--ink)}
+.fsteps li::before{content:counter(fs);position:absolute;left:0;top:-1px;width:25px;height:25px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:calc(12.5px*var(--fs));font-weight:800}
 .sumstats b{color:var(--ink)}
 table.sum{width:100%;border-collapse:collapse;font-size:calc(15px*var(--fs))}
 table.sum th{text-align:left;font-size:calc(11.5px*var(--fs));letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1.5px solid var(--line)}
 table.sum td{padding:7px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
 table.sum tr:last-child td{border-bottom:none}
 tr.rowbtn{cursor:pointer}
+.sumclear{margin-left:auto;font:inherit;font-size:calc(14px*var(--fs));font-weight:700;color:var(--red);background:none;border:0;border-radius:6px;padding:8px 4px;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.sumclear:hover{text-decoration-thickness:2px}
+.sumclear:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .sumgo{font:inherit;font-weight:700;color:var(--linkc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .sumgo:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
 tr.rowbtn:hover td{background:var(--line2)}
@@ -632,6 +641,20 @@ body:not(.nomascot) .sidecol.withcomp{max-height:calc(100vh - 94px)}
 .chidden:empty{display:none}
 .cdirname{font-weight:500;color:var(--muted);margin-left:6px;overflow-wrap:anywhere}
 .obtns{display:flex;gap:6px;flex:none}
+.omwrap{position:relative;display:inline-flex}
+.omb{display:inline-flex;align-items:center;gap:6px}
+.omb .hchev{transition:transform .15s}
+.omb[aria-expanded="true"] .hchev{transform:rotate(180deg)}
+.omdots{padding:6px 9px}
+.omenu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:240px;max-width:min(320px,80vw);display:flex;flex-direction:column;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.omi{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:8px 10px;font:inherit;font-size:calc(13.5px*var(--fs));color:var(--ink);cursor:pointer}
+.omi svg{flex:none;margin-top:3px;color:var(--muted)}
+.omi span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.omi b{font-weight:700}
+.omi small{color:var(--muted);font-size:calc(12px*var(--fs));line-height:1.35}
+.omi:hover,.omi:focus-visible{background:var(--line2)}
+.omi:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.omsep{height:1px;background:var(--line);margin:4px 6px}
 img.mimg{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;-webkit-user-drag:none;user-select:none}
 img.mimg.pix{image-rendering:pixelated}
 .mstack{position:relative;display:block;width:100%;height:100%}
@@ -889,7 +912,7 @@ img.mimg.pix{image-rendering:pixelated}
 .rwhy{display:block;margin-top:6px;font-size:calc(14px*var(--fs));line-height:1.45;color:var(--amber);font-weight:500}
 .ocard .rwhy{margin-top:0}
 .bhat{display:inline-flex;vertical-align:-3px;margin:0 6px 0 -4px;color:var(--gold)}
-.bopt.sel .bhat{color:var(--green)}
+.bopt.sel .bhat{color:currentColor}
 .bhat svg{display:block;width:17px;height:17px}
 .bwhy{display:flex;gap:6px;align-items:flex-start;font-size:calc(13px*var(--fs));color:var(--amber);margin-top:4px;line-height:1.45;font-weight:500}
 .bwhy svg{flex:none;width:17px;height:17px;margin-top:0;color:var(--gold)}
@@ -957,6 +980,7 @@ img.mimg.pix{image-rendering:pixelated}
 .pchip svg{flex:none}
 .pchip b{color:var(--ink);font-weight:700;max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pchip .pst{white-space:nowrap}
+.pchip .pfold{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:20ch;margin-left:-3px}
 .pchip.ok svg,.pchip.ok .pst{color:var(--green)}
 .pchip.bad{border-color:var(--red)}
 .pchip.wait{border-color:var(--gold)}
@@ -1082,6 +1106,14 @@ html{scroll-padding-bottom:var(--lift,0px)}
 .nclose:hover{background:var(--line2);color:var(--ink)}
 .nclose:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 .cbox:focus{outline:none}
+.cpathrow{display:flex;align-items:stretch;gap:6px;margin:0 0 14px}
+.cpathrow .cpath{flex:1;min-width:0;margin:0}
+.cpcopy{flex:none;width:38px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--muted);cursor:pointer}
+.cpcopy:hover{color:var(--ink);border-color:var(--green2)}
+.cpcopy:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.cpcopy .cpk,.cpcopy.done .cpc{display:none}
+.cpcopy.done .cpk{display:block}
+.cpcopy.done{color:var(--green);border-color:var(--green)}
 .cpath{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:calc(13px*var(--fs));line-height:1.5;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 [hidden]{display:none!important}
 .skip{position:absolute;left:12px;top:-80px;z-index:100;background:var(--card);color:var(--ink);border:2px solid var(--focus);border-radius:10px;padding:8px 14px;font-weight:700;text-decoration:none}
@@ -1479,7 +1511,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
       <div class="head-meta" id="headmeta"></div>
     </div>
     <button type="button" class="hbtn" id="openbtn" data-action="open-drawer" aria-haspopup="dialog" aria-label="Load a round"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="hlab">Load</span><span class="hbadge" id="loadbadge" hidden></span></button>
-    <button type="button" class="hbtn" id="savebtn" data-action="save" aria-label="Save the round and its answers"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span class="hlab">Save</span></button>
+    <button type="button" class="hbtn" id="savebtn" data-action="save" aria-label="Save round"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span class="hlab">Save</span></button>
     <button type="button" class="icon-btn" id="optsbtn" data-action="open-options" aria-haspopup="dialog" aria-label="Options"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M19.15 10.08 L22.10 10.58 L22.10 13.42 L19.15 13.92 L18.41 15.70 L20.15 18.14 L18.14 20.15 L15.70 18.41 L13.92 19.15 L13.42 22.10 L10.58 22.10 L10.08 19.15 L8.30 18.41 L5.86 20.15 L3.85 18.14 L5.59 15.70 L4.85 13.92 L1.90 13.42 L1.90 10.58 L4.85 10.08 L5.59 8.30 L3.85 5.86 L5.86 3.85 L8.30 5.59 L10.08 4.85 L10.58 1.90 L13.42 1.90 L13.92 4.85 L15.70 5.59 L18.14 3.85 L20.15 5.86 L18.41 8.30Z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
 </header>
@@ -1500,11 +1532,11 @@ html{scroll-padding-bottom:var(--lift,0px)}
               <div class="mmenu" id="mmenu" role="menu" aria-label="Companion menu" aria-describedby="mmtime">
                 <div class="mmtime" id="mmtime" role="none" hidden><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9.5 2.5h5"/></svg> <em class="mtlab">Time on this round</em></span><b></b></div>
                 <button type="button" role="menuitem" data-action="mm-options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M19.15 10.08 L22.10 10.58 L22.10 13.42 L19.15 13.92 L18.41 15.70 L20.15 18.14 L18.14 20.15 L15.70 18.41 L13.92 19.15 L13.42 22.10 L10.58 22.10 L10.08 19.15 L8.30 18.41 L5.86 20.15 L3.85 18.14 L5.59 15.70 L4.85 13.92 L1.90 13.42 L1.90 10.58 L4.85 10.08 L5.59 8.30 L3.85 5.86 L5.86 3.85 L8.30 5.59 L10.08 4.85 L10.58 1.90 L13.42 1.90 L13.92 4.85 L15.70 5.59 L18.14 3.85 L20.15 5.86 L18.41 8.30Z"/><circle cx="12" cy="12" r="3"/></svg><span>Options</span></button>
-                <button type="button" role="menuitem" data-action="mm-load"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Load new question round</span></button>
+                <button type="button" role="menuitem" data-action="mm-load"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Load a round</span></button>
                 <button type="button" role="menuitem" data-action="mm-paste"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 4h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg><span>Paste JSON</span></button>
                 <button type="button" role="menuitem" data-action="mm-sleep"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h7l-7 9h7"/><path d="M13 5h5l-5 6h5"/><path d="M19 15h3l-3 4h3"/></svg><span>Sleep</span></button>
                 <button type="button" role="menuitem" data-action="mm-eta"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>Estimate time left</span></button>
-                <button type="button" role="menuitem" data-action="mm-save"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Save round JSON file</span></button>
+                <button type="button" role="menuitem" data-action="mm-save"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Save round</span></button>
                 <button type="button" role="menuitem" class="mm-main" data-action="mm-copy"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy answers JSON</span></button>
               </div>
               <button type="button" class="mbtn" id="mascotbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="mmenu" aria-label="Companion menu"><span class="mframe" id="mframe"></span></button>
@@ -1543,7 +1575,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
       <div class="ldef"><b>Saved file.</b> What Save writes: the answers JSON (meta and answers, the same as Copy answers JSON) with the whole round under <b>round</b>, so opening it picks up where you left off.</div>
       <div class="ldef"><b>Answers JSON.</b> Answers on their own merge into the round with the same title, or into the open round: matching ids overwrite, and open entries are ignored unless they carry a note. A note comes back as <b>comment</b>.</div>
       <div class="ldef"><b>Backup.</b> What Back up all rounds writes: every round in this browser with its answers, each in the saved-file form, under <b>rounds</b>. Loading a backup adds the rounds that are missing here and brings back the ones the backup has a newer copy of. When a round changed here after the backup was made, the wizard asks whether to keep it.</div>
-      <div class="ldef"><b>Project folders.</b> When a round names its folder, the wizard offers to save your answers into it. Pick the folder once, in Chrome or Edge on a computer, when a round asks or with Connect a project, under the folders button in Load. From then on your answers are written into the round's file as you go, in the saved-file form, and a new round landing in that folder opens by itself, or waits in the list while you are partway through another.</div>
+      <div class="ldef"><b>Project folders.</b> When a round names its folder, the wizard offers to save your answers into it. Connect the folder once, in Chrome or Edge on a computer, when a round asks or with Connect a folder, beside Projects in Load. One folder can hold several projects' rounds; Load lists each round under its project, and the folder goes by its own name. From then on your answers are written into the round's file as you go, in the saved-file form, and a new round landing in that folder opens by itself, or waits in the list while you are partway through another.</div>
       <div class="ldef"><b>The list.</b> Every round stays in this browser, with its answers, until you delete it. The list shows the rounds still to answer. <b>Answered</b>, at its end, holds the rounds with every question answered and the ones you marked as answered; a mark stays in this browser and its backups, never in the round's file, and a new version of the round takes it off. The project buttons above it show one project's rounds at a time, or all of them. A round whose title is already in the list replaces the saved one, and answers to questions that did not change stay.</div>
     </div>
     <div class="ways"><button type="button" class="btn" id="pickbtn" data-action="pick-file"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Choose file</button><button type="button" class="btn sec" id="pastebtn" data-action="paste-clip"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 4h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>Paste JSON</button></div>
@@ -1656,7 +1688,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
       <div class="cmain">
         <div class="cline" id="cline"></div>
         <p id="cmsg"></p>
-        <div class="cpath" id="cpath" dir="ltr" hidden></div>
+        <div class="cpathrow" id="cpathrow" hidden><div class="cpath" id="cpath" dir="ltr"></div><button type="button" class="cpcopy" id="cpcopy" aria-label="Copy the path" title="Copy the path"><svg class="cpc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><svg class="cpk" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div>
         <div class="cstrip" id="cstrip" hidden></div>
         <div class="crow"><button type="button" class="btn sec" id="cno">Cancel</button><button type="button" class="btn danger" id="cyes">Go ahead</button></div>
       </div>
@@ -1667,7 +1699,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "0.15.2";
+var WIZARD_VERSION = "1.0.0";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -2282,13 +2314,24 @@ try{
 function headMeta(){
   var el = document.getElementById("headmeta");
   if(!el) return;
-  el.textContent = (CONFIG.tagline && CONFIG.tagline.length) ? CONFIG.tagline : bsOn() ? (bsOld() ? "A brainstorm made by an older wizard." : bsRound() === 1 ? "A brainstorm, round 1: the hats' questions first, then their suggestions." : "A brainstorm, round 2: the council on every idea, then your order.") : (QUESTIONS.length === 0 ? "No round loaded. Press Load, or drop a round file on the page." : (QUESTIONS.length + " issues. Click to answer; skipped issues stay open."));
+  el.textContent = (CONFIG.tagline && CONFIG.tagline.length) ? CONFIG.tagline : bsOn() ? (bsOld() ? "A brainstorm made by an older wizard." : bsRound() === 1 ? "A brainstorm, round 1: the hats' questions first, then their suggestions." : "A brainstorm, round 2: the council on every idea, then your order.") : (QUESTIONS.length === 0 ? "Answer a round of decisions one question at a time, then hand back your answers." : (QUESTIONS.length + " questions. Click to answer; skipped questions stay open."));
 }
 
+/* The list beside the cards fades at its cut edge while more of it is below, and stops fading at its end. */
+function sideFade(){
+  var el = document.getElementById("side");
+  if(!el) return;
+  var vert = el.scrollHeight - el.clientHeight > 2 && getComputedStyle(el).overflowY !== "visible" && el.clientWidth >= el.scrollWidth - 2;
+  el.classList.toggle("more", vert && el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+  if(!el.dataset.fadeOn){ el.dataset.fadeOn = "1"; el.addEventListener("scroll", sideFade, { passive: true }); }
+}
 function renderSide(){
   var el = document.getElementById("side");
   if(!el) return;
-  if(QUESTIONS.length === 0){ el.innerHTML = '<div class="shead">No round loaded</div>'; return; }
+  setTimeout(sideFade, 0);
+  /* With no round, the card alone says so: the list beside it steps aside. */
+  el.hidden = QUESTIONS.length === 0;
+  if(QUESTIONS.length === 0){ el.innerHTML = ""; return; }
   if(bsOn()){ el.innerHTML = bsSideHTML(); return; }
   var h = "";
   var lastSection = null, secs = roadSections(), si = -1;
@@ -2354,8 +2397,14 @@ function detailHTMLv1(q){
 }
 
 function renderEmpty(){
+  /* A first visit: what the wizard is for, where a round comes from, and what to do with one. */
   var h = '<div class="ptop"></div><div class="sumcard"><h2 tabindex="-1">No round loaded</h2>';
-  h += '<div class="sumstats">Press Load to choose a round file or paste one, or drop a file anywhere on this page. Every round you load stays in this browser, with its answers, until you delete it.</div>';
+  h += '<div class="sumstats">The wizard asks you a round of open decisions one question at a time, with what you need to decide each one right under it.</div>';
+  h += '<ol class="fsteps">';
+  h += '<li><b>Get a round.</b> A round is a file. Ask Claude to send your open decisions through the Decision Wizard, and it writes one for you.</li>';
+  h += '<li><b>Load it.</b> Press Load a round to choose the file or paste it, or drop the file anywhere on this page.</li>';
+  h += '<li><b>Hand it back.</b> When you finish, save the round or copy your answers, and give them to whoever sent it.</li>';
+  h += '</ol>';
   h += '<div class="crow"><button type="button" class="btn" data-action="open-drawer">Load a round</button></div>';
   h += '</div>';
   document.getElementById("app").innerHTML = h;
@@ -2493,7 +2542,7 @@ function chromeTop(q){
   var road = roadHTML();
   var h = '<div class="ptop">';
   h += '<div class="progress prow">' + road.bar;
-  h += road.lab + '<div class="pcount" id="pcount">' + (isHat(q) ? 'Hat ' : 'Issue ') + (state.idx+1) + ' of ' + QUESTIONS.length + '</div>' + TIMER_PILL + '</div>';
+  h += road.lab + '<div class="pcount" id="pcount">' + (isHat(q) ? 'Hat ' : 'Question ') + (state.idx+1) + ' of ' + QUESTIONS.length + '</div>' + TIMER_PILL + '</div>';
   var chip = projectChipHTML();
   if(chip) h += '<div class="chiprow">' + chip + '</div>';
   return h + '</div>';
@@ -2515,13 +2564,18 @@ function roadSections(){
 }
 function roadHTML(){
   var L = QUESTIONS.length, secs = roadSections(), p = function(x){ return Math.round(x * 10000) / 100; };
-  var h = '<div class="ptrack proad">';
+  /* The bar is a progress bar to a screen reader, named by where you are and how much is answered; its flags and hat
+     say their names on hover. */
+  var done = 0, curS = null;
+  secs.forEach(function(c){ done += c.done; if(c.at >= 0) curS = c; });
+  var q = QUESTIONS[state.idx], here = (curS && curS.name ? curS.name + ", " : "") + "question " + (state.idx + 1) + " of " + L + (q ? " (" + q.id + ")" : "");
+  var h = '<div class="ptrack proad" role="progressbar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="' + L + '" aria-valuenow="' + done + '" aria-valuetext="' + esc(here + ". " + done + " of " + L + " answered.") + '">';
   for(var k=0;k<secs.length;k++){
-    var c = secs[k];
+    var c = secs[k], fdone = k > 0 && secs[k - 1].done === secs[k - 1].n;
     if(c.done) h += '<i class="pfill' + (k === 0 ? " first" : "") + (c.start + c.done === L ? " last" : "") + '" style="left:' + p(c.start / L) + '%;width:' + p(c.done / L) + '%"></i>';
-    if(k > 0) h += '<span class="pflag' + (secs[k - 1].done === secs[k - 1].n ? " done" : "") + '" style="left:' + p(c.start / L) + '%">' + ROAD_FLAG + '</span>';
+    if(k > 0) h += '<span class="pflag' + (fdone ? " done" : "") + '" style="left:' + p(c.start / L) + '%" title="' + esc((c.name || "Next section") + " starts here" + (fdone ? ". " + (secs[k - 1].name || "The section before") + " is answered." : "")) + '">' + ROAD_FLAG + '</span>';
   }
-  h += '<span class="phat" style="left:' + p((state.idx + 0.5) / L) + '%">' + ROAD_HAT + '</span></div>';
+  h += '<span class="phat" style="left:' + p((state.idx + 0.5) / L) + '%" title="' + esc("You are here: " + (q ? q.id + ", " + q.title : "question " + (state.idx + 1))) + '">' + ROAD_HAT + '</span></div>';
   var cur = null;
   for(var j=0;j<secs.length;j++){ if(secs[j].at >= 0) cur = secs[j]; }
   var lab = (secs.length > 1 && cur && cur.name) ? '<span class="pchap"><b ' + dirA(cur.name) + '>' + esc(cur.name) + '</b> ' + (cur.at + 1) + ' of ' + cur.n + '</span>' : '';
@@ -2530,7 +2584,7 @@ function roadHTML(){
 function chromeControls(q){
   var h = '<div class="controls">';
   h += '<button type="button" class="btn sec" data-action="back"' + (state.idx === 0 ? " disabled" : "") + '>Back</button>';
-  if(!isBatch(q) && qAnswered(q)){ h += '<button type="button" class="btn sec" data-action="next">Next</button>'; }
+  if(isBatch(q) ? batchDone(q) > 0 : qAnswered(q)){ h += '<button type="button" class="btn sec" data-action="next">Next</button>'; }
   else if(q.skip !== false){ h += '<button type="button" class="btn sec" data-action="skip">Skip: stays open</button>'; }
   h += '<span class="spacer"></span>';
   h += '<button type="button" class="btn sec" data-action="finish">Finish now</button>';
@@ -2714,13 +2768,14 @@ function ctxToggle(btn){
   var sec = btn && btn.closest ? btn.closest(".ctx") : null, id = btn ? btn.getAttribute("data-ck") : null;
   if(!sec || id === null) return;
   var shut = !sec.classList.contains("shut"), ck = ctxKey(id);
-  if(shut) CTXSHUT[ck] = true; else delete CTXSHUT[ck];
+  CTXSHUT[ck] = shut;
   sec.classList.toggle("shut", shut);
   var body = document.getElementById(btn.getAttribute("aria-controls"));
   if(body){ if(shut) body.setAttribute("hidden", ""); else body.removeAttribute("hidden"); }
   btn.setAttribute("aria-expanded", shut ? "false" : "true");
   var w = btn.querySelector(".ctxtw");
   if(w) w.textContent = shut ? "Show" : "Hide";
+  bsDevFit();
 }
 function contextHTML(q, id, pre){
   var ctx = typeof q.context === "string" ? q.context.trim() : "";
@@ -2729,7 +2784,8 @@ function contextHTML(q, id, pre){
   var xs = extras(q);
   if(!ctx && !det.length && !links.length && !xs.length) return "";
   if(id === undefined) id = q.id;
-  var shut = !!CTXSHUT[ctxKey(id)], bid = "ctxb-" + (++ctxSeq);
+  /* A brainstorm's context starts folded, so its chat and answer box are in view; it stays the way you leave it. */
+  var ck0 = ctxKey(id), shut = own(CTXSHUT, ck0) ? !!CTXSHUT[ck0] : bsOn(), bid = "ctxb-" + (++ctxSeq);
   var h = '<section class="ctx' + (pre ? ' pre' : '') + (shut ? ' shut' : '') + '" aria-label="Context">';
   h += '<button type="button" class="ctxlab" data-action="ctx-toggle" data-ck="' + esc(String(id == null ? "" : id)) + '" aria-expanded="' + (shut ? 'false' : 'true') + '" aria-controls="' + bid + '">' + ICO.info + '<span>Context</span><span class="ctxtog"><span class="ctxtw">' + (shut ? 'Show' : 'Hide') + '</span>' + ICO.chev + '</span></button>';
   h += '<div class="ctxbody" id="' + bid + '"' + (shut ? ' hidden' : '') + '>';
@@ -2805,8 +2861,8 @@ function renderSingle(q){
   }
   if(!pre) h += contextHTML(q);
   var hint;
-  if(live.length && done1(saved)) hint = qAnsweredIn(q, state.answers) ? "All answered. Next moves on, or change any answer above." : (SETTINGS.keys ? "Number keys answer the first open follow-up. " : "") + "This issue moves on once they are answered.";
-  else hint = (SETTINGS.keys ? 'Keys 1-' + Math.min(q.options.length, 9) + ' pick an answer, and with Shift they add a note too. ' : '') + (all.length ? "Some answers open a follow-up below." : "Recording moves to the next issue.");
+  if(live.length && done1(saved)) hint = qAnsweredIn(q, state.answers) ? "All answered. Next moves on, or change any answer above." : (SETTINGS.keys ? "Number keys answer the first open follow-up. " : "") + "This question moves on once they are answered.";
+  else hint = (SETTINGS.keys ? 'Keys 1-' + Math.min(q.options.length, 9) + ' pick an answer, and with Shift they add a note too. ' : '') + (all.length ? "Some answers open a follow-up below." : "Recording moves to the next question.");
   h += '<div class="hint">' + hint + '</div>';
   h += '</div>';
   h += chromeControls(q);
@@ -2864,7 +2920,12 @@ function renderRank(q){
   var a = state.answers[q.id], order = rankOrder(q), r = recRank(q), byLab = {};
   q.options.forEach(function(o){ byLab[optLabel(o)] = o; });
   var h = typeHead(q, a);
-  if(r) h += recHead("I recommend this order" + whyTail(r.because), r.because);
+  /* Once the list no longer shows the recommended order, the recommendation names it, with a button that puts it back. */
+  if(r && order.join("\n") === r.order.join("\n")) h += recHead("I recommend this order" + whyTail(r.because), r.because);
+  else if(r){
+    var said = "I recommend " + r.order.map(function(x, k){ return (k + 1) + ". " + x; }).join(", ") + whyTail(r.because);
+    h += '<div class="rechead">' + ICO.hat + '<span ' + dirA(r.because || said) + '>' + esc(said) + ' <button type="button" class="sumgo rkrec" data-action="rk-rec">Use this order</button></span></div>';
+  }
   h += '<ol class="rlist" id="rlist" data-q="' + esc(q.id) + '" aria-label="Your order">';
   for(var i=0;i<order.length;i++){
     var lab = order[i], tx = optText(byLab[lab]), pos = ', now ' + (i+1) + ' of ' + order.length;
@@ -2894,6 +2955,14 @@ function rankMove(i, d){
   var b = document.querySelector('.rarrow[data-i="' + j + '"][data-d="' + d + '"]');
   if(!b || b.disabled) b = document.querySelector('.rarrow[data-i="' + j + '"]:not([disabled])');
   if(b && b.focus) b.focus();
+}
+function rankUseRec(){
+  var q = cur(), r = q && qType(q) === "rank" ? recRank(q) : null;
+  if(!r) return;
+  rankDrafts[q.id] = r.order.slice();
+  scrollKeep(render);
+  srSay("The list shows the recommended order. Record this order saves it.");
+  focusQuiet(document.querySelector('[data-action="rk-record"]'));
 }
 function rankRecord(){
   var q = cur();
@@ -3183,18 +3252,25 @@ function renderBatch(q){
   }
   h += '</table>';
   if(!pre) h += contextHTML(q);
-  h += '<div class="crow" style="margin-top:14px"><button type="button" class="btn" data-action="batch-continue">Continue (' + done + '/' + q.items.length + ' answered)</button></div>';
+  h += '<div class="crow" style="margin-top:14px"><button type="button" class="btn' + (done ? "" : " sec") + '" data-action="batch-continue">Continue (' + done + '/' + q.items.length + ' answered)</button></div>';
   h += '<div class="hint">Unanswered rows stay open in the export. Notes travel with their row.</div>';
   h += '</div>';
   h += chromeControls(q);
   document.getElementById("app").innerHTML = h;
 }
 
+/* A popup is titled by what it holds, not by the button's command: "Show the provider comparison" opens
+   "The provider comparison". */
+function popTitle(label){
+  var t = String(label).replace(/^(show|see|view|open)\s+(?=\S)/i, "");
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : String(label);
+}
 function extraOpen(k){
   var q = QUESTIONS[state.idx], e = extras(isHat(q) && q.topic ? q.topic : q)[k || 0];
   var t = document.getElementById("mtitle"), b = document.getElementById("mbody"), m = document.getElementById("modal");
   if(!e || !t || !b || !m) return;
-  t.innerHTML = '<span class="mico">' + xIcon(e) + '</span><span ' + dirA(e.label || "") + '>' + esc(e.label || "More context") + '</span>';
+  var ttl = popTitle(e.label || "More context");
+  t.innerHTML = '<span class="mico">' + xIcon(e) + '</span><span ' + dirA(ttl) + '>' + esc(ttl) + '</span>';
   b.innerHTML = e.blocks.map(function(d){ return blockHTML(d, false); }).join("");
   var c = m.querySelector(".mcard");
   if(c) c.classList.remove("narrow");
@@ -3302,14 +3378,16 @@ function renderSummary(){
   customOpen = false;
   var exp = buildExport();
   var h = '<div class="ptop">';
-  h += '<div class="progress"><div class="ptrack"><div class="pbar" style="width:100%"></div></div>';
+  /* The bar fills by the share answered: finishing early with 1 of 7 shows a seventh, not a full bar. */
+  var share = QUESTIONS.length ? Math.round(exp.meta.answered / QUESTIONS.length * 10000) / 100 : 0;
+  h += '<div class="progress"><div class="ptrack" role="progressbar" aria-label="Answered" aria-valuemin="0" aria-valuemax="' + QUESTIONS.length + '" aria-valuenow="' + exp.meta.answered + '" aria-valuetext="' + exp.meta.answered + ' of ' + QUESTIONS.length + ' answered"><div class="pbar" style="width:' + share + '%"></div></div>';
   h += '<div class="pcount">' + exp.meta.answered + ' of ' + QUESTIONS.length + ' answered</div>' + TIMER_PILL + '</div></div>';
   h += '<div class="sumcard">';
   h += '<h2 tabindex="-1">Answers so far</h2>';
-  h += '<div class="sumstats"><b>' + exp.meta.answered + '</b> answered, <b>' + exp.meta.open + '</b> still open. Open items stay flagged in the docs. Click a row to revisit it.</div>';
+  h += '<div class="sumstats"><b>' + exp.meta.answered + '</b> answered, <b>' + exp.meta.open + '</b> still open. Questions you leave open go back marked open. Click a row to revisit it.</div>';
   h += markLineHTML(exp.meta.open);
   h += sumProjHTML();
-  h += '<table class="sum"><tr><th>#</th><th>Section</th><th>Issue</th><th>Answer</th></tr>';
+  h += '<table class="sum"><tr><th>#</th><th>Section</th><th>Question</th><th>Answer</th></tr>';
   for(var i=0;i<QUESTIONS.length;i++){
     var q = QUESTIONS[i];
     var ansText;
@@ -3342,7 +3420,8 @@ function renderSummary(){
   h += '<div class="crow">';
   h += '<button type="button" class="btn" data-action="save">Save round</button>';
   h += '<button type="button" class="btn sec" data-action="first-open">Go to first open</button>';
-  h += '<button type="button" class="btn danger" data-action="reset">Reset all</button>';
+  /* Clearing sits apart from Save, as a plain red word, under the same name its question uses. */
+  h += '<button type="button" class="sumclear" data-action="reset">Clear answers</button>';
   h += '</div>';
   h += '<div class="status" id="sum-status" role="status"></div>';
   h += '</div>';
@@ -3601,9 +3680,21 @@ function advance(){
   state.idx++;
   saveState();
   render();
+  toCardTop();
 }
 function back(){
-  if(state.idx > 0){ state.idx--; saveState(); render(); }
+  if(state.idx > 0){ state.idx--; saveState(); render(); toCardTop(); }
+}
+/* A question opens at its top. The page keeps its scroll when the card is drawn again, so on a phone, scrolled down to
+   the answers, the next question would open past its question and context. */
+function toCardTop(){
+  try{
+    var app = document.getElementById("app");
+    if(!app) return;
+    var head = document.documentElement.hasAttribute("data-topbar") ? ((document.querySelector("header") || {}).offsetHeight || 0) : 0;
+    var y = Math.max(0, Math.round(app.getBoundingClientRect().top + window.scrollY - head - 8));
+    if(window.scrollY > y + 2) window.scrollTo(0, y);
+  }catch(e){}
 }
 function finishNow(){
   state.idx = QUESTIONS.length;
@@ -3617,7 +3708,7 @@ function firstOpen(){
 function resetAll(){
   var rkey = CURKEY;
   var bsr = bsOn();
-  confirmBox(bsr ? { title: "Clear the brainstorm?", message: 'Every card you wrote, every kill, and every read in "' + (CONFIG.title || "this brainstorm") + '" is cleared, and the brainstorm starts over.', ok: "Clear it", answers: answeredCount(), key: rkey }
+  confirmBox(bsr ? { title: "Clear the brainstorm?", message: 'Every card you wrote, every kill, and every read in "' + (CONFIG.title || "this brainstorm") + '" is cleared, and the brainstorm starts over.', ok: "Clear brainstorm", answers: answeredCount(), key: rkey }
                  : { title: "Clear every answer?", message: 'Every answer in "' + (CONFIG.title || "this round") + '" is cleared, and the round starts over.', ok: "Clear answers", answers: answeredCount(), key: rkey }).then(function(yes){
     if(!yes || CURKEY !== rkey) return;
     state = { idx: 0, answers: {} };
@@ -3681,8 +3772,22 @@ function toast(ok, msg){
   if(!t) return;
   t.innerHTML = '<span class="nico' + (ok ? " ok" : " bad") + '" aria-hidden="true">' + (ok ? NICO.ok : NICO.bad) + '</span><span class="nmsg" ' + dirA(msg) + '>' + esc(msg) + '</span>';
   t.className = "toast on" + (ok ? "" : " bad");
+  toastPlace(t);
   toastFor = ok ? Math.max(3600, readMs(msg)) : Math.max(6500, readMs(msg) + 2500);
   toastArm();
+}
+/* A toast never covers Back, Skip, and Finish now: while that bar is in view, the toast sits just above it. */
+function toastPlace(t){
+  var b = "";
+  try{
+    var bar = document.querySelector("#app > .controls"), r = bar && bar.getBoundingClientRect(), H = window.innerHeight;
+    if(r && r.height && r.top < H && r.bottom > 0){
+      var lift = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--lift")) || 0;
+      var need = Math.round(H - r.top + 8);
+      if(need > 20 + lift) b = need + "px";
+    }
+  }catch(e){}
+  t.style.bottom = b;
 }
 var toastFor = 3600;
 function toastArm(){
@@ -4056,7 +4161,7 @@ function openKnown(key, src, msg){
 function writeBackNote(h){ return (h && typeof h.createWritable === "function") ? " Save writes back into " + h.name + "." : ""; }
 function loadNote(key, h){
   var e = libEntry(key);
-  return (e && e.fkey) ? " It's from " + (e.project || "a project folder") + "." : writeBackNote(h);
+  return (e && e.fkey) ? " It's from " + projNameOf(e) + "." : writeBackNote(h);
 }
 function ingestText(text, src){
   src = src || {};
@@ -4924,7 +5029,7 @@ function announce(e){
      don't hide each other: the first is on screen, the next waits. */
   var holding = !!(CURKEY && CURKEY !== e.key && autoOpened === CURKEY && !hasInput(state.answers));
   if(!confirmOpen && !popupOpen() && !typingNow() && !partway() && !holding){ openArrival(e.key, true); return; }
-  addNotice({ id: "new:" + e.key, text: "A new round from " + (e.project || "a project folder") + ' is waiting in Load: "' + (e.title || "Untitled round") + '".', label: "Open it", fn: function(){ openArrival(e.key); } });
+  addNotice({ id: "new:" + e.key, text: "A new round from " + projNameOf(e) + ' is waiting in Load: "' + (e.title || "Untitled round") + '".', label: "Open it", fn: function(){ openArrival(e.key); } });
 }
 function openArrival(key, byItself){
   var e = libEntry(key);
@@ -4932,7 +5037,7 @@ function openArrival(key, byItself){
   if(!e || !switchTo(key)) return;
   autoOpened = byItself ? key : null;
   if(drawerOpen && drawerId === "drawer") closeDrawer();
-  toast(true, "New round from " + (e.project || "a project folder") + ': "' + (e.title || "Untitled round") + '".');
+  toast(true, "New round from " + projNameOf(e) + ': "' + (e.title || "Untitled round") + '".');
   greetRound({ fresh: true });
 }
 /* A change to the round on screen that the wizard made by itself is said in a toast while the window is in use.
@@ -5296,12 +5401,16 @@ function deeperIn(dir, src){
 function askProject(key, src, kind, wrong, sub){
   var e = libEntry(key);
   if(!e || !e.fkey) return Promise.resolve(false);
-  var name = e.project || "this project", rec = recOfEntry(e), o;
+  var name = projNameOf(e), rec = recOfEntry(e), o;
   if(rec && rec.perm === "gone") rec = null;
+  /* The project first, then the folder by its own name; a folder that holds other projects' rounds says so. */
+  var fold = foldOther(e), shares = foldShares(e);
+  var fw = fold ? '"' + fold + '", ' + name + "'s folder" : name + "'s folder";
+  var also = shares.length ? " It also holds the rounds of " + andList(shares) + ", which save there too." : "";
   if(kind === "wrong" && sub) o = { title: "One folder deeper", message: 'The round is inside "' + sub + '", in the folder you picked' + (wrong ? ', "' + wrong + '"' : "") + '. Pick "' + sub + '" itself:', ok: "Pick again" };
   else if(kind === "wrong") o = { title: "That folder doesn't hold this round", message: '"' + e.title + '" isn\'t in the folder you picked' + (wrong ? ', "' + wrong + '"' : "") + ". The round names this folder:", ok: "Pick again" };
-  else if(rec) o = { title: "Keep saving into " + name + "?", message: "The wizard knows this project's folder. The browser wants your OK again before the wizard saves your answers there and opens the project's new rounds.", ok: "Allow" };
-  else o = { title: "Save your answers into " + name + "?", message: "This round came from " + name + "'s folder. Pick that folder once: the wizard then saves your answers into the round's file as you go, and opens new rounds from " + name + " by itself.", ok: "Pick the folder" };
+  else if(rec) o = { title: "Keep saving " + name + "'s answers?", message: "The wizard knows " + fw + ". The browser wants your OK again before the wizard saves your answers there and opens the project's new rounds." + also, ok: "Allow" };
+  else o = { title: "Save " + name + "'s answers into its folder?", message: "This round came from " + fw + ". Connect that folder once: the wizard then saves your answers into the round's file as you go, and opens new rounds from it by itself." + also, ok: "Connect folder" };
   o.cancel = "Not now"; o.calm = true; o.path = e.folder; o.key = key;
   return confirmBox(o).then(function(yes){
     if(!yes){ LATER[e.fkey] = true; projectUI(); return false; }
@@ -5320,7 +5429,7 @@ function askProject(key, src, kind, wrong, sub){
     });
   });
 }
-/* Connect a project: connect a project's wizard-rounds folder from Load, with no round loaded first. The rounds in
+/* Connect a folder: connect a project's wizard-rounds folder from Load, with no round loaded first. The rounds in
    it name their folder, so the newest of them sets it, and the folder is known by its own name. The newest round still as Claude wrote it then
    opens, as if it were chosen by hand; every other file in the folder is noted and left alone, as on any connection. */
 function openProjectFolder(){
@@ -5360,6 +5469,10 @@ function folderMiss(dir, sub){
 }
 function connectDir(dir, known, list){
   var lead = list[0].r.config, raw = folderKey(lead.folder), rec = known, isNew = !known;
+  /* One folder may hold several projects' rounds, as a city's folder does: connecting it says so. */
+  var pj = [], pks = [];
+  list.forEach(function(x){ var n = pnameOf(x.r.config, null), k = pkey(n); if(n && pks.indexOf(k) === -1){ pks.push(k); pj.push(n); } });
+  var holds = pj.length > 1 ? " It holds the rounds of " + andList(pj) + "." : "";
   if(rec){
     if(rec.keys.indexOf(raw) === -1) rec.keys.push(raw);
     rec.handle = dir;
@@ -5374,14 +5487,14 @@ function connectDir(dir, known, list){
       tellPages("folders");
       foldersChanged();
       if(drawerOpen && drawerId === "drawer") foldersOpen(rec.key);
-      toast(true, recName(rec) + "'s folder is remembered. Press Allow to let the wizard write into it.");
+      toast(true, recName(rec) + "'s folder is remembered." + holds + " Press Allow to let the wizard write into it.");
       return true;
     }
     grantDone(rec);
     var fresh = null;
     for(var i=0;i<list.length;i++){ if(!list[i].r.saved){ fresh = list[i]; break; } }
     if(!fresh){
-      toast(true, "Connected to " + recName(rec) + ". No round in it is waiting for answers. Its new rounds open here by themselves.");
+      toast(true, "Connected to " + recName(rec) + "." + holds + " No round in it is waiting for answers. Its new rounds open here by themselves.");
       return true;
     }
     return Promise.resolve(ingestText(fresh.r.text, { handle: fresh.h })).then(function(){ return true; });
@@ -5480,6 +5593,24 @@ function fmtSaved(ms){
   var w = fmtWhen(ms);
   return w.charAt(0).toLowerCase() + w.slice(1);
 }
+/* A round goes by its project, what it is about, and its folder by the folder's own name. The two differ when one
+   folder holds several projects' rounds, as a city's folder does, so the folder is named second, after the project. */
+function projNameOf(e){ return (e && (ensurePname(e) || e.project)) || "this project"; }
+function foldNameOf(e){ return (e && (projectName({ folder: e.folder }) || e.project)) || ""; }
+function foldOther(e){ var f = foldNameOf(e); return f && pkey(f) !== pkey(projNameOf(e)) ? f : ""; }
+/* The other projects whose rounds this browser has from the same folder. */
+function foldShares(e){
+  var out = [];
+  if(!e || !e.fkey) return out;
+  var k = canonKey(e.fkey), seen = [pkey(projNameOf(e))];
+  LIB.rounds.forEach(function(x){
+    if(!x.fkey || canonKey(x.fkey) !== k) return;
+    var n = projNameOf(x), pk = pkey(n);
+    if(seen.indexOf(pk) === -1){ seen.push(pk); out.push(n); }
+  });
+  return out;
+}
+function andList(a){ return a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
 function projState(e){
   if(!e) return null;
   if(!e.fkey){
@@ -5487,7 +5618,12 @@ function projState(e){
     var hr = e.update ? holdRec(e) : null;
     return hr ? { name: recName(hr), text: "Changed version waiting", wait: true, act: "review", label: "Review", path: hr.path } : null;
   }
-  var name = e.project || "Project", rec = recOfEntry(e), sv = SAVE[e.key] || {};
+  var name = projNameOf(e), rec = recOfEntry(e), sv = SAVE[e.key] || {};
+  var st = projStateOf(e, name, rec, sv);
+  if(st) st.fold = foldOther(e);
+  return st;
+}
+function projStateOf(e, name, rec, sv){
   if(rec && rec.perm === "granted"){
     if(e.update) return { name: name, text: "Changed version waiting", wait: true, act: "review", label: "Review" };
     if(sv.err) return { name: name, text: "Not saved", bad: true, act: "save", label: "Try again" };
@@ -5496,7 +5632,7 @@ function projState(e){
     return { name: name, text: "Saves as you answer", ok: true };
   }
   if(rec && rec.perm !== "gone") return { name: name, act: "allow", label: "Allow saving" };
-  if(fsSupported()) return { name: name, act: "pick", label: "Pick its folder" };
+  if(fsSupported()) return { name: name, act: "pick", label: "Connect folder" };
   return { name: name, plain: true };
 }
 function projectChipHTML(){
@@ -5505,6 +5641,7 @@ function projectChipHTML(){
   var sep = (e.folder || "").indexOf("\\") !== -1 ? "\\" : "/";
   var where = e.folder ? e.folder + (e.file ? sep + e.file : "") : (ps.path || "");
   var h = '<span class="pchip' + (ps.ok ? " ok" : "") + (ps.bad ? " bad" : "") + (ps.wait ? " wait" : "") + '" id="pchip" title="' + esc(where) + '">' + ICO.folder + '<b ' + dirA(ps.name) + '>' + esc(ps.name) + '</b>';
+  if(ps.fold) h += '<span class="pfold" ' + dirA(ps.fold) + '>in ' + esc(ps.fold) + '</span>';
   if(ps.text) h += '<span class="pst">' + esc(ps.text) + '</span>';
   if(ps.act) h += '<button type="button" class="pact" data-action="project-act" data-v="' + ps.act + '">' + esc(ps.label) + '</button>';
   return h + '</span>';
@@ -5513,13 +5650,15 @@ function sumProjHTML(){
   var e = CURKEY ? libEntry(CURKEY) : null, ps = projState(e);
   if(!ps) return "";
   var nm = '<b ' + dirA(ps.name) + '>' + esc(ps.name) + '</b>', t;
-  if(ps.saved) t = 'Your answers are saved in <b dir="ltr">' + esc(e.file) + '</b>, in ' + nm + "'s folder. Tell Claude they're ready.";
-  else if(ps.ok) t = "Your answers save into " + nm + "'s folder as you answer.";
-  else if(ps.wait) t = "A changed version of this round is waiting in " + nm + "'s folder. Your answers stay in this browser until you review it.";
-  else if(ps.bad) t = "The last save into " + nm + "'s folder didn't go through.";
-  else if(ps.text) t = "Saving your answers into " + nm + "'s folder.";
-  else if(ps.act === "allow") t = "This round is from " + nm + ". The browser wants your OK again before the wizard saves your answers into its folder.";
-  else if(ps.act === "pick") t = "This round is from " + nm + ". Pick its folder to save your answers into it, or copy them below.";
+  /* The project first, then its folder by the folder's own name when that differs. */
+  var fp = nm + "'s folder" + (ps.fold ? ' (<b ' + dirA(ps.fold) + '>' + esc(ps.fold) + '</b>)' : "");
+  if(ps.saved) t = 'Your answers are saved in <b dir="ltr">' + esc(e.file) + '</b>, in ' + fp + ". Tell Claude they're ready.";
+  else if(ps.ok) t = "Your answers save into " + fp + " as you answer.";
+  else if(ps.wait) t = "A changed version of this round is waiting in " + fp + ". Your answers stay in this browser until you review it.";
+  else if(ps.bad) t = "The last save into " + fp + " didn't go through.";
+  else if(ps.text) t = "Saving your answers into " + fp + ".";
+  else if(ps.act === "allow") t = "This round is from " + nm + ". The browser wants your OK again before the wizard saves your answers into its folder" + (ps.fold ? ', <b ' + dirA(ps.fold) + '>' + esc(ps.fold) + '</b>' : "") + ".";
+  else if(ps.act === "pick") t = "This round is from " + nm + ". Connect its folder" + (ps.fold ? ', <b ' + dirA(ps.fold) + '>' + esc(ps.fold) + '</b>,' : "") + " to save your answers into it, or copy them below.";
   else t = "This round is from " + nm + ". Saving into its folder needs Chrome or Edge on a computer. Here, copy the answers below, or save the file.";
   var h = '<div class="sumproj' + (ps.ok ? " ok" : "") + (ps.bad ? " bad" : "") + (ps.wait ? " wait" : "") + '" id="sumproj">' + ICO.folder + '<span>' + t + '</span>';
   if(ps.act) h += '<button type="button" class="btn sec" data-action="project-act" data-v="' + ps.act + '">' + esc(ps.label) + '</button>';
@@ -5563,7 +5702,7 @@ function foldersPopHTML(list){
     h += '<div class="fpacts">' + (!ok && rec.perm !== "gone" ? '<button type="button" class="btn" data-action="folder-allow" data-key="' + esc(rec.key) + '" aria-label="Allow ' + esc(name) + '">Allow</button>' : "");
     h += '<button type="button" class="btn sec fpforget" data-action="folder-forget" data-key="' + esc(rec.key) + '" aria-label="Forget ' + esc(name) + '">Forget</button></div></div>';
   });
-  if(fsSupported()) h += '<div class="fpadd fpacts"><button type="button" class="btn sec" data-action="folder-open">' + PLUS_ICO + 'Connect a project</button></div>';
+  if(fsSupported()) h += '<div class="fpadd fpacts"><button type="button" class="btn sec" data-action="folder-open">' + PLUS_ICO + 'Connect a folder</button></div>';
   return h + '</div>';
 }
 function foldersOpen(key){
@@ -6018,7 +6157,7 @@ function openRef(r){
       return;
     }
     var fs = fsSupported();
-    addNotice({ id: "ref", label: fs ? "Connect a project" : undefined, fn: fs ? function(){ Promise.resolve(openProjectFolder()).then(function(ok){ if(ok) openRef(r); }); } : undefined,
+    addNotice({ id: "ref", label: fs ? "Connect a folder" : undefined, fn: fs ? function(){ Promise.resolve(openProjectFolder()).then(function(ok){ if(ok) openRef(r); }); } : undefined,
                 text: '"' + title + '" isn\'t in this wizard yet.' + (file ? " Its file is " + file + ", in the wizard-rounds folder it came from." : "") + (fs ? " Connect that folder once, and it opens here." : " Load that file in Load.") });
   });
 }
@@ -6092,7 +6231,7 @@ function libRowHTML(e){
   h += '<span class="lmeta">' + (e.unseen ? '<span class="lnew">New</span>' : "") + (e.kind === "brainstorm" ? '<span class="lkind">' + BS_MARK + (e.bsround ? 'Brainstorm, round ' + e.bsround : 'Older brainstorm') + '</span><span>' + (e.answered || 0) + ' of ' + (e.total || 0) + ' cards seen</span>' : '<span>' + (e.answered || 0) + ' of ' + (e.total || 0) + ' answered</span>') + (marked ? '<span class="lmk">Marked</span>' : "") + '<span>' + esc(fmtWhen(e.changed)) + '</span>' + (isCur ? '<span class="lnow">Open now</span>' : "") + '</span>';
   h += '</button>';
   if(marked) h += '<button type="button" class="lmark back" data-action="lib-unmark" data-key="' + esc(e.key) + '" aria-label="Back to answer: ' + esc(title) + '">Back to answer</button>';
-  else if(!done) h += '<button type="button" class="lmark" data-action="lib-mark" data-key="' + esc(e.key) + '" aria-label="Mark answered: ' + esc(title) + '">Mark answered</button>';
+  else if(!done) h += '<button type="button" class="lmark" data-action="lib-mark" data-key="' + esc(e.key) + '" aria-label="Mark as answered: ' + esc(title) + '">Mark as answered</button>';
   h += '<button type="button" class="ldel" data-action="lib-delete" data-key="' + esc(e.key) + '" title="Delete" aria-label="Delete ' + esc(title) + '">' + BIN_ICO + '</button>';
   return h + '</div>';
 }
@@ -6192,11 +6331,13 @@ function projButtonsHTML(V){
 }
 function projAreaHTML(V){
   var list = folderList(), fs = fsSupported(), h = "";
-  if(!V.showBtns && !list.length && !fs) return "";
+  /* Projects show up once a round names one, or a folder is connected: before that there is nothing to connect. */
+  var named = LIB.rounds.some(function(e){ return !!e.fkey || !!ensurePname(e); });
+  if(!V.showBtns && !list.length && (!fs || !named)) return "";
   if(!list.length) FLD.open = false;
   h += '<div class="sechead"><h3 class="dsec">Projects</h3>';
   if(list.length) h += '<button type="button" class="hbtn" id="fldbtn" data-action="folders-toggle" aria-expanded="' + (FLD.open ? "true" : "false") + '"' + (FLD.open ? ' aria-controls="fldpop"' : "") + '>' + LINK_ICO + plur(list.length, "folder") + HCHEV + '</button>';
-  else if(fs) h += '<button type="button" class="hbtn" id="fldbtn" data-action="folder-open">' + LINK_ICO + 'Connect a project</button>';
+  else if(fs) h += '<button type="button" class="hbtn" id="fldbtn" data-action="folder-open">' + LINK_ICO + 'Connect a folder</button>';
   h += '</div>';
   if(FLD.open) h += foldersPopHTML(list);
   list.forEach(function(rec){
@@ -6218,7 +6359,7 @@ function groupHeadHTML(G, fold, shut, bid){
   var inner = (fold ? LG_CHEV : "") + '<span class="lgname" ' + dirA(label) + '>' + esc(label) + '</span>' + (G.left.length ? '<span class="lgcount">' + G.left.length + ' to answer</span>' : "") + (G.lfresh ? '<span class="lgnew">' + G.lfresh + ' new</span>' : "");
   var h = '<h4 class="lghead">' + (fold ? '<button type="button" class="lgbtn" data-action="lib-fold" aria-expanded="' + (shut ? "false" : "true") + '" aria-controls="' + bid + '">' + inner + '</button>' : '<span class="lgbtn lgstatic">' + inner + '</span>');
   var ck = connectKey(G);
-  if(ck) h += '<button type="button" class="lgconn" data-action="proj-connect" data-key="' + esc(ck) + '" aria-label="Connect the folder of ' + esc(label) + '">' + LINK_ICO + 'Connect</button>';
+  if(ck) h += '<button type="button" class="lgconn" data-action="proj-connect" data-key="' + esc(ck) + '" aria-label="Connect the folder of ' + esc(label) + '">' + LINK_ICO + 'Connect folder</button>';
   return h + '</h4>';
 }
 /* Answered: one fold at the end of the list, closed when Load opens, with the answered rounds of what the list
@@ -6246,7 +6387,7 @@ function rowsHTML(list, label){
   return h + '</div>';
 }
 function listHTML(V){
-  if(!V.total) return { list: false, h: '<div class="lempty">No rounds yet. Every round you load stays here, with its answers, until you delete it.</div>' };
+  if(!V.total) return { list: false, h: '<div class="lempty">Every round you load is listed here, with its answers, until you delete it.</div>' };
   var h = "";
   if(V.order.length === 1 && V.order[0] === ""){
     var G0 = V.groups[""];
@@ -6320,6 +6461,14 @@ function openFromLib(key){
   if(!switchTo(key)){ setStatus("loader-status", false, "That round could not be read from this browser's storage."); return; }
   closeDrawer();
   greetRound();
+  backAtToast();
+}
+/* Coming back to a round partway: where you are, and how many are still open. */
+function backAtToast(){
+  if(!CURKEY || bsOn() || !QUESTIONS.length) return;
+  var n = answeredCount(), q = QUESTIONS[state.idx];
+  if(!n || n >= QUESTIONS.length || !q) return;
+  toast(true, "Back at " + q.id + ", " + q.title + ". " + (QUESTIONS.length - n) + " of " + QUESTIONS.length + " questions still open.");
 }
 function deleteRound(key){
   var e = libEntry(key);
@@ -6933,10 +7082,12 @@ function lineFor(kind, data){
   var set = (LINES[mk] || {})[key] || [];
   if(!set.length) set = DEFAULT_LINES[key] || [];
   if(!set.length) return "";
-  var lk = mk + ":" + key;
+  /* The line just said for a moment isn't said again next time, even after the page reloads. */
+  var lk = mk + ":" + key, said = own(lastLine, lk) ? lastLine[lk] : (STATS.lines && own(STATS.lines, lk) ? STATS.lines[lk] : -1);
   var i = Math.floor(Math.random() * set.length);
-  if(set.length > 1 && i === lastLine[lk]) i = (i + 1) % set.length;
+  if(set.length > 1 && i === said) i = (i + 1) % set.length;
   lastLine[lk] = i;
+  if(STATS.lines && STATS.lines[lk] !== i){ STATS.lines[lk] = i; saveStats(); }
   return fillLine(set[i], data);
 }
 
@@ -7427,7 +7578,7 @@ function busy(){
 
 /* Stats, kept in this browser. */
 var STKEY = "decision-wizard-stats-v1";
-var STATS_DEFAULT = { decisions: 0, typed: 0, rounds: 0, fastestMs: 0, day: "", dayDecisions: 0, dayStarted: 0, daySuggested: 0 };
+var STATS_DEFAULT = { decisions: 0, typed: 0, rounds: 0, fastestMs: 0, day: "", dayDecisions: 0, dayStarted: 0, daySuggested: 0, lines: {}, openers: {} };
 var STATS = JSON.parse(JSON.stringify(STATS_DEFAULT));
 function loadStats(){
   var s = readJSON(STKEY);
@@ -7677,7 +7828,7 @@ function gotoOpen(fromStart){
     }
   }
   /* Nothing is open. The companion stays quiet; the summary's status line says so. */
-  if(state.idx >= t){ setStatus("sum-status", true, bsOn() ? "Every card has been seen." : "Nothing open. Every issue has an answer."); }
+  if(state.idx >= t){ setStatus("sum-status", true, bsOn() ? "Every card has been seen." : "Nothing open. Every question has an answer."); }
   else { toast(true, bsOn() ? "Every card has been seen." : "Nothing is open. Every question has an answer."); }
 }
 
@@ -7921,10 +8072,18 @@ function greetRound(opts){
   var cname = nm ? ", " + tok("name", nm) : "";
   var mine = function(){ return CURKEY === key; };
   var opener = (hr >= 23 || hr < 5) ? "late" : (opts.fresh && hr >= 5 && hr < 11 && STATS.dayStarted <= 1) ? "morning" : (nm ? "back" : "");
-  if(opener) react("opener", { key: opener, cname: cname, when: mine });
-  var line = lineFor("greet", { count: QUESTIONS.length });
-  var est = lineFor("estimate", { key: estimateKey(), minutes: estimateText() });
-  react("greet", { line: line && est ? [line, est] : line, when: mine });
+  /* An opener is said once a sitting: the late-night one doesn't greet every round opened that night. */
+  var ot = STATS.openers || {};
+  if(opener && ot[opener] && Date.now() - ot[opener] < 3 * 3600000) opener = "";
+  if(opener){ ot[opener] = Date.now(); STATS.openers = ot; saveStats(); }
+  /* The opening lines belong to the question the round opens on: moving on ends them, as it ends a question's line. */
+  var at = state.idx, here = function(){ return mine() && state.idx === at; };
+  if(opener) react("opener", { key: opener, cname: cname, when: here });
+  /* A round you come back to, partway, is greeted with what's left: the open count and the time left. */
+  var part = !bsOn() && answeredCount() > 0 && answeredCount() < QUESTIONS.length;
+  var line = lineFor("greet", { count: part ? QUESTIONS.length - answeredCount() : QUESTIONS.length });
+  var est = lineFor("estimate", { key: estimateKey(), minutes: part ? minutesTok(estimateLeftSecs()) : estimateText() });
+  react("greet", { line: line && est ? [line, est] : line, when: here });
   var q = QUESTIONS[state.idx], idx = state.idx;
   if(q && isBatch(q)) react("batch", { count: q.items.length, when: function(){ return mine() && state.idx === idx; } });
   var due = offersDue(STATS.dayStarted), day = STATS.day;
@@ -8422,9 +8581,9 @@ function ensureCdir(fromDrop){
       CMP.perm = "granted"; dropNotice("cdir"); return scanCdir().then(function(){ startCdirWatch(); return "ready"; });
     });
   }
-  return confirmBox({ calm: true, icon: CMP_ICO, title: "Pick your companions folder first",
-    message: "Companions live as folders inside one folder on this computer. Pick that folder, or make a new one for them.",
-    ok: "Pick the folder", cancel: "Not now" }).then(function(yes){ return yes ? pickCdir().then(function(ok){ return ok ? "fresh" : false; }) : false; });
+  return confirmBox({ calm: true, icon: CMP_ICO, title: "Connect your companions folder first",
+    message: "Companions live as folders inside one folder on this computer. Connect that folder, or make a new one for them and connect it.",
+    ok: "Connect folder", cancel: "Not now" }).then(function(yes){ return yes ? pickCdir().then(function(ok){ return ok ? "fresh" : false; }) : false; });
 }
 function poseStrip(c){
   return SLOTS.filter(function(s){ return !!c.pics[s]; }).map(function(s){ return '<figure><span class="cpf">' + picHTML(c, s) + '</span>' + s + '</figure>'; }).join("");
@@ -8640,7 +8799,7 @@ function renderCompanions(){
   if(ntc && ntc.textContent !== menuNote) ntc.textContent = menuNote;
   /* With no companion there is no menu to tell of. */
   if(ntc && !mk && !ntc.hidden) ntc.hidden = true;
-  if(mk && (mk === "quill" || mk === "swoop")) t = '<span class="olabw"><span><b>' + esc(MSHORT[mk]) + '</b>' + esc(MNAME[mk].slice(MSHORT[mk].length)) + '</span>' + infoBtn("nt-comp", MSHORT[mk] + "'s menu") + '</span><button type="button" class="btn sec obtn" data-action="c-hide" data-v="' + mk + '" aria-label="Hide ' + esc(MSHORT[mk]) + '">Hide</button>';
+  if(mk && (mk === "quill" || mk === "swoop")) t = '<span class="olabw"><span><b>' + esc(MSHORT[mk]) + '</b>' + esc(MNAME[mk].slice(MSHORT[mk].length)) + '</span>' + infoBtn("nt-comp", MSHORT[mk] + "'s menu") + '</span>' + omHTML("chosen", OM_DOTS, "More for " + MSHORT[mk], '<button type="button" class="omi" data-action="c-hide" data-v="' + mk + '">Hide ' + esc(MSHORT[mk]) + ' from this list</button>');
   else if(mk){ var c = CMP.list[mk]; t = '<span class="olabw"><span ' + dirA(MNAME[mk]) + '><b>' + esc(c.name) + '</b>' + (c.about ? ", " + esc(c.about) : "") + '</span>' + infoBtn("nt-comp", c.name + "'s menu") + '</span>' + (CMP.perm === "granted" ? '<span class="obtns"><button type="button" class="btn sec obtn" data-action="b-edit" data-v="' + esc(mk) + '" aria-label="Edit ' + esc(c.name) + '">Edit</button><button type="button" class="btn sec obtn" data-action="c-remove" data-v="' + esc(mk) + '" aria-label="Remove ' + esc(c.name) + '">Remove</button></span>' : ''); }
   else if(cmpWaiting()) t = '<span>Your companion shows once its folder can be read.</span>';
   else t = '<span>No companion.</span>';
@@ -8652,24 +8811,49 @@ function renderCompanions(){
     else {
       row.hidden = false;
       var lab = '<span class="olabw"><span class="olab">Companions folder' + (CMP.handle ? '<span class="cdirname" dir="auto">' + esc(CMP.handle.name) + '</span>' : '') + '</span>' + infoBtn("nt-cdir", "the companions folder") + '</span>', btns = "";
-      if(!CMP.handle) btns = '<button type="button" class="btn sec obtn" data-action="c-pick">Pick a folder</button>';
-      else if(CMP.perm === "granted" || CMP.perm === "gone") btns = '<button type="button" class="btn sec obtn" data-action="c-pick">Change</button>';
-      else if(CMP.perm === "denied") btns = '<button type="button" class="btn sec obtn" data-action="c-pick">Change</button>';
-      else btns = '<button type="button" class="btn obtn" data-action="c-allow">Allow</button><button type="button" class="btn sec obtn" data-action="c-pick">Change</button>';
-      var make = '<button type="button" class="btn sec obtn cbtn" data-action="c-add" aria-label="Add a companion">' + ADD_ICO + 'Add</button><button type="button" class="btn sec obtn cbtn" data-action="b-new" aria-label="Create a companion">' + bIco(14) + 'Create</button>';
-      setHTML(row, lab + '<span class="obtns">' + make + btns + '</span>');
+      /* One Add a companion button: from a folder, or made with the builder, and the folder itself behind them. Allow
+         stays in view, since the folder waits for it. */
+      if(CMP.handle && CMP.perm !== "granted" && CMP.perm !== "gone" && CMP.perm !== "denied") btns = '<button type="button" class="btn obtn" data-action="c-allow">Allow</button>';
+      var items = '<button type="button" class="omi" data-action="c-add">' + ADD_ICO + '<span><b>From a folder</b><small>A companion someone made, as a folder of pictures</small></span></button>'
+        + '<button type="button" class="omi" data-action="b-new">' + bIco(14) + '<span><b>Make one</b><small>Draw your own with the companion builder</small></span></button>'
+        + '<span class="omsep" role="separator"></span>'
+        + '<button type="button" class="omi" data-action="c-pick">' + LINK_ICO + '<span><b>' + (CMP.handle ? "Change the companions folder" : "Connect a companions folder") + '</b><small>' + (CMP.handle ? "Where your added companions live now: " + esc(CMP.handle.name) : "Where the companions you add are kept") + '</small></span></button>';
+      setHTML(row, lab + '<span class="obtns">' + btns + omHTML("cdir", ADD_ICO + '<span>Add a companion</span>' + HCHEV, "", items) + '</span>');
     }
   }
-  var ntdText = "Each companion you add is a folder of pictures in your companions folder. Add brings one in, and Create makes one of your own.";
+  var ntdText = "Each companion you add is a folder of pictures in your companions folder. Add a companion brings one in from a folder, or makes one of your own, and changes the folder.";
   if(ntd && ntd.textContent !== ntdText) ntd.textContent = ntdText;
   /* A folder that can't be read is a warning, so it stays in view. */
   if(note){
     var nt = "";
     if(fsSupported() && CMP.handle && CMP.perm === "gone") nt = "Your companions folder can't be read just now. It's looked for again every few seconds, and when you come back to the page.";
-    else if(fsSupported() && CMP.handle && CMP.perm === "denied") nt = "The browser is blocking your companions folder. Allow it from the icon in the address bar, or pick it again with Change.";
+    else if(fsSupported() && CMP.handle && CMP.perm === "denied") nt = "The browser is blocking your companions folder. Allow it from the icon in the address bar, or change the folder under Add a companion.";
     if(note.textContent !== nt) note.textContent = nt;
     note.hidden = !nt;
   }
+}
+/* Options' small menus: the row shows one button, and its actions open under it. Escape, a pick, or a click outside
+   closes it. */
+var OMENU = null;
+var OM_DOTS = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
+function omHTML(id, inner, aria, items){
+  var on = OMENU === id;
+  return '<span class="omwrap"><button type="button" class="btn sec obtn omb' + (aria ? " omdots" : "") + '" data-action="om-toggle" data-m="' + id + '" aria-expanded="' + (on ? "true" : "false") + '" aria-controls="om-' + id + '"' + (aria ? ' aria-label="' + esc(aria) + '" title="' + esc(aria) + '"' : '') + '>' + inner + '</button>'
+    + '<span class="omenu" id="om-' + id + '"' + (on ? "" : " hidden") + '>' + items + '</span></span>';
+}
+function omSet(id){
+  OMENU = id;
+  var ms = document.querySelectorAll(".omwrap");
+  for(var i=0;i<ms.length;i++){
+    var b = ms[i].querySelector(".omb"), m = ms[i].querySelector(".omenu"), on = !!b && b.getAttribute("data-m") === id;
+    if(b) b.setAttribute("aria-expanded", on ? "true" : "false");
+    if(m) m.hidden = !on;
+  }
+}
+function omToggle(el){
+  var id = el.getAttribute("data-m");
+  omSet(OMENU === id ? null : id);
+  if(OMENU){ var first = el.parentNode.querySelector(".omi"); if(first) focusQuiet(first); }
 }
 var ADD_ICO = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 /* A companion's tile rocks while the mouse rests on it, and eases back to standing from wherever it was once the mouse
@@ -8886,7 +9070,7 @@ function bLinesHTML(m){
 }
 function bMomHTML(m){
   var fills = CMP_FILLS[m] || [], r = bRec(m);
-  return '<div class="bld-mom" id="bm-' + m + '" data-m="' + m + '"><div class="bld-mt"><b role="heading" aria-level="5">' + esc(BNAME[m]) + '</b><span class="w" id="bw-' + m + '">' + esc(BWHEN[m]) + '</span><span class="p"><span aria-hidden="true">' + bArt(BPOSEOF[m]) + '</span>' + BPOSEOF[m] + '</span></div>'
+  return '<div class="bld-mom" id="bm-' + m + '" data-m="' + m + '"><div class="bld-mt"><b role="heading" aria-level="5">' + esc(BNAME[m]) + '</b><span class="w" id="bw-' + m + '">' + esc(BWHEN[m]) + '</span><span class="p" title="' + esc("For this moment your companion shows its " + BPOSEOF[m] + " pose. Its picture is set under Poses.") + '"><span aria-hidden="true">' + bArt(BPOSEOF[m]) + '</span>' + BPOSEOF[m] + ' pose</span></div>'
     + '<div class="bld-meta"><span>' + (r === 1 ? "1 line is enough" : "Recommended: " + r + " lines") + '</span>'
     + (fills.length ? '<span class="bld-chips">Can fill: ' + fills.map(function(f){ return '<button type="button" data-action="b-chip" data-m="' + m + '" data-v="{' + f + '}" aria-label="Put {' + f + '} in the line">{' + f + '}</button>'; }).join("") + '</span>' : '') + '</div>'
     + '<div class="bld-lines" id="bls-' + m + '">' + bLinesHTML(m) + '</div></div>';
@@ -10152,6 +10336,29 @@ function confirmNext(){
   var nx = confirmWait.shift();
   if(nx) setTimeout(nx, 0); else setTimeout(followCatchUp, 0);
 }
+/* The copy button beside a folder's path: a browser can't open its folder picker at a path, so the path goes to the
+   clipboard, ready for the picker's address bar. */
+function copyPath(text, btn, box){
+  var ok = function(){
+    btn.classList.add("done"); btn.setAttribute("aria-label", "Path copied"); btn.title = "Path copied";
+    srSay("Path copied.");
+    setTimeout(function(){ btn.classList.remove("done"); btn.setAttribute("aria-label", "Copy the path"); btn.title = "Copy the path"; }, 1800);
+  };
+  var fallback = function(){
+    var done = false;
+    try{
+      var r = document.createRange(); r.selectNodeContents(box);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      done = document.execCommand("copy");
+    }catch(e){ done = false; }
+    if(done) ok(); else srSay("Copying was blocked. The path is selected: press Ctrl+C.");
+  };
+  if(!text) return;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback);
+    else fallback();
+  }catch(e){ fallback(); }
+}
 function confirmBox(o){
   if(confirmOpen){
     /* A second question waits its turn. One about a round that has gone by then is not asked. */
@@ -10177,7 +10384,9 @@ function confirmBox(o){
     if(head) head.className = "chead" + (o.calm ? "" : " danger");
     if(ico) ico.innerHTML = o.calm ? CICO.calm : CICO.danger;
     if(head && o.calm && o.icon) head.className = "chead";
-    if(pathEl){ pathEl.textContent = o.path || ""; pathEl.hidden = !o.path; }
+    var pathRow = document.getElementById("cpathrow"), pathCopy = document.getElementById("cpcopy");
+    if(pathEl){ pathEl.textContent = o.path || ""; if(pathRow) pathRow.hidden = !o.path; }
+    if(pathCopy){ pathCopy.classList.remove("done"); pathCopy.onclick = function(){ copyPath(o.path || "", pathCopy, pathEl); }; }
     yes.className = o.calm ? "btn" : "btn danger";
     fig.innerHTML = o.fig != null ? o.fig : (mascotOn() ? ART[mascotKey()][face] : "");
     var said = o.line != null ? o.line : ((!o.calm && mascotOn() && SETTINGS.talk && o.answers > 0 && !bsOn()) ? lineFor("warn", { answers: o.answers }) : "");
@@ -11145,8 +11354,26 @@ function bsTopHTML(q){
   return h + '<div class="chiprow bschips">' + sec + chip + bin + '</div></div>';
 }
 function bsNextLabel(){
-  if(state.idx < QUESTIONS.length - 1) return "Next";
+  if(state.idx < QUESTIONS.length - 1) return bsOld() ? "Next" : "On to " + bsGoName(QUESTIONS[state.idx + 1], QUESTIONS[state.idx]);
   return bsOld() ? "Finish" : bsRound() === 1 ? "Finish round 1" : "Finish";
+}
+/* The bar under a brainstorm's card moves between its steps, while the chat's own Back and Next move between its
+   messages, so the bar's pair says where it goes: "On to suggestions", "Back to Blue's question". */
+function bsGoName(q, from){
+  if(!q) return "";
+  var n = bsHatName(q);
+  if(q.role === "hold") return n + "'s question";
+  if(q.role === "spark") return n + "'s sparks";
+  if(q.role === "suggest") return from && from.role === "suggest" ? (q.hat === "blue" ? "Blue's paths" : n + "'s suggestions") : "suggestions";
+  if(q.role === "council") return from && from.role === "council" ? "the next idea" : "the council";
+  return { recap: "the recap", aims: "your aims", extras: "extras", order: "your order" }[q.role] || "the next card";
+}
+function bsBackLabel(){
+  if(state.idx <= 0 || bsOld()) return "Back";
+  var q = QUESTIONS[state.idx - 1], from = QUESTIONS[state.idx];
+  if(q && q.role === "council" && from && from.role === "council") return "Back to the idea before";
+  if(q && q.role === "suggest" && !(from && from.role === "suggest")) return "Back to " + (q.hat === "blue" ? "Blue's paths" : bsHatName(q) + "'s suggestions");
+  return "Back to " + bsGoName(q, null);
 }
 function renderHat(q){
   customOpen = false;
@@ -11166,7 +11393,7 @@ function renderHat(q){
   else if(q.role === "council") h += bsCouncilCard(q);
   else if(q.role === "order") h += bsOrderCard(q);
   h += '</div>';
-  h += '<div class="controls"><button type="button" class="btn sec" data-action="back"' + (state.idx === 0 ? " disabled" : "") + '>Back</button><span class="spacer"></span><button type="button" class="btn" data-action="bs-next">' + esc(bsNextLabel()) + '</button></div>';
+  h += '<div class="controls"><button type="button" class="btn sec" data-action="back"' + (state.idx === 0 ? " disabled" : "") + '>' + esc(bsBackLabel()) + '</button><span class="spacer"></span><button type="button" class="btn" data-action="bs-next">' + esc(bsNextLabel()) + '</button></div>';
   document.getElementById("app").innerHTML = h;
   bsTalkAfter(q);
   bsBinRefresh();
@@ -11483,7 +11710,26 @@ function bsDeviceHTML(talk){
   return h;
 }
 /* After a card is drawn: a talk scrolls to its newest message, and the comment showing counts as read. */
+/* On a computer, the chat fits the window below where it starts when its step opens, so its answer box is never under
+   the bar: it keeps its full height where there is room, and goes no shorter than 240 px. A phone scrolls to it. */
+function bsDevFit(){
+  try{
+    var scr = document.querySelector("#app .tkscr");
+    if(!scr) return;
+    scr.style.height = "";
+    if(window.innerWidth < 881) return;
+    var app = document.getElementById("app"), bar = document.querySelector("#app > .controls"), chin = document.querySelector("#app .tkchin"), dev = document.querySelector("#app .tkdev");
+    var head = document.documentElement.hasAttribute("data-topbar") ? ((document.querySelector("header") || {}).offsetHeight || 0) : 0;
+    var y0 = Math.max(0, app.getBoundingClientRect().top + window.scrollY - head - 8);
+    /* The page sits at the step's top once it opens, or above it when it was there already. */
+    var top = scr.getBoundingClientRect().top + window.scrollY - Math.min(window.scrollY, y0);
+    var under = (chin ? chin.offsetHeight : 0) + (dev ? dev.getBoundingClientRect().bottom - (chin ? chin.getBoundingClientRect().bottom : scr.getBoundingClientRect().bottom) : 0);
+    var room = Math.floor(window.innerHeight - top - under - (bar ? bar.offsetHeight : 0) - 6);
+    if(room < scr.offsetHeight) scr.style.height = Math.max(240, room) + "px";
+  }catch(e){}
+}
 function bsTalkAfter(q){
+  bsDevFit();
   var talk = bsTalkOf(q), m = document.getElementById("tkmsgs");
   if(talk && m){
     var steps = bsTalkSteps(talk), i = bsTalkCur(talk, steps);
@@ -11687,7 +11933,7 @@ function renderBsSummary(){
   h += '<textarea id="exp" spellcheck="false">' + esc(JSON.stringify(exp, null, 2)) + '</textarea>';
   h += '<div class="crow"><button type="button" class="btn" data-action="save">Save brainstorm</button>';
   if(!old && seen < QUESTIONS.length) h += '<button type="button" class="btn sec" data-action="first-open">First card not seen</button>';
-  if(!old) h += '<button type="button" class="btn danger" data-action="reset">Reset all</button>';
+  if(!old) h += '<button type="button" class="sumclear" data-action="reset">Clear brainstorm</button>';
   h += '</div><div class="status" id="sum-status" role="status"></div></div>';
   document.getElementById("app").innerHTML = h;
   bsBinRefresh();
@@ -12300,6 +12546,7 @@ document.addEventListener("click", function(ev){
     if(fw && ft && fw.contains(ft) && ft.tagName !== "TEXTAREA" && ft.tagName !== "INPUT" && !(ft.closest && ft.closest("#notices"))){ followCatchUp(true); return; }
   }
   if(FLD.open && !confirmOpen && ev.target && ev.target.closest && !ev.target.closest("#fldpop, #fldbtn, .fwarn")) foldersClose(false);
+  if(OMENU && ev.target && ev.target.closest && (!ev.target.closest(".omwrap") || ev.target.closest(".omi"))) omSet(null);
   var el = ev.target;
   while(el && el !== document && !(el.getAttribute && el.getAttribute("data-action"))){ el = el.parentNode; }
   if(!el || el === document) return;
@@ -12313,6 +12560,7 @@ document.addEventListener("click", function(ev){
   else if(act === "ctx-toggle"){ ctxToggle(el); }
   else if(act === "rk-move"){ rankMove(parseInt(el.getAttribute("data-i"), 10), parseInt(el.getAttribute("data-d"), 10)); }
   else if(act === "rk-record"){ rankRecord(); }
+  else if(act === "rk-rec"){ rankUseRec(); }
   else if(act === "num-record"){ numRecord(); }
   else if(act === "bk-pick"){ bkPick(parseInt(el.getAttribute("data-side"), 10)); }
   else if(act === "bk-again"){ bkAgain(); }
@@ -12369,6 +12617,7 @@ document.addEventListener("click", function(ev){
   else if(act === "sec-toggle"){ secToggle(el.getAttribute("data-sec")); }
   else if(act === "opt-info"){ infoToggle(el); }
   else if(act === "stats-open"){ statsOpen(); }
+  else if(act === "om-toggle"){ omToggle(el); }
   else if(act === "c-add"){ addCompanion(null); }
   else if(act === "c-pick"){ pickCdir(); }
   else if(act === "c-allow"){ allowCdir(); }
@@ -12489,6 +12738,12 @@ document.addEventListener("keydown", function(ev){
   if(menuOpen && menuKeys(ev)) return;
   if(bsBinOpen()){ bsKey(ev); return; }
   if(ev.target && ev.target.id === "optname" && ev.key === "Enter"){ ev.preventDefault(); setOption("name", ev.target.value); return; }
+  if(ev.key === "Escape" && OMENU){
+    var ob = document.querySelector('[data-action="om-toggle"][data-m="' + OMENU + '"]');
+    omSet(null);
+    if(ob) focusQuiet(ob);
+    return;
+  }
   if(ev.key === "Escape"){
     var m = document.getElementById("modal");
     if(m && m.className.indexOf("on") !== -1){ extraClose(); return; }
@@ -12557,10 +12812,13 @@ loadLib();
   }
   saveLib();
 })();
+/* Away longer than a nap when the page opens: the wizard says where you left off. */
+var BACK_AWAY = false;
 (function(){
   var e = CURKEY ? libEntry(CURKEY) : null;
   if(!e) return;
   var now = Date.now();
+  BACK_AWAY = !!(e.lastActiveAt && now - e.lastActiveAt > TIMING.sleep);
   if(e.pausedAt){ resumeClock(e, now); }
   else if(e.lastActiveAt && now - e.lastActiveAt > TIMING.sleep && !clockFrozen(e)){
     e.pausedMs = (e.pausedMs || 0) + (now - e.lastActiveAt - TIMING.sleep);
@@ -12572,6 +12830,7 @@ window.addEventListener("pagehide", noteSeen);
 window.addEventListener("pagehide", function(){ dwellStop(); });
 window.addEventListener("pageshow", function(ev){ if(ev.persisted) dwellStart(); });
 window.addEventListener("resize", noticeLift);
+window.addEventListener("resize", function(){ if(bsOn()) bsDevFit(); sideFade(); });
 (function(){
   var t = document.getElementById("toast");
   if(!t) return;
@@ -12587,6 +12846,7 @@ applyConfig();
 render();
 updateExportNode();
 if(!CURKEY){ openDrawer(); }
+else if(BACK_AWAY) setTimeout(backAtToast, 700);
 scheduleBlink();
 setupApp();
 renderBadge();

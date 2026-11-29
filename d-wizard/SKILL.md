@@ -2,7 +2,7 @@
 name: "d-wizard"
 description: Send questions, decisions, or approvals as a Decision Wizard questions JSON instead of long prose. Use it when the user says "d-wizard", "communicate through the wizard", "wizard this", "ask me through the wizard", "decision wizard", "decision round", or asks to turn open questions into a wizard; and proactively when open decisions need evidence attached (conflicting sources, tables to compare), when content items need one-by-one approval (copy lines, assets, rows), when acting on a round's answers raises new decisions, or a hard open question has no clear options (offer a brainstorm). Also use it to act on an answers JSON the user pastes, gives as a file, or says is ready in the project's wizard-rounds folder (meta.tool = "decision-wizard"); to make a wizard companion ("Make a companion for my Decision Wizard"); and to send a two-round six-hats brainstorm when asked for one. Not for brainstorming in chat, quick clarifications, approving your own next steps, a single question, or questions for a teammate.
 metadata:
-  version: "0.13.2"
+  version: "1.0.0"
 compatibility: Needs Decision Wizard 0.3.0 or later; 0.4.0 for ranking, number, and bracket questions; 0.6.0 for project rounds that open by themselves and save answers into the round file; 0.7.0 for companions (0.7.3 to drop a companion's zip as it is); 0.9.0 for brainstorms (0.11.0 for their round 2); 0.12.0 to keep rounds by project; 0.13.0 for stakes. Older wizards open plain rounds, without recommendations or notes on picks.
 ---
 
@@ -37,7 +37,7 @@ Context is the heart of the wizard: a reader with zero chat history, opening a q
 - **The title and the question come first.** The title names the topic. The question asks the decision in plain words and reads on its own: "How should trophies pay their achievement points?". Together they orient the reader before any context.
 - **`context` is the framing:** why this question exists, what is at stake, what changed. As many sentences as the question needs.
 - **`detail` is the evidence the answer depends on.** A quote earns its place by being important to understanding the question, such as the two sources that conflict or the exact rule being changed, never because it relates to the topic. Notes say what each answer implies. Code shows the exact thing being decided.
-- **`extra` holds what helps but isn't needed to answer,** behind buttons: full tables, background, longer comparisons. Split it by topic into several popups, each labeled with what is inside ("Show the provider comparison"), rather than one long popup.
+- **`extra` holds what helps but isn't needed to answer,** behind buttons: full tables, background, longer comparisons. Split it by topic into several popups, each labeled with what is inside ("Show the provider comparison"), rather than one long popup. The popup takes the label as its title, without a leading Show.
 
 Self-contained also means a question never leans on memory: never write "as discussed", "see my earlier message", or "(round 1, C4)". When a question builds on earlier decisions, state each one in plain words where it is needed: "you decided every request notifies all members".
 
@@ -145,7 +145,7 @@ Before delivering, where you can run commands, check the round with `python3 scr
 
 Surround the round with at most three short sentences. Do not restate the questions in prose; the JSON is the communication, and duplicating it defeats the purpose.
 
-- A round in a project's `wizard-rounds/` folder: give the file's path, say that it opens by itself in a wizard that already has this project's folder, and that otherwise they load the file once and pick the folder when the wizard asks. Ask them to tell you when they have answered; there is nothing to paste back.
+- A round in a project's `wizard-rounds/` folder: give the file's path, say that it opens by itself in a wizard that already has this project's folder, and that otherwise they load the file once and connect the folder when the wizard asks. Ask them to tell you when they have answered; there is nothing to paste back.
 - Any other round: tell the user to load the file into their wizard, at https://abdurrahmankh.github.io/decision-wizard/ if they don't have one, or to paste the block, and to return the exported answers as a paste or a file path.
 
 To correct a round the user may already have, write the corrected round to the same file under the same title. A wizard that has the folder picks up the new version by itself, keeps the answers to questions that did not change, and asks the user before clearing any. A new round is always a new file with a new title.
