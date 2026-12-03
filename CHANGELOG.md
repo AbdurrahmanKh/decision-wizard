@@ -2,6 +2,13 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.0.2, 30 November 2026
+
+### Fixed
+
+- Wizard: in a brainstorm's council, the chat keeps its height while you add to the idea. Before, each change or answer you stuck onto the idea made the chat shorter, down to 240 px, and it stayed short when you came back to that idea. Now its height is set when the idea opens and holds until you leave, and what you stuck onto the idea doesn't count when you come back. The ideas a merged idea came from, and a context left open in round 1, don't make it shorter either.
+- Wizard: when what you stick onto the idea pushes the chat down, the page scrolls only as far as it takes to keep the chat's Back and Next above the bar under the card. A new message in the chat brings them above that bar too, not under it.
+
 ## Wizard 1.0.1, 30 November 2026
 
 ### Added
