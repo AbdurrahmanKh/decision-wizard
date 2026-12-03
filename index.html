@@ -1718,7 +1718,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.0.1";
+var WIZARD_VERSION = "1.0.2";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -11563,14 +11563,20 @@ function bsTalkNow(talk){
   var steps = bsTalkSteps(talk), i = own(bsTalk.cur, talk) ? bsTalk.cur[talk] : 0;
   return steps.length ? steps[Math.max(0, Math.min(i, steps.length - 1))] : null;
 }
-/* Drawing again keeps the page where it is; a new message brings the device's chin into view if it's below. */
+/* Drawing again keeps the page where it is, and the device's chin above the bar: what you stick onto the idea pushes
+   the chat down, and the page scrolls only as far as the chin went under the bar. With follow, a new message brings
+   the chin into view wherever it was. */
 function bsTalkDraw(follow){
+  var chin = document.querySelector("#app .tkchin"), was = chin ? chin.getBoundingClientRect().bottom : null;
   scrollKeep(render);
-  if(!follow) return;
-  var chin = document.querySelector("#app .tkchin");
-  if(chin && chin.getBoundingClientRect().bottom > window.innerHeight - 8){
-    try{ chin.scrollIntoView({ block: "end", behavior: reducedMotion() ? "auto" : "smooth" }); }catch(e){ chin.scrollIntoView(false); }
-  }
+  chin = document.querySelector("#app .tkchin");
+  if(!chin || (!follow && was === null)) return;
+  var bar = document.querySelector("#app > .controls"), at = chin.getBoundingClientRect().bottom, lift = 0;
+  try{ lift = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--lift")) || 0; }catch(e){}
+  var by = at - (Math.min(window.innerHeight - lift, bar ? bar.getBoundingClientRect().top : window.innerHeight) - 4);
+  if(!follow) by = Math.min(by, at - was);
+  if(by < 1) return;
+  try{ window.scrollBy({ top: by, behavior: follow && !reducedMotion() ? "smooth" : "auto" }); }catch(e){ window.scrollBy(0, by); }
 }
 function bsTalkMove(talk, to, typing){
   bsTalkSettle();
@@ -11793,21 +11799,31 @@ function bsDeviceHTML(talk){
 }
 /* After a card is drawn: a talk scrolls to its newest message, and the comment showing counts as read. */
 /* On a computer, the chat fits the window below where it starts when its step opens, so its answer box is never under
-   the bar: it keeps its full height where there is room, and goes no shorter than 240 px. A phone scrolls to it. */
+   the bar: it keeps its full height where there is room, and goes no shorter than 240 px. A phone scrolls to it.
+   What you stick onto the idea, the ideas a merged idea came from, and an open context don't count, and the height
+   holds while you stay on the step, so the chat never gets shorter as the idea grows above it. */
+var bsDevHeld = null;
 function bsDevFit(){
   try{
     var scr = document.querySelector("#app .tkscr");
     if(!scr) return;
     scr.style.height = "";
     if(window.innerWidth < 881) return;
-    var app = document.getElementById("app"), bar = document.querySelector("#app > .controls"), chin = document.querySelector("#app .tkchin"), dev = document.querySelector("#app .tkdev");
     var head = document.documentElement.hasAttribute("data-topbar") ? ((document.querySelector("header") || {}).offsetHeight || 0) : 0;
-    var y0 = Math.max(0, app.getBoundingClientRect().top + window.scrollY - head - 8);
+    var key = [CURKEY, state.idx, window.innerWidth, window.innerHeight, head, scr.offsetHeight].join("|");
+    if(bsDevHeld && bsDevHeld.key === key){ if(bsDevHeld.h) scr.style.height = bsDevHeld.h + "px"; return; }
+    var app = document.getElementById("app"), bar = document.querySelector("#app > .controls"), chin = document.querySelector("#app .tkchin"), dev = document.querySelector("#app .tkdev");
+    var y0 = Math.max(0, app.getBoundingClientRect().top + window.scrollY - head - 8), grown = 0;
+    document.querySelectorAll("#app .tkidea .tkstks, #app .tkidea .bsmgl, #app .ctx .ctxbody:not([hidden])").forEach(function(el){
+      var cs = getComputedStyle(el);
+      grown += el.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+    });
     /* The page sits at the step's top once it opens, or above it when it was there already. */
-    var top = scr.getBoundingClientRect().top + window.scrollY - Math.min(window.scrollY, y0);
+    var top = scr.getBoundingClientRect().top + window.scrollY - Math.min(window.scrollY, y0) - grown;
     var under = (chin ? chin.offsetHeight : 0) + (dev ? dev.getBoundingClientRect().bottom - (chin ? chin.getBoundingClientRect().bottom : scr.getBoundingClientRect().bottom) : 0);
     var room = Math.floor(window.innerHeight - top - under - (bar ? bar.offsetHeight : 0) - 6);
-    if(room < scr.offsetHeight) scr.style.height = Math.max(240, room) + "px";
+    bsDevHeld = { key: key, h: room < scr.offsetHeight ? Math.max(240, room) : 0 };
+    if(bsDevHeld.h) scr.style.height = bsDevHeld.h + "px";
   }catch(e){}
 }
 function bsTalkAfter(q){
