@@ -2,6 +2,16 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.0.3, 4 December 2026
+
+### Changed
+
+- Wizard: the time estimate is a plain average. It looks at your last 10 rounds in this browser and averages the seconds you spent on a question, and on a row of a grouped card. A round is then its questions at your seconds for a question, and its grouped cards at your seconds for a row, times their rows. Every question you answered counts, in a finished round or not, and one question counts at most 20 minutes. Before, it took the middle value of each question's time over a base for its kind, which came out about a third short, since the questions you write on take three to four times as long, and it counted a whole grouped card as one value next to a plain question.
+- Wizard: until 3 rounds have taught it, the estimate starts from 77 seconds a question and 29 a row, the wizard maker's own averages, where it used 63 and 17.
+- Wizard: Estimate time left counts every question not yet answered, and the rows still open on a grouped card, at the same seconds.
+- Wizard: a nap no longer stops the time on a question, since you may be thinking while your companion sleeps. Leaving the page still stops it, and the round's timer still waits through a nap.
+- Wizard: in Options, under Time, Seconds for a plain question is now Seconds for a question, and its note gives your two averages. A row of a grouped card keeps its share of your number.
+
 ## Wizard 1.0.2, 30 November 2026
 
 ### Fixed
