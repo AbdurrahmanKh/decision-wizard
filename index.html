@@ -1677,7 +1677,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
         <div class="onote" id="nt-clock" hidden>The clock starts when a round is first loaded and stops once every question has an answer. It pauses while your companion naps, and while you have another round open.</div>
         <div class="osub ogrp">Time estimate</div>
         <div class="orow" id="row-estauto"><span class="olab">Follow my pace</span><button type="button" class="oswitch" role="switch" data-action="toggle-opt" data-k="estAuto" aria-checked="false" aria-label="Follow my pace"></button></div>
-        <div class="orow" id="row-estsec"><span class="olabw"><label class="olab" for="optest">Seconds for a plain question</label><button type="button" class="oinfo" data-action="opt-info" data-note="estnote" aria-expanded="false" aria-controls="estnote" aria-label="About the time estimate"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button></span><input type="number" id="optest" class="oname onum" min="5" max="600" step="1" inputmode="numeric" aria-describedby="estnote"></div>
+        <div class="orow" id="row-estsec"><span class="olabw"><label class="olab" for="optest">Seconds for a question</label><button type="button" class="oinfo" data-action="opt-info" data-note="estnote" aria-expanded="false" aria-controls="estnote" aria-label="About the time estimate"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button></span><input type="number" id="optest" class="oname onum" min="5" max="600" step="1" inputmode="numeric" aria-describedby="estnote"></div>
         <div class="onote" id="estnote" hidden></div>
       </div>
     </section>
@@ -1718,7 +1718,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.0.2";
+var WIZARD_VERSION = "1.0.3";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -2099,8 +2099,8 @@ function renderOptions(){
     var pi = paceInfo(), sug = paceSuggest();
     if(oe && document.activeElement !== oe) oe.value = SETTINGS.estAuto ? sug : (SETTINGS.estSec || sug);
     if(en) en.textContent = SETTINGS.estAuto
-      ? (pi.overall ? "Learned from " + plur(pi.rounds, "finished round") + " in this browser, leaving long breaks out. It keeps learning as you finish more." : "Nothing finished to learn from yet, so it starts from the default and learns as you finish rounds.")
-      : "Your own number. From your rounds it would be " + sug + ". Every other kind of question keeps its share of it.";
+      ? (pi.q ? "The average of your last " + plur(pi.rounds, "round") + " in this browser: " + Math.round(pi.q) + " s a question, " + Math.round(estSecs().row) + " s a row of a grouped card. It keeps learning as you answer." : "Fewer than 3 rounds to learn from yet, so it starts from " + DEFAULT_SECS.q + " s a question and " + DEFAULT_SECS.row + " s a row of a grouped card, and learns as you answer.")
+      : "Your own number. From your rounds it would be " + sug + ". A row of a grouped card keeps its share of it.";
   }
   renderInstall();
   renderSecs();
@@ -7771,7 +7771,6 @@ function goSleep(at){
     if(flashTimer){ clearTimeout(flashTimer); flashTimer = null; }
   }
   sleeping = true;
-  dwellStop(Math.min(at || Date.now(), lastSeen));
   pauseClock(CURKEY ? libEntry(CURKEY) : null, at);
   setFrame("sleep");
   updateTimers();
@@ -8012,95 +8011,78 @@ function renderHooks(){
   if(!MS.last && t >= 3 && idx === t - 1 && !qAnswered(q)){ MS.last = true; react("milestone", { type: "last", when: here }); }
   if(isBatch(q)) react("batch", { count: q.items.length, when: here });
 }
-/* The estimate. Each kind of question has its base seconds, scaled by a pace: learned from your finished rounds while
-   Follow my pace is on, your own seconds for a plain question while it's off, and DEFAULT_PACE before either. The
-   default is a real pace: the rounds in the wizard maker's backup of 6 October took about twice the base. */
-var DEFAULT_PACE = 2.1;
+/* The estimate: your average seconds for a question and for a row of a grouped card, times how many the round has.
+   The averages come from your last 10 rounds with time kept, the round that's open left out until it's finished:
+   every question you answered there, whatever its kind, its follow-ups inside its own time. A grouped card counts as
+   its rows. A question counts at most 20 minutes, so a page left open overnight can't sway the next ten rounds.
+   With Follow my pace off, your own seconds for a question, and a row keeps its learned share of it. Before three
+   rounds have taught it, DEFAULT_SECS: the wizard maker's average over 318 questions, from the backup of 4 December. */
+var DEFAULT_SECS = { q: 77, row: 29 };
 var EST_KINDS = ["single", "batch", "rank", "number", "bracket"];
-function estBase(q){
-  var t = qType(q);
-  return t === "batch" ? 10 + q.items.length * 8 : t === "rank" ? 20 + q.options.length * 6 : t === "number" ? 25
-       : t === "bracket" ? (q.options.length - 1) * 6 : 30 + fups(q).length * 30;
-}
+var EST_ROUNDS = 10, EST_TRUST = 3, EST_MAXQ = 20 * 60;
 function cleanDwell(d){
   var out = {};
   if(d && typeof d === "object"){ for(var k in d){ if(own(d, k) && typeof d[k] === "number" && d[k] > 0 && isFinite(d[k])) out[String(k).slice(0, 40)] = Math.round(d[k]); } }
   return out;
 }
-function median(a){ if(!a.length) return 0; a = a.slice().sort(function(x, y){ return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
-/* What your finished rounds say: per kind of question, each question's time over its base seconds, from the time
-   kept per question; rounds from before that count as a whole. The middle value wins, so a long break can't sway it. */
 var PACE = null;
-function learnPace(){
-  var per = {}, all = [], rounds = 0;
-  EST_KINDS.forEach(function(k){ per[k] = []; });
-  var clamp = function(x){ return Math.max(0.15, Math.min(8, x)); };
-  for(var i=0;i<LIB.rounds.length;i++){
-    var e = LIB.rounds[i];
-    if(!e || !e.finishedAt || !e.startedAt || !(e.total > 0 && e.answered === e.total)) continue;
-    var r = e.key === CURKEY ? { config: CONFIG, questions: QUESTIONS } : readJSON(RPFX + e.key);
-    if(!r || !Array.isArray(r.questions) || !r.questions.length || isBS(r.config || {})) continue;
-    var qs = r.questions.filter(function(q){ return q && EST_KINDS.indexOf(qType(q)) !== -1; });
-    if(!qs.length) continue;
-    rounds++;
-    if(e.dwell){
-      qs.forEach(function(q){
-        var d = e.dwell[q.id], b = estBase(q);
-        if(d > 0 && b > 0){ var x = clamp(d / 1000 / b); per[qType(q)].push(x); all.push(x); }
-      });
-    } else {
-      var act = e.finishedAt - e.startedAt - (e.pausedMs || 0), b = 0;
-      qs.forEach(function(q){ b += estBase(q); });
-      if(act > 0 && b > 0) all.push(clamp(act / 1000 / b));
-    }
+function learnRound(e, tot){
+  var cur = e.key === CURKEY;
+  var r = cur ? { config: CONFIG, questions: QUESTIONS } : readJSON(RPFX + e.key);
+  if(!r || !Array.isArray(r.questions) || isBS(r.config || {})) return false;
+  var answers = cur ? state.answers : validState(readJSON(APFX + e.key)).answers, got = false;
+  for(var i=0;i<r.questions.length;i++){
+    var q = r.questions[i];
+    if(!q || EST_KINDS.indexOf(qType(q)) === -1) continue;
+    var s = Math.min((e.dwell[q.id] || 0) / 1000, EST_MAXQ);
+    if(!(s > 0) || !qAnsweredIn(q, answers)) continue;
+    if(isBatch(q)){ if(q.items.length){ tot.rs += s; tot.rn += q.items.length; got = true; } }
+    else { tot.qs += s; tot.qn++; got = true; }
   }
-  /* Three finished rounds before it trusts your pace at all, and eight questions of a kind before that kind has its own. */
-  var kinds = {}, overall = rounds >= 3 && all.length >= 3 ? median(all) : 0;
-  EST_KINDS.forEach(function(k){ kinds[k] = overall && per[k].length >= 8 ? median(per[k]) : overall; });
-  PACE = { overall: overall, kinds: kinds, rounds: rounds, sig: paceSig() };
+  return got;
+}
+function learnPace(){
+  var list = LIB.rounds.filter(function(e){ return e && e.dwell && !(e.key === CURKEY && !e.finishedAt); });
+  var when = function(e){ return e.finishedAt || e.lastActiveAt || e.startedAt || 0; };
+  list.sort(function(a, b){ return when(b) - when(a); });
+  var tot = { qs: 0, qn: 0, rs: 0, rn: 0 }, rounds = 0;
+  for(var i=0;i<list.length && rounds < EST_ROUNDS;i++){ if(learnRound(list[i], tot)) rounds++; }
+  var ok = rounds >= EST_TRUST && tot.qn > 0;
+  PACE = { q: ok ? tot.qs / tot.qn : 0, row: ok && tot.rn ? tot.rs / tot.rn : 0, rounds: ok ? rounds : 0, sig: paceSig() };
   return PACE;
 }
-/* Learning reads every finished round, so it's kept until a round finishes or the list changes. */
+/* Learning reads your recent rounds, so it's kept until a round finishes or the list changes. */
 function paceSig(){
   var n = 0, t = 0;
   for(var i=0;i<LIB.rounds.length;i++){ var e = LIB.rounds[i]; if(e && e.finishedAt){ n++; t = (t + e.finishedAt % 1000003) % 1000003; } }
   return LIB.rounds.length + ":" + n + ":" + t;
 }
 function paceInfo(){ return (PACE && PACE.sig === paceSig()) ? PACE : learnPace(); }
-/* The pace for a kind of question, and whether it is your own. Your own seconds keep each kind's share learned from
-   your rounds. */
-function paceFor(kind){
-  var p = paceInfo(), learned = p.kinds[kind] || p.overall;
-  if(SETTINGS.estAuto) return learned || DEFAULT_PACE;
-  if(SETTINGS.estSec > 0){
-    var plain = p.kinds.single || p.overall;
-    return (SETTINGS.estSec / 30) * (learned && plain ? learned / plain : 1);
-  }
-  return DEFAULT_PACE;
+/* Seconds for a question and for a row: learned, your own, or the default. */
+function estSecs(){
+  var p = paceInfo(), share = p.q && p.row ? p.row / p.q : DEFAULT_SECS.row / DEFAULT_SECS.q;
+  if(SETTINGS.estAuto && p.q) return { q: p.q, row: p.q * share };
+  if(!SETTINGS.estAuto && SETTINGS.estSec > 0) return { q: SETTINGS.estSec, row: SETTINGS.estSec * share };
+  return { q: DEFAULT_SECS.q, row: DEFAULT_SECS.row };
 }
-function paceMine(){ var p = paceInfo(); return SETTINGS.estAuto ? !!p.overall : SETTINGS.estSec > 0; }
-function paceSuggest(){ var p = paceInfo(); return Math.round(30 * ((p.kinds.single || p.overall) || DEFAULT_PACE)); }
+function paceMine(){ var p = paceInfo(); return SETTINGS.estAuto ? !!p.q : SETTINGS.estSec > 0; }
+function paceSuggest(){ return Math.round(paceInfo().q || DEFAULT_SECS.q); }
 function estimateSecs(qs){
-  var secs = 0;
-  for(var i=0;i<qs.length;i++){ var q = qs[i]; if(EST_KINDS.indexOf(qType(q)) !== -1) secs += estBase(q) * paceFor(qType(q)); }
+  var s = estSecs(), secs = 0;
+  for(var i=0;i<qs.length;i++){ var q = qs[i]; if(EST_KINDS.indexOf(qType(q)) !== -1) secs += isBatch(q) ? q.items.length * s.row : s.q; }
   return secs;
 }
 function minutesTok(secs){ return tok("minutes", Math.max(1, Math.round(secs / 60)) + " min"); }
 function estimateText(){ return minutesTok(estimateSecs(QUESTIONS)); }
 /* The estimate's lines: the ones at your pace once the pace is yours and the companion has them. */
 function estimateKey(){ var mk = mascotKey(); return (paceMine() && ((LINES[mk] || {}).estimate_pace || []).length) ? "estimate_pace" : "estimate"; }
-/* What's left from where you are: every question still open, counting only the rows, follow-ups, and matches it still
-   has, at the same pace as the opening estimate. */
+/* What's left from where you are: every question not yet answered, and the rows still open on a grouped card. */
 function estimateLeftSecs(){
-  var secs = 0;
+  var s = estSecs(), secs = 0;
   for(var i=0;i<QUESTIONS.length;i++){
-    var q = QUESTIONS[i], t = qType(q);
-    if(EST_KINDS.indexOf(t) === -1 || qAnswered(q)) continue;
-    var a = state.answers[q.id], b = estBase(q);
-    if(t === "batch"){ var d = batchDone(q); if(d) b = (q.items.length - d) * 8; }
-    else if(t === "bracket"){ var st = bracketState(q, bkMatches(a)); b = Math.max(0, st.total - st.played) * 6; }
-    else if(t === "single" && done1(a)){ b = 0; liveFups(q, state.answers).forEach(function(f){ if(!done1(state.answers[f.id])) b += 30; }); }
-    secs += b * paceFor(t);
+    var q = QUESTIONS[i];
+    if(EST_KINDS.indexOf(qType(q)) === -1 || qAnswered(q)) continue;
+    secs += isBatch(q) ? (q.items.length - batchDone(q)) * s.row : s.q;
   }
   return secs;
 }
@@ -8119,7 +8101,7 @@ function sayTimeLeft(){
 }
 
 /* Time on each question, for learning your pace: counted while the question is on screen and the round isn't done,
-   and stopped by a nap at the moment you were last seen, so the minutes before it don't count. */
+   naps included, since you may be thinking while your companion sleeps. Leaving the page stops it. */
 var DWELL = { key: null, qid: null, from: 0 };
 function dwellStop(at){
   var e = DWELL.key ? libEntry(DWELL.key) : null, ms = DWELL.from ? Math.min(Date.now(), at || Date.now()) - DWELL.from : 0;
@@ -8132,7 +8114,7 @@ function dwellStop(at){
 }
 function dwellStart(){
   dwellStop();
-  if(!CURKEY || state.idx >= QUESTIONS.length || sleeping || bsOn() || answeredCount() >= QUESTIONS.length) return;
+  if(!CURKEY || state.idx >= QUESTIONS.length || bsOn() || answeredCount() >= QUESTIONS.length) return;
   DWELL.key = CURKEY; DWELL.qid = QUESTIONS[state.idx].id; DWELL.from = Date.now();
 }
 function otherMascotKey(){
