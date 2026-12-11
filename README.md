@@ -86,7 +86,9 @@ You can add your own, in Chrome and Edge on a computer. Each companion is a fold
 
 A folder that can't be added, such as one with no idle picture, over 5 MB, or with a line the wizard can't use, gets a red notice saying why. Your companions' pictures and lines stay out of the backup, and Clear everything forgets the companions folder without deleting anything in it.
 
-Your companions know you together, as if they share a room: the day of your first round, how many rounds you've finished, the last day you were here, and who was with you then. Each one also counts its own rounds with you. A companion you remove or hide keeps its count, so it remembers you if it comes back, and the others don't mention it while it's gone. The memory stays in this browser and goes into a backup. Nothing the companions say uses it yet.
+Your companions know you together, as if they share a room: the day of your first round, how many rounds you've finished, the last day you were here, and who was with you then. Each one also counts its own rounds with you. A companion you remove or hide keeps its count, so it remembers you if it comes back, and the others don't mention it while it's gone. The memory stays in this browser and goes into a backup.
+
+Quill and Swoop speak from it. They welcome you back after 2 days or more away, say something kind about whoever was with you last, notice when it's been 30 of your rounds since they did one with you, and say your first round, your 10th, 50th, and every 100th once, in place of the finish line, and a year since your first round. Once a sitting, they say how many other rounds are still to answer, with a button that opens the oldest, and now and then, after a round, how their estimate did. A greeting opens with one opener: the first that fits of these, then late at night, good morning, and back. Stat remarks, in Options, quiets them all. The companions you make don't say them yet.
 
 ## Your answers stay with you
 
@@ -103,7 +105,7 @@ Each copy of the wizard keeps its own list of rounds, and clearing a browser's s
 
 ## Versions
 
-- **Wizard: 1.0.4.** It's shown at the bottom of the wizard's Options panel.
+- **Wizard: 1.1.0.** It's shown at the bottom of the wizard's Options panel.
 - **Skill: 1.0.0.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, and 0.13.0 to set a stake apart from the notes.
 
 A minor update bumps the last number (0.2.2). A major update bumps the middle number (0.3.0). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).

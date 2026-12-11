@@ -1718,7 +1718,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.0.4";
+var WIZARD_VERSION = "1.1.0";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -6826,6 +6826,75 @@ var LINES = {
       "Time for my nap, I think. {other} is wide awake, if you'd like.",
       "I am the wisest, but I am also old and tired. Let {other} have this one."
     ],
+    away_days: [
+      "{away}! I read three whole books. Well, the covers.",
+      "{away}. Just long enough for a proper wizard nap.",
+      "{away} away. I kept your questions warm by the fire.",
+      "A few days off? I saved you a seat and a biscuit. The biscuit's gone.",
+      "{away} without a single decision. I nearly made one myself."
+    ],
+    away_week: [
+      "{away}! My beard grew an inch. I think it suits me.",
+      "{away}. I've reorganized my scrolls twice. Shall we?",
+      "A face I've missed! One moment, let me straighten my robe."
+    ],
+    away_month: [
+      "{away}! I nearly wrote a book about it. Chapter one: you came back.",
+      "{away}. Your chair's dusted and your quill is sharp.",
+      "Well, well! It's been ages. I'll put the kettle on."
+    ],
+    other: [
+      "{other} had you last time. Word is, you were brilliant.",
+      "{other} told me all about last time. Nothing but praise.",
+      "I hear {other} took good care of you. A hard act to follow.",
+      "Back from {other}. Fine company. I'm told I'm fine company too.",
+      "Fresh from {other}? Then you're in good form. I'll try not to slow you down."
+    ],
+    apart: [
+      "It's been so long since we did this together, me and you.",
+      "{apart} since our last one together. I counted. On my fingers.",
+      "Just the two of us again. Like old times. Older, for me."
+    ],
+    first_round: [
+      "Your first round! I shall remember it forever. Or until my nap."
+    ],
+    round_10: [
+      "Ten rounds! You're getting the hang of this. So am I."
+    ],
+    round_50: [
+      "Fifty rounds together. This calls for my second-best hat."
+    ],
+    round_hundred: [
+      "{r}! The whole room's been looking forward to this.",
+      "{r}. Everyone wanted to say it. I got here first.",
+      "{r}. I've run out of beard to stroke.",
+      "{r}. You get a whole chapter in my book."
+    ],
+    year: [
+      "A year since your first round. Where does the time go? Naps, mostly."
+    ],
+    waiting: [
+      "{waiting} in the queue. I've been keeping watch.",
+      "A little reminder: {waiting} still to answer.",
+      "{waiting} still open. I keep track, so you don't have to.",
+      "{waiting} still waiting. Shall I bring one over?",
+      "{waiting} on my desk, waiting for your wisdom."
+    ],
+    est_close: [
+      "Right on time. My hourglass is never wrong. Almost never.",
+      "Just as I said. I'd bow, but my hat would fall off.",
+      "Spot on. Write that down. No, I'll write it down."
+    ],
+    est_long: [
+      "Longer than I said. My hourglass needs new sand.",
+      "A bit over my estimate. Good decisions take their time.",
+      "That ran long. I blame the tea."
+    ],
+    est_short: [
+      "Faster than I said! You've outrun my hourglass.",
+      "Done early. I overestimated. Me! Imagine.",
+      "Quicker than my estimate. My crystal ball owes you an apology."
+    ],
     nudge: [
       "Still pondering? Skip it for now; it will wait for you.",
       "Deep in thought? Skip it if you like; it isn't going anywhere.",
@@ -7017,6 +7086,75 @@ var LINES = {
       "Need a fresh co-pilot? {other} is fueled up and ready.",
       "I'll be in the hangar. {other} can fly this one. Don't scratch the paint."
     ],
+    away_days: [
+      "{away}. The skies were boring without you.",
+      "{away} on the ground. My wings were getting itchy.",
+      "There's my pilot. {away} of solo laps is plenty.",
+      "Took some time off? Good. Rested pilots fly better.",
+      "{away}. I did a few hundred laps. Totally normal."
+    ],
+    away_week: [
+      "{away}. Long migration? Glad you're home.",
+      "{away}. Your runway's been clear the whole time.",
+      "Been a while, pilot. Your seat's right where you left it."
+    ],
+    away_month: [
+      "{away}! Feels like a whole season. Good to see you.",
+      "{away}. The hangar kept your spot.",
+      "Long time no see. Good thing falcons never forget a face."
+    ],
+    other: [
+      "{other} had you last time. Says you were sharp. I believe it.",
+      "Handed over from {other}? Good hands. Mine are wings, but still.",
+      "{other} left you in great shape. No pressure on me, then.",
+      "Word from {other}: you decide well. My kind of human.",
+      "Taking over from {other}. Big wings to fill."
+    ],
+    apart: [
+      "{apart} since we last flew together. Missed this.",
+      "You and me again. Feels right.",
+      "Long time since we teamed up. I've been practicing my landings."
+    ],
+    first_round: [
+      "First round, done. Every legend starts somewhere."
+    ],
+    round_10: [
+      "Ten rounds. You're a natural."
+    ],
+    round_50: [
+      "Fifty rounds. That's a lot of air miles."
+    ],
+    round_hundred: [
+      "{r}! The whole crew turned up for this one.",
+      "{r}. Nobody flies like you.",
+      "{r}. The whole room's proud. Me most.",
+      "{r}. Told you: legend."
+    ],
+    year: [
+      "A year since your first flight with us. Same sky, better pilot."
+    ],
+    waiting: [
+      "{waiting} still circling. Want one?",
+      "Radar shows {waiting} still open.",
+      "{waiting} still waiting to land.",
+      "Heads up: {waiting} in the holding pattern.",
+      "{waiting} still to catch. I'll point the way."
+    ],
+    est_close: [
+      "Landed right on schedule.",
+      "Called it. On time, give or take a feather.",
+      "Right on ETA. Smooth flight."
+    ],
+    est_long: [
+      "Longer than my ETA. Headwinds, clearly.",
+      "Missed my own estimate. My math needs a tune-up, not you.",
+      "Took the scenic route. I'll update my charts."
+    ],
+    est_short: [
+      "Early landing. You beat my ETA.",
+      "Beat my clock. Tailwind or talent? Talent.",
+      "Under my estimate. I'll have to fly faster to keep up."
+    ],
     nudge: [
       "Circling too long? Skip it; it'll wait.",
       "Still circling? Skip it. We'll swing back.",
@@ -7108,7 +7246,7 @@ var LINES = {
   }
 };
 /* Timings, in milliseconds. Kept in one place so they are easy to tune. */
-var TIMING = { cpoll: 4000, statMin: 35000, statMax: 75000, statChance: 0.6, nudge: 120000, yawn: 150000, sleep: 180000, remind: 60000, fast: 6000, speedGap: 300000, hatGap: 300000, longThink: 60000, minLine: 6000, lineBase: 1200, linePerChar: 55, lineMax: 11000, actionLine: 13000, piece: 800, faceHold: 1500, staleLine: 45000, poll: 4000, fileSave: 500, scanDelay: 150, back: 8000, bstype: 650, think: 1400, typed: 5000, hour: null };
+var TIMING = { cpoll: 4000, statMin: 35000, statMax: 75000, statChance: 0.6, nudge: 120000, yawn: 150000, sleep: 180000, remind: 60000, fast: 6000, speedGap: 300000, hatGap: 300000, longThink: 60000, minLine: 6000, lineBase: 1200, linePerChar: 55, lineMax: 11000, actionLine: 13000, piece: 800, faceHold: 1500, staleLine: 45000, poll: 4000, fileSave: 500, scanDelay: 150, back: 8000, bstype: 650, think: 1400, typed: 5000, hour: null, estChance: 1 / 3 };
 try{ if(window.__WIZ_TIMING){ for(var tk in window.__WIZ_TIMING){ if(Object.prototype.hasOwnProperty.call(window.__WIZ_TIMING, tk)) TIMING[tk] = window.__WIZ_TIMING[tk]; } } }catch(e){}
 function nowHour(){ return typeof TIMING.hour === "number" ? TIMING.hour : new Date().getHours(); }
 var HOLD = { hat: 1600, knockout: 900, pick: 1300, skip: 1600, greet: 5600, milestone: 4200, error: 5200, finish: 6500, quip: 5200, batch: 4600,
@@ -7137,7 +7275,7 @@ function joinAnd(list){
   if(list.length <= 1) return list.join("");
   return list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
 }
-var FILL_KEYS = ["cname", "name", "minutes", "other", "id", "ids", "typedPart", "timePart", "r", "t", "td", "option"];
+var FILL_KEYS = ["cname", "name", "minutes", "other", "id", "ids", "typedPart", "timePart", "r", "t", "td", "option", "away", "apart", "waiting"];
 /* Lines any companion says when it has none of its own for the moment. */
 var DEFAULT_LINES = { knockout: ["{option} is gone.", "{option} knocked out."] };
 /* Facts the wizard fills into a line travel inside it as markers, so a line stays a string everywhere it goes, and the
@@ -7666,7 +7804,7 @@ function busy(){
 /* Stats, kept in this browser. Some of them are the room's memory of you, below. */
 var STKEY = "decision-wizard-stats-v1";
 var STATS_DEFAULT = { decisions: 0, typed: 0, rounds: 0, fastestMs: 0, day: "", dayDecisions: 0, dayStarted: 0, daySuggested: 0, lines: {}, openers: {},
-                      first: "", last: "", lastWith: "", withYou: {} };
+                      first: "", last: "", lastWith: "", withYou: {}, back: {}, yearSaid: false, apartTold: {} };
 var STATS = JSON.parse(JSON.stringify(STATS_DEFAULT));
 function loadStats(){
   var s = readJSON(STKEY);
@@ -7680,6 +7818,10 @@ function loadStats(){
   if(!isDayKey(STATS.last)) STATS.last = "";
   if(STATS.lastWith && !roomKeyOk(STATS.lastWith)) STATS.lastWith = "";
   STATS.withYou = cleanWithYou(STATS.withYou);
+  var b = STATS.back, told = {};
+  STATS.back = (b && isDayKey(b.day) && typeof b.days === "number" && b.days >= 0) ? { day: b.day, days: Math.floor(b.days), with: roomKeyOk(b.with) ? b.with : "", used: b.used === true } : {};
+  for(var tk in STATS.apartTold){ if(own(STATS.apartTold, tk) && roomKeyOk(tk) && typeof STATS.apartTold[tk] === "number") told[tk] = STATS.apartTold[tk]; }
+  STATS.apartTold = told;
 }
 function saveStats(){ lsSet(STKEY, JSON.stringify(STATS)); }
 function dayKey(d){ return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
@@ -7689,10 +7831,11 @@ function rollDay(){ var t = todayKey(); if(STATS.day !== t){ STATS.day = t; STAT
 function countDecision(){ rollDay(); roomNote(); STATS.decisions++; STATS.dayDecisions++; saveStats(); }
 function countTyped(){ STATS.typed++; saveStats(); }
 function countStart(){ rollDay(); STATS.dayStarted++; saveStats(); }
+/* True when this finish counts as a round finished: the first time, and not a brainstorm. */
 function countFinish(){
-  if(isBS(CONFIG)) return;
+  if(isBS(CONFIG)) return false;
   var e = CURKEY ? libEntry(CURKEY) : null;
-  if(!e || e.finishedOnce) return;
+  if(!e || e.finishedOnce) return false;
   e.finishedOnce = true;
   STATS.rounds++;
   roomNote();
@@ -7701,13 +7844,15 @@ function countFinish(){
   if(e.startedAt){ var ms = Date.now() - e.startedAt; if(ms > 0 && (!STATS.fastestMs || ms < STATS.fastestMs)) STATS.fastestMs = ms; }
   saveStats();
   saveLib();
+  return true;
 }
 
 /* What the companions know about you, together, as one room: the day of your first round, the rounds you've finished
    (STATS.rounds), the last day you were here, and who was with you then ("" for nobody, with None). Each companion
    also counts its own finished rounds with you, with the room's round it last finished beside you (withYou), so it
    can tell how many rounds it's been. A companion you remove or hide keeps its count quietly, for if it comes back,
-   and the room never names it while it's gone. Nothing here is said yet: the lines for it come later. */
+   and the room never names it while it's gone. The companions speak from it below: the new openers, the milestones,
+   what's waiting, and the estimate's word. */
 function roomKeyOk(k){ return k === "quill" || k === "swoop" || (typeof k === "string" && /^c:.{1,40}$/.test(k)); }
 function cleanWithYou(w){
   var out = {};
@@ -7722,6 +7867,7 @@ function cleanWithYou(w){
 /* You were here: a round on screen greeted you, or you made a decision or finished a round. Saved by the caller. A
    companion whose pictures are still being read leaves who was with you as it was. */
 function roomNote(){
+  roomBack();
   var t = todayKey(), mk = mascotKey();
   if(!STATS.first) STATS.first = t;
   STATS.last = t;
@@ -7748,12 +7894,13 @@ function roomFill(){
 }
 /* The room's memory in a backup, and back. Coming back, it adds to what's here and never takes away: the earlier
    first round, the most rounds finished, the later last day with who was with you then, and each companion's most. */
-function roomOut(){ return { first: STATS.first, rounds: STATS.rounds, last: STATS.last, lastWith: STATS.lastWith, withYou: cleanWithYou(STATS.withYou) }; }
+function roomOut(){ return { first: STATS.first, rounds: STATS.rounds, last: STATS.last, lastWith: STATS.lastWith, withYou: cleanWithYou(STATS.withYou), yearSaid: STATS.yearSaid }; }
 function roomIn(r){
   if(!r || typeof r !== "object") return;
   var n = Math.floor(Number(r.rounds)), w = cleanWithYou(r.withYou);
   if(isDayKey(r.first) && (!STATS.first || r.first < STATS.first)) STATS.first = r.first;
   if(n > STATS.rounds) STATS.rounds = n;
+  if(r.yearSaid === true) STATS.yearSaid = true;
   if(isDayKey(r.last) && r.last > STATS.last){ STATS.last = r.last; STATS.lastWith = roomKeyOk(r.lastWith) ? r.lastWith : ""; }
   for(var k in w){
     if(!own(w, k)) continue;
@@ -7772,7 +7919,69 @@ function roomRename(from, to){
     delete w[from];
   }
   if(STATS.lastWith === from) STATS.lastWith = to;
+  if(own(STATS.apartTold, from)){ STATS.apartTold[to] = STATS.apartTold[from]; delete STATS.apartTold[from]; }
+  if(STATS.back.with === from) STATS.back.with = to;
   saveStats();
+}
+
+/* The companions' moments that come from the room. Each speaks only when the companion beside you has lines for it,
+   with speech bubbles and Stat remarks on, and never in a brainstorm. */
+var ROOM_AWAY_DAYS = 2, ROOM_APART_ROUNDS = 30;
+function roomTalks(k){ var mk = mascotKey(); return !!mk && SETTINGS.talk && SETTINGS.quips && !bsOn() && ((LINES[mk] || {})[k] || []).length > 0; }
+function dayDate(k){ var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function daysBetween(a, b){ return Math.round((dayDate(b) - dayDate(a)) / 86400000); }
+/* How long you were away, in the wizard's way with counts: digits and their word. */
+function awayText(d){ return d < 7 ? plur(d, "day") : d < 30 ? plur(Math.floor(d / 7), "week") : d < 365 ? plur(Math.floor(d / 30), "month") : plur(Math.floor(d / 365), "year"); }
+/* The day you were here before today, and who was with you then: kept from the first thing you do on a new day,
+   until that day's first greeting has used it. Saved by the caller. */
+function roomBack(){
+  var t = todayKey(), b = STATS.back;
+  if(STATS.last && STATS.last < t && b.day !== t) b = STATS.back = { day: t, days: daysBetween(STATS.last, t), with: STATS.lastWith, used: false };
+  return b.day === t && !b.used ? b : null;
+}
+/* The greeting's opener from the room, in your order: a year since your first round, back after days away, you and me
+   again, and someone else had you last. The first that fits is said, ahead of the late, morning, and back openers.
+   The day's first greeting uses the day before: what it doesn't say then stays unsaid. */
+function roomOpener(){
+  if(!mascotOn() || !SETTINGS.talk || bsOn()) return null;
+  var back = roomBack(), mk = mascotKey();
+  if(back) back.used = true;
+  if(STATS.first && !STATS.yearSaid && daysBetween(STATS.first, todayKey()) >= 365 && roomTalks("year"))
+    return { key: "year", after: function(){ STATS.yearSaid = true; saveStats(); } };
+  if(back && back.days >= ROOM_AWAY_DAYS){
+    var ak = back.days < 7 ? "away_days" : back.days < 30 ? "away_week" : "away_month";
+    if(roomTalks(ak)) return { key: ak, away: tok("away", awayText(back.days)) };
+  }
+  var w = own(STATS.withYou, mk) ? STATS.withYou[mk] : null;
+  if(w && STATS.rounds - w.at >= ROOM_APART_ROUNDS && STATS.apartTold[mk] !== w.at && roomTalks("apart")){
+    var at = w.at;
+    return { key: "apart", apart: tok("apart", plur(STATS.rounds - at, "round")), after: function(){ STATS.apartTold[mk] = at; saveStats(); } };
+  }
+  if(back && back.with && back.with !== mk && visibleKeys().indexOf(back.with) !== -1 && MSHORT[back.with] && roomTalks("other"))
+    return { key: "other", other: MSHORT[back.with] };
+  return null;
+}
+/* A finished round's milestone, said once: the first, the 10th, the 50th, and every 100th from then on. */
+function roundMilestone(n){ return n === 1 ? "first_round" : n === 10 ? "round_10" : n === 50 ? "round_50" : (n >= 100 && n % 100 === 0) ? "round_hundred" : ""; }
+/* Now and then, after a round you finished: how the estimate it opened with did. Close is within a fifth either way. */
+function estWord(e, mine){
+  if(!e || !e.estSecs || !MS.roundMs || Math.random() >= TIMING.estChance) return;
+  var r = MS.roundMs / (e.estSecs * 1000), k = r > 1.2 ? "est_long" : r < 0.8 ? "est_short" : "est_close";
+  if(roomTalks(k)) react("stat", { key: k, when: mine });
+}
+/* Once a sitting, when the wizard opens on a round: how many other rounds are still to answer, with a button that
+   opens the oldest of them. A companion still being read from its folder is waited for. */
+var waitingSaid = false, waitingHeld = false;
+function sayWaiting(){
+  if(waitingSaid) return;
+  if(!CMP.ready && cmpWaiting()){ waitingHeld = true; return; }
+  waitingSaid = true;
+  if(!CURKEY || !roomTalks("waiting")) return;
+  var left = LIB.rounds.filter(function(e){ return e.key !== CURKEY && !roundDone(e); });
+  if(!left.length) return;
+  var old = left.reduce(function(a, b){ return (b.startedAt || 0) < (a.startedAt || 0) ? b : a; }), key = CURKEY;
+  react("opener", { key: "waiting", waiting: tok("waiting", plur(left.length, "round")), when: function(){ return CURKEY === key; },
+    action: { label: left.length === 1 ? "Open it" : "Open the oldest", fn: function(){ if(libEntry(old.key)) openFromLib(old.key); } } });
 }
 function fmtDuration(ms){
   var s = Math.max(1, Math.round(ms / 1000));
@@ -7957,16 +8166,20 @@ function markSent(){
 }
 function finishRound(){
   dwellStop();
-  countFinish();
+  var counted = countFinish();
   PACE = null;
   var key = CURKEY, e = libEntry(CURKEY);
   if(e){ if(e.pausedAt) resumeClock(e, Date.now()); e.finishedAt = Date.now(); saveLib(); }
   MS.roundMs = roundClock() || 0;
   var mine = function(){ return CURKEY === key; };
-  react("finish", { when: mine, after: function(){ animateDance(2600); burst("confetti"); } });
+  var fin = { when: mine, after: function(){ animateDance(2600); burst("confetti"); } };
+  var mile = counted ? roundMilestone(STATS.rounds) : "";
+  if(mile && roomTalks(mile)) fin.line = lineFor(mile, { r: tok("rounds", plur(STATS.rounds, "round")) });
+  react("finish", fin);
   var rd = recapData();
   rd.when = mine;
   react("recap", rd);
+  if(counted) estWord(e, mine);
   MS.sent = false;
   if(remindTimer) clearTimeout(remindTimer);
   var tries = 0;
@@ -8222,19 +8435,24 @@ function greetRound(opts){
   var hr = nowHour(), nm = (SETTINGS.name || "").trim(), key = CURKEY;
   var cname = nm ? ", " + tok("name", nm) : "";
   var mine = function(){ return CURKEY === key; };
-  var opener = (hr >= 23 || hr < 5) ? "late" : (opts.fresh && hr >= 5 && hr < 11 && STATS.dayStarted <= 1) ? "morning" : (nm ? "back" : "");
+  var room = roomOpener();
+  var opener = room ? "" : (hr >= 23 || hr < 5) ? "late" : (opts.fresh && hr >= 5 && hr < 11 && STATS.dayStarted <= 1) ? "morning" : (nm ? "back" : "");
   /* An opener is said once a sitting: the late-night one doesn't greet every round opened that night. */
   var ot = STATS.openers || {};
   if(opener && ot[opener] && Date.now() - ot[opener] < 3 * 3600000) opener = "";
   if(opener){ ot[opener] = Date.now(); STATS.openers = ot; saveStats(); }
   /* The opening lines belong to the question the round opens on: moving on ends them, as it ends a question's line. */
   var at = state.idx, here = function(){ return mine() && state.idx === at; };
-  if(opener) react("opener", { key: opener, cname: cname, when: here });
+  if(room){ room.when = here; react("opener", room); }
+  else if(opener) react("opener", { key: opener, cname: cname, when: here });
   /* A round you come back to, partway, is greeted with what's left: the open count and the time left. */
   var part = !bsOn() && answeredCount() > 0 && answeredCount() < QUESTIONS.length;
   var line = lineFor("greet", { count: part ? QUESTIONS.length - answeredCount() : QUESTIONS.length });
   var est = lineFor("estimate", { key: estimateKey(), minutes: part ? minutesTok(estimateLeftSecs()) : estimateText() });
   react("greet", { line: line && est ? [line, est] : line, when: here });
+  /* The estimate a round opens with, kept for the estimate's word when it's finished. */
+  var ce = libEntry(CURKEY);
+  if(ce && !ce.estSecs && !part && !bsOn() && answeredCount() === 0 && est && mascotOn() && SETTINGS.talk) patchEntry(ce, { estSecs: estimateSecs(QUESTIONS) });
   var q = QUESTIONS[state.idx], idx = state.idx;
   if(q && isBatch(q)) react("batch", { count: q.items.length, when: function(){ return mine() && state.idx === idx; } });
   var due = offersDue(STATS.dayStarted), day = STATS.day;
@@ -8298,7 +8516,8 @@ var CSHOWN = "decision-wizard-cshown-v1";
 var CMP_FILLS = { greet: ["Decisions"], batch: ["Decisions"], estimate: ["minutes"], estimate_pace: ["minutes"], morning: ["cname"], late: ["cname"], back: ["cname"], suggest: ["other"],
   knockout: ["option"],
   recap_done: ["Picked", "typedPart", "timePart"], recap_open: ["Picked", "typedPart", "ids"], recap_none: ["ids"], open_go: ["id"],
-  stat_r: ["r"], stat_t: ["t"], stat_today: ["td"], warn: ["answers"], opt_name: ["name"] };
+  stat_r: ["r"], stat_t: ["t"], stat_today: ["td"], warn: ["answers"], opt_name: ["name"],
+  away_days: ["away"], away_week: ["away"], away_month: ["away"], other: ["other"], apart: ["apart"], round_hundred: ["r"], waiting: ["waiting"] };
 /* seen: every folder in the companions folder at the last look. scannedFor: the companions folder that look was of, so
    nothing is decided from a look that didn't happen. copying: the companions folders a companion is being copied into. */
 var CMP = { handle: null, perm: "none", list: {}, folders: {}, seen: {}, scannedFor: null, shown: {}, ready: false, scanning: null, again: false, copying: [],
@@ -8669,6 +8888,7 @@ function releaseGreet(){
   var o = CMP.held;
   CMP.held = null;
   if(o) greetRound(o);
+  if(waitingHeld && (CMP.ready || !cmpWaiting())){ waitingHeld = false; sayWaiting(); }
 }
 function allowCdir(){
   var h = CMP.handle;
@@ -13023,6 +13243,7 @@ render();
 updateExportNode();
 if(!CURKEY){ openDrawer(); }
 else if(BACK_AWAY) setTimeout(backAtToast, 700);
+setTimeout(sayWaiting, 1500);
 scheduleBlink();
 setupApp();
 renderBadge();
