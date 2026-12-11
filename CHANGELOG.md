@@ -2,6 +2,26 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.1.0, 11 December 2026
+
+Quill and Swoop speak from what they remember about you, in 82 new lines approved in Companion Bond Lines, Round 1.
+
+### Added
+
+- Wizard: back after time away. On your first round after 2 days or more away, your companion welcomes you back, glad and never sulking, with lines for a few days, a week or more, and a month or more, and says how long it's been: 3 days, 1 week, 2 months. It doesn't need your name set.
+- Wizard: they talk about each other. On the day's first round, when another companion was with you the last time you were here, the one beside you says something kind about it, by name, so it works for the companions you made too. A companion you removed or hid is never named.
+- Wizard: you and me again. When the companion greeting you hasn't finished a round with you in your last 30 finished rounds, it says so, once for that stretch.
+- Wizard: firsts and milestones, each said once by whoever is with you, in place of the usual finish line: your first finished round, the 10th, the 50th, and every 100th from then on, with a line picked at random and the number in it. The first greeting a year after your first round says so, once.
+- Wizard: what's waiting. Once a sitting, when the wizard opens on a round and other rounds are still to answer, your companion says how many, with Open the oldest under the line, or Open it when one is waiting.
+- Wizard: the estimate's word. About one round in three, after the finish and its summary, your companion says how the estimate the round opened with did: close, within a fifth either way, longer, or quicker. When a round runs long, the companion blames itself, never you.
+
+### Changed
+
+- Wizard: a greeting still opens with one opener, now picked in this order: a year since your first round, back after days away, you and me again, someone else had you last, and then late at night, good morning, and back with your name set, as before. What doesn't fit in that greeting stays unsaid.
+- Wizard: Stat remarks, in Options, quiets the new moments too, and the greeting then opens as before.
+- Wizard: the companions you made don't say the new moments yet; their lines come once the builder and the skill learn them. Until then the next opener that fits is said, and a milestone keeps the usual finish line.
+- Wizard: a backup also keeps that the year since your first round was said, so another browser doesn't say it again.
+
 ## Wizard 1.0.4, 11 December 2026
 
 Your companions share one memory of you.
