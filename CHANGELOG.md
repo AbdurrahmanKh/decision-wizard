@@ -2,6 +2,16 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.1.2, 12 December 2026
+
+Lines wait their turn.
+
+### Changed
+
+- Wizard: a companion's line isn't said again until three other lines of the same moment have been, for every companion, the ones you made too. Before, a line was picked at random, skipping only the one just said, so 1 time in 4 a line came back after only two others, and the line after the one just said was picked twice as often as the rest. Now the next line is picked evenly from the ones still free. A moment with fewer than four lines waits for all its others, so its lines take turns.
+- Wizard: a greeting that never showed, because you moved on before it played, keeps its turn.
+- Wizard: each companion remembers the last three lines it said for each moment in this browser, so the wait holds after a reload and across tabs. A backup keeps them too, and restoring one fills in only the moments this browser has none for. A companion you rename in the builder keeps them under its new name.
+
 ## Wizard 1.1.1 and skill 1.1.0, 12 December 2026
 
 The companions you make get the new moments too.
