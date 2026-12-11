@@ -2,6 +2,20 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.1.1 and skill 1.1.0, 12 December 2026
+
+The companions you make get the new moments too.
+
+### Added
+
+- Wizard: the builder lists the new moments, so you can write and change a companion's lines for them: Back after days, Back after a week, Back after a month, Someone else had you, You and me again, A year, and What's waiting under Knowing you; First round, 10th round, 50th round, and Every 100th under Milestones; and the estimate's three lines under The summary. Each says when it plays and how many lines it needs, and its preview fills in a sample: 3 days, 34 rounds, 2 rounds.
+- Wizard: Start from Quill or Swoop, in the builder, copies their lines for the new moments too.
+- Skill: the companion guide lists the new moments, with what each fills in and how many lines it needs, and says they're glad, never guilty, kind about the other companions, and read right with 1 round. It also lists hat, estimate_pace, and knockout, which it had left out since wizard 0.11.3.
+
+### Changed
+
+- Skill: a companion with lines for the new moments needs wizard 1.1.0; an older wizard doesn't know the moments and leaves the companion out.
+
 ## Wizard 1.1.0, 11 December 2026
 
 Quill and Swoop speak from what they remember about you, in 82 new lines approved in Companion Bond Lines, Round 1.

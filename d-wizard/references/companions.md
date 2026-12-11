@@ -79,7 +79,7 @@ The dance steps through dance1, dance2, and finish while the whole figure sways.
 - **`name`:** up to 30 characters, never Quill, Swoop, or None. The name is the companion's identity: adding another companion with the same name replaces it, after asking.
 - **`about`:** a few words shown after the name, as in "Inky, the octopus". Optional.
 - **`brief`:** the description the companion was made from, when it came from the wizard's prompt: `{"title": "...", "look": "...", "style": "...", "poses": {"sleep": "..."}, "sound": "...", "mood": ["..."], "language": "..."}`, leaving out what wasn't given. Optional; the wizard keeps it but doesn't show it.
-- **`lines`:** each moment below names a list of lines, or one line. Write as many as the Lines column recommends: five where the moment comes up again and again, so it stays fresh; three for suggest; two for warn; and one for the moments that say the same thing each time (speed, the recaps, open_go, and the Options moments). Fewer is fine when the user asks; a moment with no lines stays quiet. A moment name the wizard doesn't know, a line that isn't text, or a placeholder the moment can't fill keeps the whole companion out, with a notice saying why.
+- **`lines`:** each moment below names a list of lines, or one line. Write as many as the Lines column recommends: five where the moment comes up again and again, so it stays fresh; three or four where it comes up now and then, such as suggest; two for warn; and one for the moments that say the same thing each time (speed, the recaps, open_go, and the Options moments) and the ones said once (first_round, round_10, round_50, and year). Fewer is fine when the user asks; a moment with no lines stays quiet. A moment name the wizard doesn't know, a line that isn't text, or a placeholder the moment can't fill keeps the whole companion out, with a notice saying why: hat, estimate_pace, and knockout need wizard 0.11.3, and the moments from away_days to est_short need wizard 1.1.0.
 
 ## Lines
 
@@ -87,31 +87,50 @@ Lines are short (a sentence, two at most), light-hearted, in the companion's own
 
 - Don't mention Claude.
 - A `suggest` line must work whoever `{other}` names, since the user may have many companions, and on any round it comes up on, so it never says which round it is ("Round two?").
+- The moments from away_days to est_short come from what the companions remember about the user, together. They're glad, never guilty: a welcome back is happy the user is here and never sulks about the time away. An `other` line says something kind about `{other}`, keeps the jokes for the companion itself, and works whoever `{other}` names.
+- A `waiting` line reads right with `{waiting}` as "1 round" and as "3 rounds". `{away}`, `{apart}`, `{waiting}`, and `{r}` are a count with its word, in digits, even at the start of a sentence ("3 days", "1 week", "34 rounds").
 - Use only the placeholders each moment lists. `{Decisions}` and `{Picked}` start a sentence ("Seven decisions"); `{cname}` is ", Name" or nothing, so it goes right before punctuation ("Morning{cname}!").
 
 | Moment | When it plays | Placeholders | Lines |
 |---|---|---|---|
 | greet | a round opens | `{Decisions}` | 5 |
 | estimate | after greet, how long the round may take | `{minutes}` | 5 |
+| estimate_pace | the estimate, when it comes from the user's own rounds | `{minutes}` | 5 |
 | morning | first round of a morning | `{cname}` | 5 |
 | late | a round opened late at night | `{cname}` | 5 |
 | back | the user, who gave a name, opens a round | `{cname}` | 5 |
 | suggest | the day's second round, and every ninth, offering another companion | `{other}` | 3 |
+| away_days | the first round after 2 to 6 days away | `{away}` | 5 |
+| away_week | the first round after 7 to 29 days away | `{away}` | 3 |
+| away_month | the first round after 30 days or more away | `{away}` | 3 |
+| other | the day's first round, when another companion was with the user last time | `{other}` | 5 |
+| apart | a round opens 30 of the user's rounds after their last one together | `{apart}` | 3 |
+| year | the first round a year after the user's first one, said once | | 1 |
+| waiting | the wizard opens and other rounds are still to answer, with a button to the oldest | `{waiting}` | 5 |
 | pick | an answer after some thought | | 5 |
 | skip | a question skipped | | 5 |
 | speed | an answer given the moment the question appeared | | 1 |
 | second | the same answer changed a third time | | 5 |
 | nudge | a question sitting a while with no answer | | 5 |
 | batch | a card of rows to answer one by one | `{Decisions}` | 5 |
+| hat | a pick other than the recommended one | | 5 |
+| knockout | an option knocked out of a bracket | `{option}` | 3 |
 | half | half the round answered | | 5 |
 | last | the last question | | 5 |
 | finish | every question answered | | 5 |
+| first_round | the user's first finished round, said once in place of finish | | 1 |
+| round_10 | the 10th finished round, said once in place of finish | | 1 |
+| round_50 | the 50th finished round, said once in place of finish | | 1 |
+| round_hundred | every 100th finished round, in place of finish | `{r}` | 4 |
 | recap_done | the summary, nothing open | `{Picked}`, `{typedPart}`, `{timePart}` | 1 |
 | recap_open | the summary, some still open | `{Picked}`, `{typedPart}`, `{ids}` | 1 |
 | recap_none | the summary, nothing answered | `{ids}` | 1 |
 | remind | finished, answers not copied yet | | 5 |
 | copied | answers copied | | 5 |
 | open_go | jumping to a question still open | `{id}` | 1 |
+| est_close | now and then after a round, when it took about as long as the estimate | | 3 |
+| est_long | now and then after a round that took longer than the estimate | | 3 |
+| est_short | now and then after a round that was quicker than the estimate | | 3 |
 | stat_r | a remark on rounds finished | `{r}` | 5 |
 | stat_t | a remark on answers the user wrote | `{t}` | 5 |
 | stat_today | a remark on decisions today | `{td}` | 5 |
