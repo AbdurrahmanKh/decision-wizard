@@ -1718,7 +1718,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.1.1";
+var WIZARD_VERSION = "1.1.2";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -6708,7 +6708,7 @@ var MNAME = { quill: "Quill, the pocket wizard", swoop: "Swoop, the falcon" };
 var MSHORT = { quill: "Quill", swoop: "Swoop" };
 var JOIN = { quill: " and ", swoop: ", " };
 /* Lines. Each moment a companion speaks in a round has the lines approved for it in the companion lines rounds of
-   8 October, up to five, picked at random and never the same one twice in a row. Some moments keep one line on purpose.
+   8 October, up to five, picked at random, each waiting its turn (lineFor). Some moments keep one line on purpose.
    The option reactions keep one line each. */
 var LINES = {
   quill: {
@@ -7264,7 +7264,7 @@ var SPEECH = [], BURST = [], burstTimer = null, speakTimer = null, nowItem = nul
 var danceTimer = null, remindTimer = null, optTimer = null, bubbleAction = null;
 var visitTimers = [], idleTimers = [], sleeping = false, lastAct = 0, lastSpeedAt = 0, lastHatAt = 0, lastSecret = 0;
 var pokes = [], typedKeys = "", CHANGES = {};
-var lastLine = {}, REACT_LOG = [];
+var REACT_LOG = [];
 var MS = { key: null, half: false, sections: {}, last: false, finished: false, lastIdx: -1, arriveAt: 0, sent: false };
 var confirmOpen = false, confirmDone = null;
 
@@ -7300,20 +7300,52 @@ function fillLine(t, data){
   }
   return s;
 }
-function lineFor(kind, data){
+/* Lines wait their turn: a line isn't said again until three others of its moment have been, or all the others when
+   the moment has fewer than four, and the next is picked evenly from the lines still free. Each companion keeps the
+   last three it said for each moment in STATS.lines, as their places in the moment's list, so the wait holds after
+   the page reloads and across tabs. A line counts as said when it shows, so a greeting dropped before it plays
+   keeps its turn. */
+var LINE_WAIT = 3;
+function lineTurns(lk){ return own(STATS.lines, lk) && Array.isArray(STATS.lines[lk]) ? STATS.lines[lk] : []; }
+/* The saved turns, kept to the last three of each moment. Before 1.1.2, a moment held only the one just said. */
+function cleanTurns(l){
+  var out = {};
+  if(!l || typeof l !== "object" || Array.isArray(l)) return out;
+  for(var k in l){
+    if(!own(l, k)) continue;
+    var v = typeof l[k] === "number" ? [l[k]] : l[k], r = [];
+    if(!Array.isArray(v)) continue;
+    v.forEach(function(i){ if(typeof i === "number" && i >= 0 && i < 1000 && i === Math.floor(i)){ r = r.filter(function(x){ return x !== i; }); r.push(i); } });
+    if(r.length) out[k] = r.slice(-LINE_WAIT);
+  }
+  return out;
+}
+/* A line for a moment, not yet said: its text and its place, for lineSaid once it shows. */
+function linePick(kind, data){
   data = data || {};
   var key = data.key || (kind === "milestone" ? (data.type || "half") : kind);
   var mk = mascotKey();
   var set = (LINES[mk] || {})[key] || [];
   if(!set.length) set = DEFAULT_LINES[key] || [];
-  if(!set.length) return "";
-  /* The line just said for a moment isn't said again next time, even after the page reloads. */
-  var lk = mk + ":" + key, said = own(lastLine, lk) ? lastLine[lk] : (STATS.lines && own(STATS.lines, lk) ? STATS.lines[lk] : -1);
-  var i = Math.floor(Math.random() * set.length);
-  if(set.length > 1 && i === said) i = (i + 1) % set.length;
-  lastLine[lk] = i;
-  if(STATS.lines && STATS.lines[lk] !== i){ STATS.lines[lk] = i; saveStats(); }
-  return fillLine(set[i], data);
+  if(!set.length) return null;
+  var lk = mk + ":" + key, wait = Math.min(LINE_WAIT, set.length - 1);
+  var waiting = wait > 0 ? lineTurns(lk).filter(function(i){ return i < set.length; }).slice(-wait) : [], free = [];
+  for(var i=0;i<set.length;i++){ if(waiting.indexOf(i) === -1) free.push(i); }
+  var pick = free[Math.floor(Math.random() * free.length)];
+  return { lk: lk, i: pick, text: fillLine(set[pick], data) };
+}
+function lineSaid(p){
+  if(!p) return;
+  var r = lineTurns(p.lk).filter(function(i){ return i !== p.i; });
+  r.push(p.i);
+  STATS.lines[p.lk] = r.slice(-LINE_WAIT);
+  saveStats();
+}
+/* A line that shows as soon as it's picked. */
+function lineFor(kind, data){
+  var p = linePick(kind, data);
+  lineSaid(p);
+  return p ? p.text : "";
 }
 
 /* A line's layout. Each line is split into its sentences, and laid out in one of the shapes that fit it: as it is, one
@@ -7744,7 +7776,7 @@ function play(it){
   var line = (TALKS[kind] && SETTINGS.talk && !bsOn()) ? (data.line !== undefined ? data.line : lineFor(kind, data)) : "";
   var lay = line ? layoutLine(line) : null;
   var ms = lay && lay.pieces.length ? (data.ms || lineDuration(line, data.action)) + piecesMs(lay) : (data.hold || TIMING.faceHold);
-  if(lay && lay.pieces.length) say(lay, ms, data.action, data.visitor);
+  if(lay && lay.pieces.length){ say(lay, ms, data.action, data.visitor); if(data.line !== undefined) (data.told || []).forEach(lineSaid); }
   nowItem = { kind: kind, frame: frame, when: data.when || null };
   if(speakTimer) clearTimeout(speakTimer);
   speakTimer = setTimeout(function(){ speakTimer = null; nowItem = null; pump(); }, ms);
@@ -7818,6 +7850,7 @@ function loadStats(){
   if(!isDayKey(STATS.last)) STATS.last = "";
   if(STATS.lastWith && !roomKeyOk(STATS.lastWith)) STATS.lastWith = "";
   STATS.withYou = cleanWithYou(STATS.withYou);
+  STATS.lines = cleanTurns(STATS.lines);
   var b = STATS.back, told = {};
   STATS.back = (b && isDayKey(b.day) && typeof b.days === "number" && b.days >= 0) ? { day: b.day, days: Math.floor(b.days), with: roomKeyOk(b.with) ? b.with : "", used: b.used === true } : {};
   for(var tk in STATS.apartTold){ if(own(STATS.apartTold, tk) && roomKeyOk(tk) && typeof STATS.apartTold[tk] === "number") told[tk] = STATS.apartTold[tk]; }
@@ -7893,11 +7926,13 @@ function roomFill(){
   if(STATS.first + "|" + STATS.rounds !== was) saveStats();
 }
 /* The room's memory in a backup, and back. Coming back, it adds to what's here and never takes away: the earlier
-   first round, the most rounds finished, the later last day with who was with you then, and each companion's most. */
-function roomOut(){ return { first: STATS.first, rounds: STATS.rounds, last: STATS.last, lastWith: STATS.lastWith, withYou: cleanWithYou(STATS.withYou), yearSaid: STATS.yearSaid }; }
+   first round, the most rounds finished, the later last day with who was with you then, and each companion's most.
+   The lines waiting their turn come back only for moments with none waiting here. */
+function roomOut(){ return { first: STATS.first, rounds: STATS.rounds, last: STATS.last, lastWith: STATS.lastWith, withYou: cleanWithYou(STATS.withYou), yearSaid: STATS.yearSaid, lines: cleanTurns(STATS.lines) }; }
 function roomIn(r){
   if(!r || typeof r !== "object") return;
-  var n = Math.floor(Number(r.rounds)), w = cleanWithYou(r.withYou);
+  var n = Math.floor(Number(r.rounds)), w = cleanWithYou(r.withYou), t = cleanTurns(r.lines);
+  for(var lk in t){ if(own(t, lk) && !lineTurns(lk).length) STATS.lines[lk] = t[lk]; }
   if(isDayKey(r.first) && (!STATS.first || r.first < STATS.first)) STATS.first = r.first;
   if(n > STATS.rounds) STATS.rounds = n;
   if(r.yearSaid === true) STATS.yearSaid = true;
@@ -7921,6 +7956,11 @@ function roomRename(from, to){
   if(STATS.lastWith === from) STATS.lastWith = to;
   if(own(STATS.apartTold, from)){ STATS.apartTold[to] = STATS.apartTold[from]; delete STATS.apartTold[from]; }
   if(STATS.back.with === from) STATS.back.with = to;
+  Object.keys(STATS.lines).filter(function(lk){ return lk.indexOf(from + ":") === 0; }).forEach(function(lk){
+    var t = STATS.lines[lk];
+    delete STATS.lines[lk];
+    STATS.lines[to + lk.slice(from.length)] = t;
+  });
   saveStats();
 }
 
@@ -8174,7 +8214,8 @@ function finishRound(){
   var mine = function(){ return CURKEY === key; };
   var fin = { when: mine, after: function(){ animateDance(2600); burst("confetti"); } };
   var mile = counted ? roundMilestone(STATS.rounds) : "";
-  if(mile && roomTalks(mile)) fin.line = lineFor(mile, { r: tok("rounds", plur(STATS.rounds, "round")) });
+  var mp = mile && roomTalks(mile) ? linePick(mile, { r: tok("rounds", plur(STATS.rounds, "round")) }) : null;
+  if(mp){ fin.line = mp.text; fin.told = [mp]; }
   react("finish", fin);
   var rd = recapData();
   rd.when = mine;
@@ -8447,9 +8488,10 @@ function greetRound(opts){
   else if(opener) react("opener", { key: opener, cname: cname, when: here });
   /* A round you come back to, partway, is greeted with what's left: the open count and the time left. */
   var part = !bsOn() && answeredCount() > 0 && answeredCount() < QUESTIONS.length;
-  var line = lineFor("greet", { count: part ? QUESTIONS.length - answeredCount() : QUESTIONS.length });
-  var est = lineFor("estimate", { key: estimateKey(), minutes: part ? minutesTok(estimateLeftSecs()) : estimateText() });
-  react("greet", { line: line && est ? [line, est] : line, when: here });
+  var gp = linePick("greet", { count: part ? QUESTIONS.length - answeredCount() : QUESTIONS.length });
+  var ep = linePick("estimate", { key: estimateKey(), minutes: part ? minutesTok(estimateLeftSecs()) : estimateText() });
+  var line = gp ? gp.text : "", est = ep ? ep.text : "";
+  react("greet", { line: line && est ? [line, est] : line, told: line ? [gp, ep] : [], when: here });
   /* The estimate a round opens with, kept for the estimate's word when it's finished. */
   var ce = libEntry(CURKEY);
   if(ce && !ce.estSecs && !part && !bsOn() && answeredCount() === 0 && est && mascotOn() && SETTINGS.talk) patchEntry(ce, { estSecs: estimateSecs(QUESTIONS) });
@@ -9522,7 +9564,7 @@ function bHead(){
   if(ln){
     var tl = 0, tm = 0;
     for(var m in BLD.lines){ if(own(BLD.lines, m)){ var c = bLinesOf(m).length; tl += c; if(c) tm++; } }
-    ln.textContent = "Up to five lines for each moment; one is picked at random each time. A moment with no lines stays quiet. " + (tl ? plural(tl, "line", "lines") + " in " + plural(tm, "moment", "moments") + " so far." : "No lines yet.");
+    ln.textContent = "Up to five lines for each moment. A line comes back only after three others, or after all the others when a moment has fewer than four. A moment with no lines stays quiet. " + (tl ? plural(tl, "line", "lines") + " in " + plural(tm, "moment", "moments") + " so far." : "No lines yet.");
   }
 }
 function bShow(slot, line){
