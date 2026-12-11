@@ -1718,7 +1718,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.0.3";
+var WIZARD_VERSION = "1.0.4";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -4490,7 +4490,7 @@ function backupBundle(){
     b.kept = { titled: !!e.titled, current: e.key === CURKEY, idx: st.idx, startedAt: e.startedAt, changed: e.changed, opened: e.opened, lastActiveAt: e.lastActiveAt, finishedAt: e.finishedAt, dwell: e.dwell, pausedMs: e.pausedMs, pausedAt: e.pausedAt, marked: e.marked ? true : undefined };
     rounds.push(b);
   }
-  return { meta: { tool: "decision-wizard", kind: "backup", wizard_version: WIZARD_VERSION, exported_at: new Date().toISOString(), rounds: rounds.length }, rounds: rounds };
+  return { meta: { tool: "decision-wizard", kind: "backup", wizard_version: WIZARD_VERSION, exported_at: new Date().toISOString(), rounds: rounds.length }, rounds: rounds, room: roomOut() };
 }
 function backupText(){ return JSON.stringify(backupBundle(), null, 2); }
 function saveBackup(){
@@ -4563,7 +4563,8 @@ function ingestBackup(b){
       if(typeof p.kept.opened === "number") e.opened = p.kept.opened;
       if(typeof p.kept.lastActiveAt === "number") e.lastActiveAt = p.kept.lastActiveAt;
       e.pausedMs = typeof p.kept.pausedMs === "number" ? p.kept.pausedMs : 0;
-      if(typeof p.kept.finishedAt === "number") e.finishedAt = p.kept.finishedAt; else delete e.finishedAt;
+      /* A round the backup finished was counted there, and isn't counted again for finishing here. */
+      if(typeof p.kept.finishedAt === "number"){ e.finishedAt = p.kept.finishedAt; e.finishedOnce = true; } else delete e.finishedAt;
       if(p.kept.dwell && typeof p.kept.dwell === "object") e.dwell = cleanDwell(p.kept.dwell); else delete e.dwell;
       if(p.kept.marked === true){ e.marked = true; e.msig = qsSig(p.qarr); delete e.unseen; } else { delete e.marked; delete e.msig; }
       var frozen = !!(e.finishedAt && e.total > 0 && e.answered === e.total);
@@ -4578,6 +4579,8 @@ function ingestBackup(b){
       if(p.kept.current) openKey = key;
     }
     if(failed) warnFull();
+    roomIn(b.room);
+    roomFill();
     var parts = [];
     if(added) parts.push(plural(added, "round added", "rounds added"));
     if(updated) parts.push(plural(updated, "round updated", "rounds updated"));
@@ -6131,6 +6134,8 @@ function setupFolders(){
   }catch(e){ BC = null; }
   window.addEventListener("storage", function(ev){
     if(ev.key === LKEY){ followLib(); }
+    /* Another tab counted something, or the room noted you: this tab goes on from there instead of writing over it. */
+    else if(ev.key === STKEY){ loadStats(); }
     else if(CURKEY && (ev.key === RPFX + CURKEY || ev.key === APFX + CURKEY)){ followRound(); }
   });
   document.addEventListener("visibilitychange", function(){ if(document.hidden) flushSaves(); else { wakeFolders(); followCatchUp(); } });
@@ -6637,7 +6642,7 @@ function closeDrawer(){
 function wipeAll(){
   var n = LIB.rounds.length, a = 0;
   for(var r=0;r<LIB.rounds.length;r++){ a += LIB.rounds[r].answered || 0; }
-  var what = n === 0 ? "There are no saved rounds, so this only resets the options." : "This deletes " + plural(n, "round and its answers", "rounds and their answers") + " from this browser and resets the options. Files you saved stay where they are.";
+  var what = n === 0 ? "There are no saved rounds, so this clears what your companions remember about you and resets the options." : "This deletes " + plural(n, "round and its answers", "rounds and their answers") + ", and what your companions remember about you, from this browser and resets the options. Files you saved stay where they are.";
   confirmBox({ title: "Clear everything?", message: what, ok: "Clear everything", answers: a }).then(function(yes){
   if(!yes) return;
   try{
@@ -7658,9 +7663,10 @@ function busy(){
   return !!(nowItem || SPEECH.length || BURST.length || drawerOpen || confirmOpen || menuOpen || sleeping || danceTimer || bldOpen());
 }
 
-/* Stats, kept in this browser. */
+/* Stats, kept in this browser. Some of them are the room's memory of you, below. */
 var STKEY = "decision-wizard-stats-v1";
-var STATS_DEFAULT = { decisions: 0, typed: 0, rounds: 0, fastestMs: 0, day: "", dayDecisions: 0, dayStarted: 0, daySuggested: 0, lines: {}, openers: {} };
+var STATS_DEFAULT = { decisions: 0, typed: 0, rounds: 0, fastestMs: 0, day: "", dayDecisions: 0, dayStarted: 0, daySuggested: 0, lines: {}, openers: {},
+                      first: "", last: "", lastWith: "", withYou: {} };
 var STATS = JSON.parse(JSON.stringify(STATS_DEFAULT));
 function loadStats(){
   var s = readJSON(STKEY);
@@ -7670,11 +7676,17 @@ function loadStats(){
     /* Before 0.15.1, suggestedDay held the day of the one offer a day allowed. */
     if(!own(s, "daySuggested") && s.suggestedDay && s.suggestedDay === STATS.day) STATS.daySuggested = 1;
   }
+  if(!isDayKey(STATS.first)) STATS.first = "";
+  if(!isDayKey(STATS.last)) STATS.last = "";
+  if(STATS.lastWith && !roomKeyOk(STATS.lastWith)) STATS.lastWith = "";
+  STATS.withYou = cleanWithYou(STATS.withYou);
 }
 function saveStats(){ lsSet(STKEY, JSON.stringify(STATS)); }
-function todayKey(){ var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function dayKey(d){ return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function todayKey(){ return dayKey(new Date()); }
+function isDayKey(s){ return typeof s === "string" && /^\d{4}-\d\d-\d\d$/.test(s); }
 function rollDay(){ var t = todayKey(); if(STATS.day !== t){ STATS.day = t; STATS.dayDecisions = 0; STATS.dayStarted = 0; STATS.daySuggested = 0; } }
-function countDecision(){ rollDay(); STATS.decisions++; STATS.dayDecisions++; saveStats(); }
+function countDecision(){ rollDay(); roomNote(); STATS.decisions++; STATS.dayDecisions++; saveStats(); }
 function countTyped(){ STATS.typed++; saveStats(); }
 function countStart(){ rollDay(); STATS.dayStarted++; saveStats(); }
 function countFinish(){
@@ -7683,9 +7695,84 @@ function countFinish(){
   if(!e || e.finishedOnce) return;
   e.finishedOnce = true;
   STATS.rounds++;
+  roomNote();
+  var mk = mascotKey();
+  if(mk){ var w = own(STATS.withYou, mk) ? STATS.withYou[mk] : { rounds: 0, at: 0 }; w.rounds++; w.at = STATS.rounds; STATS.withYou[mk] = w; }
   if(e.startedAt){ var ms = Date.now() - e.startedAt; if(ms > 0 && (!STATS.fastestMs || ms < STATS.fastestMs)) STATS.fastestMs = ms; }
   saveStats();
   saveLib();
+}
+
+/* What the companions know about you, together, as one room: the day of your first round, the rounds you've finished
+   (STATS.rounds), the last day you were here, and who was with you then ("" for nobody, with None). Each companion
+   also counts its own finished rounds with you, with the room's round it last finished beside you (withYou), so it
+   can tell how many rounds it's been. A companion you remove or hide keeps its count quietly, for if it comes back,
+   and the room never names it while it's gone. Nothing here is said yet: the lines for it come later. */
+function roomKeyOk(k){ return k === "quill" || k === "swoop" || (typeof k === "string" && /^c:.{1,40}$/.test(k)); }
+function cleanWithYou(w){
+  var out = {};
+  if(!w || typeof w !== "object" || Array.isArray(w)) return out;
+  for(var k in w){
+    if(!own(w, k) || !roomKeyOk(k) || !w[k] || typeof w[k] !== "object") continue;
+    var n = Math.floor(Number(w[k].rounds)), at = Math.floor(Number(w[k].at));
+    if(n > 0 && at > 0) out[k] = { rounds: n, at: at };
+  }
+  return out;
+}
+/* You were here: a round on screen greeted you, or you made a decision or finished a round. Saved by the caller. A
+   companion whose pictures are still being read leaves who was with you as it was. */
+function roomNote(){
+  var t = todayKey(), mk = mascotKey();
+  if(!STATS.first) STATS.first = t;
+  STATS.last = t;
+  if(mk || SETTINGS.mascot === "none") STATS.lastWith = mk || "";
+}
+/* Who was with you last, while they're still in your list. */
+function roomLast(){ var k = STATS.lastWith; return k && visibleKeys().indexOf(k) !== -1 ? k : ""; }
+/* The rounds you've finished since a companion's last one with you: 0 if it was beside you for the last one, and -1
+   if it has none with you yet. */
+function roomApart(k){ return own(STATS.withYou, k) ? Math.max(0, STATS.rounds - STATS.withYou[k].at) : -1; }
+/* The rounds in this browser fill in what the room hasn't counted: rounds from before it kept a memory, or brought
+   in by a backup made before it did. The first round is the oldest one you answered, and the rounds finished are at
+   least the ones here that were. */
+function roomFill(){
+  var first = "", done = 0, was = STATS.first + "|" + STATS.rounds;
+  for(var i=0;i<LIB.rounds.length;i++){
+    var e = LIB.rounds[i];
+    if((e.answered > 0 || e.finishedAt) && e.startedAt){ var d = dayKey(new Date(e.startedAt)); if(!first || d < first) first = d; }
+    if(e.kind !== "brainstorm" && e.finishedAt) done++;
+  }
+  if(first && (!STATS.first || first < STATS.first)) STATS.first = first;
+  if(done > STATS.rounds) STATS.rounds = done;
+  if(STATS.first + "|" + STATS.rounds !== was) saveStats();
+}
+/* The room's memory in a backup, and back. Coming back, it adds to what's here and never takes away: the earlier
+   first round, the most rounds finished, the later last day with who was with you then, and each companion's most. */
+function roomOut(){ return { first: STATS.first, rounds: STATS.rounds, last: STATS.last, lastWith: STATS.lastWith, withYou: cleanWithYou(STATS.withYou) }; }
+function roomIn(r){
+  if(!r || typeof r !== "object") return;
+  var n = Math.floor(Number(r.rounds)), w = cleanWithYou(r.withYou);
+  if(isDayKey(r.first) && (!STATS.first || r.first < STATS.first)) STATS.first = r.first;
+  if(n > STATS.rounds) STATS.rounds = n;
+  if(isDayKey(r.last) && r.last > STATS.last){ STATS.last = r.last; STATS.lastWith = roomKeyOk(r.lastWith) ? r.lastWith : ""; }
+  for(var k in w){
+    if(!own(w, k)) continue;
+    var a = own(STATS.withYou, k) ? STATS.withYou[k] : null;
+    STATS.withYou[k] = a ? { rounds: Math.max(a.rounds, w[k].rounds), at: Math.max(a.at, w[k].at) } : w[k];
+  }
+  saveStats();
+}
+/* A companion renamed in the builder is still the one you know. */
+function roomRename(from, to){
+  if(from === to) return;
+  var w = STATS.withYou;
+  if(own(w, from)){
+    var a = w[from], b = own(w, to) ? w[to] : null;
+    w[to] = b ? { rounds: a.rounds + b.rounds, at: Math.max(a.at, b.at) } : a;
+    delete w[from];
+  }
+  if(STATS.lastWith === from) STATS.lastWith = to;
+  saveStats();
 }
 function fmtDuration(ms){
   var s = Math.max(1, Math.round(ms / 1000));
@@ -8159,6 +8246,9 @@ function greetRound(opts){
         after: function(){ if(STATS.day === day && due > STATS.daySuggested){ STATS.daySuggested = due; saveStats(); } } });
     }
   }
+  /* Last, so what the greeting says can still see the day you were here before, and who was with you then. */
+  roomNote();
+  saveStats();
 }
 
 /* Secrets. */
@@ -9609,7 +9699,10 @@ function bSaveEdit(st){
     done();
     if(SETTINGS.mascot === st.key && key !== st.key) SETTINGS.mascotFolder = folder;
     return scanCdir().then(function(){
-      if(own(CMP.list, key) && CMP.list[key].folder === folder) return { key: (SETTINGS.mascot === st.key || SETTINGS.mascot === key) ? key : "", msg: name + " is saved." };
+      if(own(CMP.list, key) && CMP.list[key].folder === folder){
+        roomRename(st.key, key);
+        return { key: (SETTINGS.mascot === st.key || SETTINGS.mascot === key) ? key : "", msg: name + " is saved." };
+      }
       return { key: "", msg: name + " was saved, but it wasn't added. Its notice says why.", bad: true };
     });
   }, function(){
@@ -12885,6 +12978,7 @@ loadSettings();
 applySettings();
 watchSystemTheme();
 loadLib();
+roomFill();
 (function(){
   var start = (LIB.current && libEntry(LIB.current)) ? LIB.current : null;
   if(!(start && loadRoundIntoView(start))){
@@ -13102,6 +13196,8 @@ if(typeof window !== "undefined"){
     get reactLog(){ return REACT_LOG.slice(); },
     busyNow: function(){ return !!(nowItem || SPEECH.length || BURST.length || danceTimer); },
     get stats(){ return STATS; },
+    roomLast: roomLast,
+    roomApart: roomApart,
     get sleeping(){ return sleeping; },
     timing: TIMING,
     startVisitNow: function(){ startVisit(state.idx); },

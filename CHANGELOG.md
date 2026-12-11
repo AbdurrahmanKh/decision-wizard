@@ -2,6 +2,25 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.0.4, 11 December 2026
+
+Your companions share one memory of you.
+
+### Added
+
+- Wizard: your companions know you together, as if they share a room. They remember the day of your first round, how many rounds you've finished, the last day you were here, and who was with you then. Each one also counts its own finished rounds with you, so it can tell how many rounds it's been since it was last beside you. They don't say any of it yet: their lines for it come in a lines round.
+- Wizard: a companion you remove or hide keeps its count quietly, so it remembers you if you add it back, and while it's gone the others never name it. A companion you rename in the builder keeps its count under its new name.
+- Wizard: the memory starts from what this browser already holds. Your first round is the day of the oldest round you answered here, and Rounds finished stays as it was counted.
+
+### Changed
+
+- Wizard: Back up all rounds also writes what your companions remember about you, and Rounds finished in Stats comes back with it. Restoring a backup adds to what this browser's companions remember and never takes any away: the earlier first round, the most rounds finished, the later last day with who was with you then, and each companion's highest count. A backup made before 1.0.4 has no memory in it, so its rounds fill it in: the ones it finished count as finished, and its oldest answered round can be your first.
+- Wizard: Clear everything says it also clears what your companions remember about you.
+
+### Fixed
+
+- Wizard: with the wizard open in two tabs or windows, a count one of them made, such as a decision or a finished round, is no longer written over by the other.
+
 ## Wizard 1.0.3, 4 December 2026
 
 ### Changed

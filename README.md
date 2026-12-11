@@ -84,13 +84,15 @@ You can add your own, in Chrome and Edge on a computer. Each companion is a fold
 - **Remove one** with **Remove** in the Companion card, which deletes its folder after asking, or delete the folder yourself.
 - **Inky, the octopus,** the first companion made this way, is attached to the [wizard 0.7.0 release](https://github.com/AbdurrahmanKh/decision-wizard/releases/tag/wizard-v0.7.0) as `Inky.zip`.
 
-A folder that can't be added, such as one with no idle picture, over 5 MB, or with a line the wizard can't use, gets a red notice saying why. Your companions stay out of the backup, and Clear everything forgets the companions folder without deleting anything in it.
+A folder that can't be added, such as one with no idle picture, over 5 MB, or with a line the wizard can't use, gets a red notice saying why. Your companions' pictures and lines stay out of the backup, and Clear everything forgets the companions folder without deleting anything in it.
+
+Your companions know you together, as if they share a room: the day of your first round, how many rounds you've finished, the last day you were here, and who was with you then. Each one also counts its own rounds with you. A companion you remove or hide keeps its count, so it remembers you if it comes back, and the others don't mention it while it's gone. The memory stays in this browser and goes into a backup. Nothing the companions say uses it yet.
 
 ## Your answers stay with you
 
 Rounds and answers are kept in your own browser, and files go only where you save them. With a project folder connected, your answers are also written into that folder's round files, and nowhere else. Nothing you answer is sent anywhere; the page only loads its fonts from Google Fonts.
 
-Each copy of the wizard keeps its own list of rounds, and clearing a browser's site data erases that list. **Back up all rounds**, under **Backups** in Load and next to Clear everything in Options, writes every round and its answers to one file. Load that file in any copy of the wizard to bring the rounds back: it adds what's missing, updates what the backup has a newer copy of, and asks before touching a round that changed after the backup was made.
+Each copy of the wizard keeps its own list of rounds, and clearing a browser's site data erases that list. **Back up all rounds**, under **Backups** in Load and next to Clear everything in Options, writes every round and its answers to one file, with what your companions remember about you. Load that file in any copy of the wizard to bring the rounds back: it adds what's missing, updates what the backup has a newer copy of, and asks before touching a round that changed after the backup was made. What the companions remember is added to what that copy remembers, and nothing is taken away.
 
 ## What's in this repository
 
@@ -101,7 +103,7 @@ Each copy of the wizard keeps its own list of rounds, and clearing a browser's s
 
 ## Versions
 
-- **Wizard: 1.0.3.** It's shown at the bottom of the wizard's Options panel.
+- **Wizard: 1.0.4.** It's shown at the bottom of the wizard's Options panel.
 - **Skill: 1.0.0.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, and 0.13.0 to set a stake apart from the notes.
 
 A minor update bumps the last number (0.2.2). A major update bumps the middle number (0.3.0). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
