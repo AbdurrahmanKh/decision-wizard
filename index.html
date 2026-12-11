@@ -1718,7 +1718,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.1.2";
+var WIZARD_VERSION = "1.1.3";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -8554,7 +8554,7 @@ var BORROW = { writing: "", blink: "", greet: "idle", pick: "greet", skip: "idle
 var PICS = { svg: "image/svg+xml", png: "image/png", webp: "image/webp", gif: "image/gif" };
 var CMP_LIMIT = 5 * 1024 * 1024;
 var CSHOWN = "decision-wizard-cshown-v1";
-/* What each moment's lines may fill in. A line using anything else is named in a notice, and its companion waits. */
+/* What each moment's lines may fill in. A line using anything else is left out of what its companion says. */
 var CMP_FILLS = { greet: ["Decisions"], batch: ["Decisions"], estimate: ["minutes"], estimate_pace: ["minutes"], morning: ["cname"], late: ["cname"], back: ["cname"], suggest: ["other"],
   knockout: ["option"],
   recap_done: ["Picked", "typedPart", "timePart"], recap_open: ["Picked", "typedPart", "ids"], recap_none: ["ids"], open_go: ["id"],
@@ -8584,7 +8584,6 @@ function listDir(dir){
   return next();
 }
 function sizeText(n){ return n >= 1048576 ? (Math.ceil(n / 104857.6) / 10) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
-function shortLine(t){ t = String(t); return t.length > 48 ? t.slice(0, 45) + "..." : t; }
 function setHTML(el, h){ if(el && el.__h !== h){ el.innerHTML = h; el.__h = h; } }
 function focusQuiet(el){ if(typeof el === "string") el = document.querySelector(el); if(!el) return; try{ el.focus({ preventScroll: true }); }catch(e){ try{ el.focus(); }catch(e2){} } }
 /* Only the mascot changes in what is stored, so a window in the background never writes back its older options. */
@@ -8660,28 +8659,28 @@ function readCompanion(dir, folder){
       var name = (named ? data.name.trim() : folder).replace(/\s+/g, " ").slice(0, 30);
       if(/^(quill|swoop|none)$/i.test(name)) return fail("the name " + name + " is taken");
       var about = typeof data.about === "string" ? data.about.trim().replace(/\s+/g, " ").slice(0, 60) : "";
-      var lines = {};
-      if(data.lines != null){
-        if(typeof data.lines !== "object" || Array.isArray(data.lines)) return fail("its lines aren't a list of moments");
+      /* A line never keeps a companion out. lines: what it says, leaving out a moment this wizard doesn't know (a newer
+         wizard's), anything that isn't text, and a line with a placeholder its moment can't fill. written: every line as
+         written, for the builder, so editing here keeps a newer moment's lines and shows a line that needs fixing. */
+      var lines = {}, written = {};
+      if(data.lines && typeof data.lines === "object" && !Array.isArray(data.lines)){
         for(var k in data.lines){
           if(!own(data.lines, k)) continue;
-          if(!own(LINES.quill, k)) return fail("its lines name a moment the wizard doesn't know, \"" + k + "\"");
-          var v = data.lines[k], arr = typeof v === "string" ? [v] : v, keep = [];
-          if(!Array.isArray(arr)) return fail("the lines for " + k + " aren't text");
+          var v = data.lines[k], arr = typeof v === "string" ? [v] : Array.isArray(v) ? v : [], all = [], keep = [];
           for(var i=0;i<arr.length;i++){
-            if(typeof arr[i] !== "string") return fail("the lines for " + k + " aren't text");
+            if(typeof arr[i] !== "string") continue;
             var l = arr[i].trim().slice(0, 240);
             if(!l) continue;
-            var ph = l.match(/\{(\w+)\}/g) || [];
-            for(var j=0;j<ph.length;j++){
-              if((CMP_FILLS[k] || []).indexOf(ph[j].slice(1, -1)) === -1) return fail("the " + k + " line \"" + shortLine(l) + "\" uses " + ph[j] + ", which that moment can't fill");
-            }
-            keep.push(l);
+            all.push(l);
+            var ph = l.match(/\{(\w+)\}/g) || [], fits = own(LINES.quill, k);
+            for(var j=0;j<ph.length && fits;j++) fits = (CMP_FILLS[k] || []).indexOf(ph[j].slice(1, -1)) !== -1;
+            if(fits) keep.push(l);
           }
+          if(all.length) written[k] = all;
           if(keep.length) lines[k] = keep;
         }
       }
-      var c = { name: name, named: named, data: data, about: about, folder: folder, pics: {}, pix: {}, own: 0, lines: lines, size: size };
+      var c = { name: name, named: named, data: data, about: about, folder: folder, pics: {}, pix: {}, own: 0, lines: lines, written: written, size: size };
       var slots = Object.keys(found), dead = false;
       return Promise.all(slots.map(function(s){ return asURL(found[s].f, found[s].type).then(function(u){
         if(dead){ if(u.indexOf("blob:") === 0){ try{ URL.revokeObjectURL(u); }catch(e){} } return; }
@@ -9425,7 +9424,8 @@ function bNameProblem(){
   if(BLD.mode === "edit" && k !== BLD.key && own(CMP.list, k)) return CMP.list[k].name + " is already in your list. Pick another name.";
   return "";
 }
-function bBadLines(){ var n = 0; for(var m in BLD.lines){ if(own(BLD.lines, m)) BLD.lines[m].forEach(function(l){ if(bLineProblem(m, l)) n++; }); } return n; }
+/* A newer wizard's moment isn't judged here: its lines are kept as they are. */
+function bBadLines(){ var n = 0; for(var m in BLD.lines){ if(own(BLD.lines, m) && own(LINES.quill, m)) BLD.lines[m].forEach(function(l){ if(bLineProblem(m, l)) n++; }); } return n; }
 /* What stops Save, if anything: the first problem, said beside the button. */
 function bBlocker(){
   var np = bNameProblem();
@@ -9632,7 +9632,7 @@ function builderEdit(key){
   var c = CMP.list[key], root = CMP.handle, tok = bEditing = {};
   var st = bNew();
   st.open = false; st.mode = "edit"; st.key = key; st.folder = c.folder; st.root = root; st.name = c.name; st.origName = c.name; st.about = c.about;
-  st.data = c.data || {}; st.lines = JSON.parse(JSON.stringify(c.lines || {})); st.from = "b-edit";
+  st.data = c.data || {}; st.lines = JSON.parse(JSON.stringify(c.written || c.lines || {})); st.from = "b-edit";
   bReadFolder(root, c.folder).then(function(r){
     st.extra = r.extra;
     return seqEach(Object.keys(r.found), function(s){

@@ -2,6 +2,19 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.1.3 and skill 1.1.1, 12 December 2026
+
+A line never keeps a companion out.
+
+### Fixed
+
+- Wizard: a line the wizard can't use no longer keeps its whole companion out. Before, one moment the wizard didn't know, one line that wasn't text, or one placeholder its moment couldn't fill turned the companion away with a red notice, so a wizard left open since before 1.1.0 turned away every companion that had lines for the new moments. Now that line, or that moment, is left out, and the companion comes in and says the rest. What still keeps a companion out is a problem with the companion itself: no idle picture or one that can't be shown, over 5 MB, a companion.json that isn't valid JSON, or a name that's taken.
+- Wizard: Edit, in the Companion card, opens a companion with every line as it's written. A line with a placeholder its moment can't fill shows in its box with what to fix, and lines for a moment this wizard doesn't know are kept as they are when you save.
+
+### Changed
+
+- Skill: the companion guide says a wizard from 1.1.3 on leaves out a line it can't use, while an older one still keeps the whole companion out over it.
+
 ## Wizard 1.1.2, 12 December 2026
 
 Lines wait their turn.
