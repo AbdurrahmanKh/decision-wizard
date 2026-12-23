@@ -1901,7 +1901,7 @@ function upsertEntry(key, cfg, titled, questions, stateObj){
   e.titled = !!titled;
   e.tagline = cfg.tagline;
   var fk = canonKey(folderKey(cfg.folder));
-  if((e.fkey || "") !== fk){ delete e.file; delete e.fsig; delete e.fsaved; }
+  if((e.fkey || "") !== fk){ delete e.file; delete e.fsig; delete e.fasig; delete e.fsaved; }
   if(fk){ e.fkey = fk; e.folder = cfg.folder; e.project = (folderRec(fk) || {}).project || projectName({ folder: cfg.folder }); }
   else { delete e.fkey; delete e.folder; delete e.project; }
   e.pname = pnameOf(cfg, e).slice(0, 80);
@@ -4922,6 +4922,7 @@ function considerFile(rec, name, f, stamp){
       if(inc.titled || se){
         releaseFile(rec, name, se ? se.key : null, inc.titled ? inc.cfg.title : undefined);
         if(se && !se.file) patchEntry(se, { file: name });
+        if(se && se.file === name) adoptSaved(se, p);
         foldersChanged();
       }
       dropNotice(badId);
@@ -5257,6 +5258,56 @@ function ownName(rec, e, rt){
   };
   return next();
 }
+/* Another device on the same relay channel, or another browser on the same folder, may answer a round and save it
+   into its file. Its answers are taken in here. A question not changed on this device since it last saved or took in
+   the file takes the file's answer; one changed here and not saved yet keeps this device's answer, and the next save
+   writes it. With no record of that (the page was reloaded before a save went out), the file only fills questions
+   still open here. Answers true when the answers here changed. */
+function idMap(arr){
+  var m = Object.create(null);
+  (arr || []).forEach(function(x){ if(x && typeof x.id === "string") m[x.id] = JSON.stringify(x); });
+  return m;
+}
+function adoptSaved(e, p){
+  if(!e || e.update || !p || !Array.isArray(p.answers)) return false;
+  var key = e.key, cur = key === CURKEY;
+  var r = cur ? { config: CONFIG, questions: QUESTIONS } : readJSON(RPFX + key);
+  if(!r || !Array.isArray(r.questions) || !r.questions.length) return false;
+  var cfg = cur ? CONFIG : normConfig(r.config);
+  if(isBS(cfg)) return false;
+  var fasig = sigOf(JSON.stringify(p.answers));
+  if(fasig === e.fasig) return false;
+  var qs = r.questions, st = cur ? state : validState(readJSON(APFX + key));
+  var sv = SAVE[key] || (SAVE[key] = {});
+  var local = idMap(exportFor(qs, st.answers, cfg).answers), file = idMap(p.answers);
+  var rt = roundText(key);
+  var base = sv.base || ((rt && !writeDue(e, rt)) ? local : null);
+  var conv = answersFromExport(p.answers, qs).answers, changed = false;
+  qs.forEach(function(q){
+    var id = q.id;
+    if(!own(file, id) || file[id] === local[id]) return;
+    var ids = [id].concat(fups(q).map(function(f){ return f.id; }));
+    if(base){ if(local[id] !== base[id]) return; }
+    else {
+      var mine = {};
+      ids.forEach(function(x){ if(own(st.answers, x)) mine[x] = st.answers[x]; });
+      if(hasInput(mine)) return;
+    }
+    ids.forEach(function(x){ if(own(conv, x)) st.answers[x] = conv[x]; else delete st.answers[x]; });
+    changed = true;
+  });
+  sv.base = file;
+  if(changed && !cur && !lsSet(APFX + key, JSON.stringify(st))){ warnFull(); return false; }
+  var fields = { fasig: fasig }, rt2 = roundText(key);
+  /* When the answers here now read as the file does, the file needs no write back. */
+  if(rt2 && sigOf(JSON.stringify(rt2.exp.answers)) === fasig) fields.fsig = rt2.sig;
+  patchEntry(e, fields);
+  if(changed){
+    if(cur){ saveState(); render(); toast(true, "Answers saved on another device came in."); }
+    else { e.answered = countAnswered(qs, st.answers); saveLib(); projectUI(); }
+  }
+  return changed;
+}
 /* Before a write, the file is read once more, and the write only goes ahead over what is this round's own: its
    saved file, or the round exactly as the wizard has it. A changed round Claude has put there is dealt with first;
    a file that has become another round's, or something else, is left alone and this round finds its own file; a
@@ -5293,7 +5344,12 @@ function fileFirst(fh, e, rec, name, rt, sv){
         } else if(okRound){ arriveRound(rec, name, inc); }
         throw hold("taken");
       }
-      if(r.saved) return fh;
+      if(r.saved){
+        /* This round's saved file, perhaps saved since by another device: its answers are taken in first, and the
+           next try writes them together with the answers here. */
+        if(adoptSaved(e, p)) throw hold("changed");
+        return fh;
+      }
       if(!okRound) throw new Error("The round's file can't be loaded.");
       if(JSON.stringify(inc.incoming) === JSON.stringify(fromFolder(rec, rt.exp.round).incoming)) return fh;
       if(e.declined && e.declined === sigOf(JSON.stringify(inc.incoming))) return fh;
@@ -5348,7 +5404,8 @@ function writeLinked(key, force){
       queueFileSave(key, true);
       return true;
     }
-    patchEntry(now, { file: name, fsig: rt.sig, fsaved: Date.now(), declined: undefined });
+    patchEntry(now, { file: name, fsig: rt.sig, fasig: sigOf(JSON.stringify(rt.exp.answers)), fsaved: Date.now(), declined: undefined });
+    sv.base = idMap(rt.exp.answers);
     if(key === CURKEY) markSent();
     return true;
   }, function(err){

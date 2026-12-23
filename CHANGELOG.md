@@ -12,6 +12,7 @@ Rounds reach the wizard from any machine, on any device.
 - Wizard: a relay channel works as a connected folder: its new rounds open by themselves, and answers save back into the round's file as you go, in any browser, phones included. Pair once with a `#pair=` link, by scanning its QR code, or with **Connect a relay** beside Projects in Load. **Show QR**, next to a paired channel in the folders list, shows the link as a QR code so a phone can pair from the desktop.
 - Skill: `scripts/relay.mjs` (Node 20 or later, no dependencies) makes or joins a channel, prints its QR code, pushes rounds, waits for their answers, and reads them back. `pair` and `join` won't replace a machine's channel without `--new`, since devices paired with the old one would stop getting rounds.
 - Skill: with a channel on the machine, Claude sends every round through it and waits for the answers by itself; the project folder stays the fallback when the relay can't be reached.
+- Wizard: a round open on several devices keeps their answers together. Answers saved on one device show up on the others within seconds, and a save never drops an answer another device made; a question changed on both keeps the answer saved last.
 
 ### Changed
 
