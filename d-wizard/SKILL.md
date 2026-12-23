@@ -151,7 +151,7 @@ With a channel:
 
 When the push fails (the relay can't be reached), fall back to the delivery below, and say so in one line.
 
-Setting one up, only when the user asks: `node scripts/relay.mjs pair --relay <relay address>` makes a channel and saves it on this machine; `node scripts/relay.mjs join <code>` uses an existing one on another machine. The pairing code (`dwz1.…`) is a secret that reads and answers every round in the channel: give it only to the user, never write it into a file in a repository, a commit, or a round. The user pairs each device once, by opening `<relay address>/#pair=<code>` or with Connect a relay in the wizard's Load, under Projects.
+Setting one up, only when the user asks: `node scripts/relay.mjs pair --relay <relay address>` makes a channel and saves it on this machine; `node scripts/relay.mjs join <code>` uses an existing one on another machine. The pairing code (`dwz1.…`) is a secret that reads and answers every round in the channel: give it only to the user, never write it into a file in a repository, a commit, or a round. The user pairs each device once, by opening `<relay address>/#pair=<code>`, by scanning a QR code (`pair` prints one; `node scripts/relay.mjs qr` prints it again; a paired wizard shows one with Show QR, next to the channel in Load, under Projects), or with Connect a relay in the wizard's Load, under Projects.
 
 ### Without a relay
 
