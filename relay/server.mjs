@@ -28,6 +28,9 @@ const RETENTION_DAYS = parseFloat(process.env.RETENTION_DAYS || "30");
 const MAX_FILE = parseInt(process.env.MAX_FILE_BYTES || String(12 * 1024 * 1024), 10); // ciphertext; the wizard reads files up to 8 MB
 const MAX_FILES = parseInt(process.env.MAX_FILES_PER_CHANNEL || "500", 10);
 const MAX_CHANNELS = parseInt(process.env.MAX_CHANNELS || "1000", 10);
+// Storage caps, so a relay reachable by anyone can't be used to fill its disk.
+const MAX_TOTAL = parseInt(process.env.MAX_TOTAL_BYTES || String(1024 * 1024 * 1024), 10);      // every channel together
+const MAX_CHANNEL_BYTES = parseInt(process.env.MAX_CHANNEL_BYTES || String(100 * 1024 * 1024), 10); // one channel
 const MAX_WAIT = 30;
 
 const ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
@@ -36,6 +39,8 @@ const META_RE = /^[A-Za-z0-9_-]{1,4096}$/;
 // ---- Storage: DATA/<cid>/channel.json + DATA/<cid>/<fid>.bin, file metadata kept in channel.json -----------------
 const channels = new Map(); // cid -> { tokenHash, seq, files: { fid: { meta, ver, mtime, size } }, touched }
 const waiters = new Map();  // cid -> Set<fn>
+let totalBytes = 0;         // stored file bytes across every channel
+const channelBytes = (ch) => Object.values(ch.files).reduce((n, f) => n + f.size, 0);
 
 async function loadAll() {
   await fs.mkdir(DATA, { recursive: true });
@@ -43,7 +48,7 @@ async function loadAll() {
     if (!ID_RE.test(cid)) continue;
     try {
       const ch = JSON.parse(await fs.readFile(path.join(DATA, cid, "channel.json"), "utf8"));
-      if (ch && ch.tokenHash && ch.files) channels.set(cid, ch);
+      if (ch && ch.tokenHash && ch.files) { channels.set(cid, ch); totalBytes += channelBytes(ch); }
     } catch { /* half-written or foreign: skipped */ }
   }
 }
@@ -85,6 +90,7 @@ async function sweep() {
       for (const [fid, f] of Object.entries(ch.files)) {
         if (f.mtime < cutoff) {
           delete ch.files[fid];
+          totalBytes -= f.size;
           await fs.rm(path.join(DATA, cid, fid + ".bin"), { force: true });
           changed = true;
         }
@@ -217,11 +223,15 @@ async function api(req, res, parts, url) {
       if (im && (!cur || (im !== "*" && cur.ver !== im))) return err(res, 412, "changed");
       if (inm === "*" && cur) return err(res, 412, "changed");
       if (!cur && Object.keys(ch.files).length >= MAX_FILES) return err(res, 507, "channel full");
+      const grow = body.length - (cur ? cur.size : 0);
+      if (grow > 0 && channelBytes(ch) + grow > MAX_CHANNEL_BYTES) return err(res, 507, "channel full");
+      if (grow > 0 && totalBytes + grow > MAX_TOTAL) return err(res, 507, "relay full");
       await fs.mkdir(path.join(DATA, cid), { recursive: true });
       await writeAtomic(file, body);
       const now = Date.now();
       const f = { meta, ver: crypto.randomBytes(9).toString("base64url"), mtime: Math.max(now, cur ? cur.mtime + 1 : 0), size: body.length };
       ch.files[fid] = f;
+      totalBytes += grow;
       ch.seq++;
       ch.touched = now;
       await saveChannel(cid, ch);
@@ -234,6 +244,7 @@ async function api(req, res, parts, url) {
     return withLock(cid, async () => {
       ch = channels.get(cid);
       if (!ch || !ch.files[fid]) return err(res, 404, "no such file");
+      totalBytes -= ch.files[fid].size;
       delete ch.files[fid];
       await fs.rm(file, { force: true });
       ch.seq++;
@@ -273,7 +284,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "OPTIONS") {
       return send(res, 204, undefined, req.headers["access-control-request-private-network"] ? { "Access-Control-Allow-Private-Network": "true" } : {});
     }
-    if (url.pathname === "/healthz") return send(res, 200, { ok: true, channels: channels.size });
+    if (url.pathname === "/healthz") return send(res, 200, { ok: true, channels: channels.size, bytes: totalBytes, maxBytes: MAX_TOTAL });
     const parts = url.pathname.split("/").filter(Boolean);
     if (parts[0] === "v1" && parts[1] === "c") return await api(req, res, parts.slice(2), url);
     if (parts[0] === "v1") return err(res, 404, "not found");

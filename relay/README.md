@@ -24,7 +24,7 @@ docker build -f relay/Dockerfile -t decision-wizard-relay .
 docker run -d -p 8080:8080 -v dwiz-relay:/data decision-wizard-relay
 ```
 
-The image also serves the wizard from the same address, so a paired wizard talks to its own origin, with no CORS and no local network prompts. Put it behind HTTPS: the wizard's encryption needs a secure page. The relay has no rate limiting and no gate on making channels yet, so run it on a private network (LAN, VPN, tailnet) or behind your own access control.
+The image also serves the wizard from the same address, so a paired wizard talks to its own origin, with no CORS and no local network prompts. Put it behind HTTPS: the wizard's encryption needs a secure page. Storage is capped (per channel and in total), so an exposed relay can't be used to fill its disk, but anyone who can reach it can make channels and use that space until the cap. There is no rate limiting or gate on making channels: on the public internet, put it behind your own access control if that matters to you.
 
 | Variable | Default | |
 |---|---|---|
@@ -35,6 +35,8 @@ The image also serves the wizard from the same address, so a paired wizard talks
 | `MAX_FILE_BYTES` | 12 MiB | per file, encrypted |
 | `MAX_FILES_PER_CHANNEL` | 500 | |
 | `MAX_CHANNELS` | 1000 | |
+| `MAX_CHANNEL_BYTES` | 100 MiB | stored per channel |
+| `MAX_TOTAL_BYTES` | 1 GiB | stored across every channel; a write past it gets 507 |
 
 Without Docker, run `node relay/server.mjs` (Node 20 or later, no dependencies).
 
