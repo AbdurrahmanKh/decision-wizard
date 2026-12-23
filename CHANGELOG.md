@@ -2,6 +2,21 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.2.0 and skill 1.2.0, 23 December 2026
+
+Rounds reach the wizard from any machine, on any device.
+
+### Added
+
+- Relay: `relay/`, a small server you run yourself, with no dependencies (Node 20 or later, or the Docker image). It holds channels that work like a project's `wizard-rounds/` folder for every wizard paired with them, phones included. Names, rounds, and answers are encrypted on each end with AES-256-GCM, with keys derived from the channel's secret, so the relay stores only ciphertext and a hash of each channel's token. Files go 30 days after their last write. The image also serves the wizard itself from the same address.
+- Wizard: a relay channel works as a connected folder: its new rounds open by themselves, and answers save back into the round's file as you go, in any browser, phones included. Pair once with a `#pair=` link, by scanning its QR code, or with **Connect a relay** beside Projects in Load. **Show QR**, next to a paired channel in the folders list, shows the link as a QR code so a phone can pair from the desktop.
+- Skill: `scripts/relay.mjs` (Node 20 or later, no dependencies) makes or joins a channel, prints its QR code, pushes rounds, waits for their answers, and reads them back. `pair` and `join` won't replace a machine's channel without `--new`, since devices paired with the old one would stop getting rounds.
+- Skill: with a channel on the machine, Claude sends every round through it and waits for the answers by itself; the project folder stays the fallback when the relay can't be reached.
+
+### Changed
+
+- Wizard: the service worker never keeps the relay's answers, so a round is always read as it is now.
+
 ## Wizard 1.1.3 and skill 1.1.1, 12 December 2026
 
 A line never keeps a companion out.
