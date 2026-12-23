@@ -24,7 +24,7 @@ docker build -f relay/Dockerfile -t decision-wizard-relay .
 docker run -d -p 8080:8080 -v dwiz-relay:/data decision-wizard-relay
 ```
 
-The image also serves the wizard from the same address, so a paired wizard talks to its own origin, with no CORS and no local network prompts. Put it behind HTTPS: the wizard's encryption needs a secure page.
+The image also serves the wizard from the same address, so a paired wizard talks to its own origin, with no CORS and no local network prompts. Put it behind HTTPS: the wizard's encryption needs a secure page. The relay has no rate limiting and no gate on making channels yet, so run it on a private network (LAN, VPN, tailnet) or behind your own access control.
 
 | Variable | Default | |
 |---|---|---|
