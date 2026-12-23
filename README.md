@@ -57,7 +57,7 @@ Every round names the project it's about, in Claude and in Claude Code alike, wh
 
 A round Claude Code writes names the `wizard-rounds/` folder it's in. The first time you load a round from a folder, the wizard says which project's folder it came from, and asks you to connect that folder once, because a web page can't open a folder from a written path. It names the project first and the folder second, since one folder can hold several projects' rounds, and the copy button beside the path puts it on the clipboard for the folder picker's address bar. The wizard checks that the folder holds the round, then remembers it, by the folder's own name. You can also start from the folder: **Connect a folder**, beside Projects in Load, connects it and opens its newest round that has no answers yet. A project whose rounds name a folder the wizard doesn't have yet shows **Connect folder** on its heading. From then on:
 
-- **Your answers save themselves.** Each answer is written into the round's file a moment after you give it. When you're done, tell Claude the answers are ready; there's nothing to copy.
+- **Your answers save themselves.** Each answer is written into the round's file a moment after you give it. The round counts as finished once you leave the question that completes it, with **Next** for one, so a note on your last answer gets there too. When you're done, tell Claude the answers are ready; there's nothing to copy.
 - **New rounds open by themselves.** A round that lands in the folder opens right away. If you're partway through another round, it waits in **Load** instead, with a notice and a count on the Load button.
 - **Corrected rounds arrive too.** When Claude rewrites a round you've started, the answers to questions that didn't change stay. If an answer would be cleared, the new version waits: **Review** on the round lets you keep yours or replace them.
 
@@ -105,7 +105,7 @@ Each copy of the wizard keeps its own list of rounds, and clearing a browser's s
 
 ## Versions
 
-- **Wizard: 1.1.3.** It's shown at the bottom of the wizard's Options panel.
-- **Skill: 1.1.1.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, and 1.1.0 for a companion's lines in the moments that come from what the companions remember.
+- **Wizard: 1.1.4.** It's shown at the bottom of the wizard's Options panel.
+- **Skill: 1.1.2.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, and 1.1.0 for a companion's lines in the moments that come from what the companions remember.
 
 A minor update bumps the last number (0.2.2). A major update bumps the middle number (0.3.0). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
