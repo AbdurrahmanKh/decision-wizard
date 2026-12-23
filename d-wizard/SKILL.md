@@ -2,8 +2,8 @@
 name: "d-wizard"
 description: Send questions, decisions, or approvals as a Decision Wizard questions JSON instead of long prose. Use it when the user says "d-wizard", "communicate through the wizard", "wizard this", "ask me through the wizard", "decision wizard", "decision round", or asks to turn open questions into a wizard; and proactively when open decisions need evidence attached (conflicting sources, tables to compare), when content items need one-by-one approval (copy lines, assets, rows), when acting on a round's answers raises new decisions, or a hard open question has no clear options (offer a brainstorm). Also use it to act on an answers JSON the user pastes, gives as a file, or says is ready in the project's wizard-rounds folder (meta.tool = "decision-wizard"); to make a wizard companion ("Make a companion for my Decision Wizard"); and to send a two-round six-hats brainstorm when asked for one. Not for brainstorming in chat, quick clarifications, approving your own next steps, a single question, or questions for a teammate.
 metadata:
-  version: "1.1.1"
-compatibility: Needs Decision Wizard 0.3.0 or later; 0.4.0 for ranking, number, and bracket questions; 0.6.0 for project rounds that open by themselves and save answers into the round file; 0.7.0 for companions (0.7.3 to drop a companion's zip as it is, 1.1.0 for the moments that come from what the companions remember); 0.9.0 for brainstorms (0.11.0 for their round 2); 0.12.0 to keep rounds by project; 0.13.0 for stakes. Older wizards open plain rounds, without recommendations or notes on picks.
+  version: "1.2.0"
+compatibility: Needs Decision Wizard 0.3.0 or later; 0.4.0 for ranking, number, and bracket questions; 0.6.0 for project rounds that open by themselves and save answers into the round file; 0.7.0 for companions (0.7.3 to drop a companion's zip as it is, 1.1.0 for the moments that come from what the companions remember); 0.9.0 for brainstorms (0.11.0 for their round 2); 0.12.0 to keep rounds by project; 0.13.0 for stakes; a wizard with relay support (served by the relay, or the fork that adds it) for relay channels. Older wizards open plain rounds, without recommendations or notes on picks.
 ---
 
 # Decision Wizard
@@ -11,6 +11,8 @@ compatibility: Needs Decision Wizard 0.3.0 or later; 0.4.0 for ranking, number, 
 The Decision Wizard is a standalone HTML page, hosted at https://abdurrahmankh.github.io/decision-wizard/; the user may also keep a copy of their own. You will never see it, never generate it, and never edit it; it may not even exist in your context, and that is fine. Your entire job is to produce one valid **questions JSON**. The user loads it into their wizard, clicks through the questions one at a time, and returns an **answers JSON**, pasted or as a file. This replaces walls of prose: instead of explaining five issues in one long message, you ship five self-contained questions and receive five decisions.
 
 In Claude Code, inside a project, the wizard can carry both ends by itself. Once the user has connected the project's `wizard-rounds/` folder to their wizard, a round Claude Code writes there opens in the wizard without being loaded, and the answers are saved into the round file as they go, where Claude Code reads them. This needs wizard 0.6.0 in Chrome or Edge on a computer. The folder is Claude Code's alone: everywhere else, Claude included when it can reach the user's folders, a round goes to the user as a file in the conversation, and the answers come back by hand, as before.
+
+A relay channel does the same from any machine to any device. The relay (`relay/` in the wizard's repository, self-hosted) holds a channel that paired wizards treat as a connected folder, phones included: a round pushed there opens by itself, and the answers save back into it as the user goes. Everything is encrypted on each end, so the relay never sees a round, an answer, or a key. When the machine you run on has a channel (see Relay channels), the relay is how rounds go, whether the session is local or remote.
 
 If the user asks where the wizard is, or may not have one, point them to https://abdurrahmankh.github.io/decision-wizard/. Any copy of the wizard, hosted or their own, opens any valid questions JSON. Do not attempt to build or describe the HTML, and never open, read, or edit the user's own copy.
 
@@ -72,7 +74,8 @@ Top level:
 ```
 
 - `project` names what the round is about: the product or body of work its decisions are for, written the way people say it ("Web store", not "web-store"), and spelled the same on every round of that work, since the wizard keeps the user's rounds by project and tells apart two projects' rounds of the same title. It never comes from where the round is written: a round about one project that Claude Code writes into another project's folder still names the project it is about. When earlier rounds of the same work already name a project, use that name; otherwise use the name the work goes by, such as the Claude Project the conversation is in when the round is about that Project's work.
-- `folder` is the full path of the `wizard-rounds/` folder the round file is in, written the way the user's file manager shows it. On Windows that is the drive letter and backslashes, each backslash doubled in JSON (`"D:\\code\\web-store\\wizard-rounds"`), never a `/mnt/d/...` or `/d/...` form.
+- On a round sent through a relay channel, `folder` is the channel's address, as `node scripts/relay.mjs folder` prints it (`relay://host/<channel id>`); `push` sets it by itself.
+- Otherwise `folder` is the full path of the `wizard-rounds/` folder the round file is in, written the way the user's file manager shows it. On Windows that is the drive letter and backslashes, each backslash doubled in JSON (`"D:\\code\\web-store\\wizard-rounds"`), never a `/mnt/d/...` or `/d/...` form.
 
 With a folder, the wizard also saves the answers into the round's file and remembers the folder for the rounds that come after. The first round from a folder asks the user to pick that folder once, since a web page cannot open a folder from a written path. Leave `folder` out everywhere else: a round delivered as a file in the conversation or as a code block has no folder to name. Neither field changes `needs_wizard`; an older wizard ignores a project that comes without a folder.
 
@@ -135,6 +138,23 @@ For a complete worked round demonstrating every feature, read `references/exampl
 
 ## Delivering a round
 
+### Relay channels
+
+Before delivering a round, where you can run commands, check for a channel with `node scripts/relay.mjs status` from this skill's folder (Node 20 or later). Exit code 3 means this machine has none: deliver as below. A channel is read from `DWIZ_RELAY_CODE` when set, otherwise from `~/.config/d-wizard/relay.json`.
+
+With a channel:
+
+1. Write the round file as usual (name, validation, and `config.project` as below), but keep it in `wizard-rounds/.relay/` inside a project (no `.gitignore` change needed beyond the folder's own `*`), or wherever your file outputs go elsewhere. Never put it in `wizard-rounds/` itself: a wizard watching that folder would take it for a second round.
+2. Push it: `node scripts/relay.mjs push <file>`. This sets `config.folder` to the channel and sends it encrypted. To correct a round, push the corrected file under the same name and title.
+3. Start `node scripts/relay.mjs wait <name> --out <file>` in the background (`--timeout` in seconds, an hour by default), so the answers arrive by themselves: it returns once every question has an answer and writes the saved file over your copy. Exit code 2 means it timed out with questions open.
+4. Tell the user in one line that the round is on its way to their paired wizards and opens by itself there, and to tell you when they have answered if they leave questions open.
+
+When the push fails (the relay can't be reached), fall back to the delivery below, and say so in one line.
+
+Setting one up, only when the user asks: `node scripts/relay.mjs pair --relay <relay address>` makes a channel and saves it on this machine; `node scripts/relay.mjs join <code>` uses an existing one on another machine. The pairing code (`dwz1.…`) is a secret that reads and answers every round in the channel: give it only to the user, never write it into a file in a repository, a commit, or a round. The user pairs each device once, by opening `<relay address>/#pair=<code>` or with Connect a relay in the wizard's Load, under Projects.
+
+### Without a relay
+
 File first. Whenever you can write files, deliver the round as a `.json` file named `<YYYY-MM-DD>-<topic>-round<N>.json` (today's date, a short kebab-case topic, the round number) and give its path in the message.
 
 - In Claude Code, working inside a project (a git repository): write the file to `wizard-rounds/` at the project root, and set `config.folder` to that folder and `config.project` to what the round is about, which can be another project than the one you're working in. When the session works in a git worktree, the project root is the main checkout, the folder above `git rev-parse --path-format=absolute --git-common-dir`, never the worktree: a worktree is deleted once its work is done, and the wizard's link to the folder would go with it. The first time you write a round in a project, make sure `wizard-rounds/.gitignore` exists and holds the single line `*`; it keeps the folder out of git without a change to any file the project tracks, so never edit the project's own `.gitignore` for it. Before starting a new round, look in `wizard-rounds/` for earlier rounds on the same topic and build on what they settled.
@@ -154,7 +174,9 @@ In Claude Code, after writing the first round of a session, also open the hosted
 
 ## Consuming the answers JSON
 
-The answers arrive pasted in the chat, as a file path, or inside the round file itself. Recognize them by `meta.tool = "decision-wizard"`, never by file name.
+The answers arrive pasted in the chat, as a file path, inside the round file itself, or in the relay channel.
+
+For a round sent through a relay, the `wait` started at delivery writes the answers into your copy when every question has one. When the user says they have answered before that, or `wait` timed out, fetch the file as it is now with `node scripts/relay.mjs pull <name> --out <your copy>`, then read it as below. `node scripts/relay.mjs ls` lists the channel's files and how far each round's answers have got. Recognize them by `meta.tool = "decision-wizard"`, never by file name.
 
 For a round you wrote into a project's `wizard-rounds/` folder, read that file again when the user says they have answered, or says anything that implies it:
 
