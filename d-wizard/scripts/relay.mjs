@@ -5,7 +5,8 @@
 // Rounds pushed here open by themselves in paired wizards, and the answers save back into the same file.
 // Everything is encrypted here before it leaves: the relay never sees file names, rounds, answers, or keys.
 //
-//   node relay.mjs pair --relay https://wizard.example.com   make a new channel; prints the pairing code and link
+//   node relay.mjs pair --relay https://wizard.example.com   make a new channel; prints the pairing code, link and QR code
+//                                                             (refuses when this machine has a channel: --new replaces it)
 //   node relay.mjs join <code>                                use an existing channel on this machine
 //   node relay.mjs qr                                        the pairing link as a QR code, for a phone's camera
 //   node relay.mjs status                                     the channel this machine uses, and whether it answers
@@ -300,6 +301,17 @@ async function main() {
   if (cmd === "pair") {
     const relay = String(a.relay || "").replace(/\/+$/, "");
     if (!/^https?:\/\//.test(relay)) die("Give the relay's address: node relay.mjs pair --relay https://wizard.example.com");
+    // A second pair would quietly replace the channel this machine uses, and every device paired with it would stop
+    // getting rounds. Showing the existing channel again is what is almost always wanted.
+    if (!a.new && !a["no-save"]) {
+      let cur = null;
+      try { cur = JSON.parse(fs.readFileSync(CONFIG, "utf8")); } catch {}
+      if (cur && cur.relay && cur.secret) {
+        die(`This machine already has a channel: ${folderPath(cur.relay, keys(cur.secret).cid)}\n` +
+            `To pair another device with it, run: node relay.mjs qr\n` +
+            `To make a new channel instead (devices paired with the old one stop getting rounds), add --new.`, 5);
+      }
+    }
     const ch = { relay, secret: b64u(crypto.randomBytes(32)) }, k = keys(ch.secret);
     await call(ch, k, "PUT", "");
     if (!a["no-save"]) saveChannel(ch);
@@ -315,6 +327,11 @@ async function main() {
   if (cmd === "join") {
     if (!a._[1]) die("Give the pairing code: node relay.mjs join dwz1.…");
     const ch = decodeCode(a._[1]), k = keys(ch.secret);
+    let cur = null;
+    try { cur = JSON.parse(fs.readFileSync(CONFIG, "utf8")); } catch {}
+    if (!a.new && cur && cur.secret && cur.secret !== ch.secret) {
+      die(`This machine already uses another channel: ${folderPath(cur.relay, keys(cur.secret).cid)}\nAdd --new to switch to ${folderPath(ch.relay, k.cid)}.`, 5);
+    }
     await call(ch, k, "PUT", "");
     saveChannel(ch);
     console.log("joined " + folderPath(ch.relay, k.cid) + "\nsaved  " + CONFIG);
