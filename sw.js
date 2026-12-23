@@ -23,6 +23,8 @@ self.addEventListener("fetch", function(ev){
   var req = ev.request;
   if(req.method !== "GET") return;
   var url = new URL(req.url);
+  /* A relay served from the same address: its answers are never kept, so a round is always read as it is now. */
+  if(url.origin === self.location.origin && url.pathname.indexOf("/v1/") !== -1) return;
   if(url.origin === self.location.origin){
     ev.respondWith(fetch(req).then(function(res){ return keep(req, res); }).catch(function(){
       return caches.match(req, { ignoreSearch: true }).then(function(hit){ return hit || (req.mode === "navigate" ? caches.match("./index.html") : Response.error()); });

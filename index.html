@@ -4649,7 +4649,7 @@ function linkedRec(e){ var r = recOfEntry(e); return (r && r.perm === "granted")
 function recName(rec){ return rec.project || projectName({ folder: rec.path }) || "this project"; }
 function folderList(){ return Object.keys(FOLDERS).map(function(k){ return FOLDERS[k]; }).sort(function(a, b){ return (a.addedAt || 0) - (b.addedAt || 0); }); }
 function dirPut(rec){
-  var data = { key: rec.key, keys: rec.keys, path: rec.path, project: rec.project, handle: rec.handle, seen: rec.seen, addedAt: rec.addedAt };
+  var data = { key: rec.key, keys: rec.keys, path: rec.path, project: rec.project, handle: isRelay(rec) ? { relay: rec.handle.relayDesc } : rec.handle, seen: rec.seen, addedAt: rec.addedAt };
   return idbDo("readwrite", function(st){ return st.put(data, "dir:" + rec.key); }).then(null, function(){});
 }
 function dirAll(){
@@ -4681,7 +4681,8 @@ function loadFolders(){
       var seen = (d.seen && typeof d.seen === "object") ? d.seen : {};
       for(var n in rec.seen){ if(own(rec.seen, n) && (!own(seen, n) || stampTime(rec.seen[n]) > stampTime(seen[n]))) seen[n] = rec.seen[n]; }
       rec.keys = (Array.isArray(d.keys) && d.keys.length) ? d.keys : [d.key];
-      rec.path = d.path || d.key; rec.project = d.project || ""; rec.handle = d.handle; rec.seen = seen; rec.addedAt = d.addedAt || 0;
+      rec.path = d.path || d.key; rec.project = d.project || ""; rec.seen = seen;
+      rec.handle = (d.handle && d.handle.relay) ? ((isRelay(rec) && rec.handle.relayDesc.secret === d.handle.relay.secret) ? rec.handle : relayDir(d.handle.relay)) : d.handle; rec.addedAt = d.addedAt || 0;
       next[rec.key] = rec;
       rec.keys.forEach(function(k){ alias[k] = rec.key; });
     });
@@ -5397,6 +5398,183 @@ function saveIntoFolder(e, rec){
   });
 }
 
+/* Relay channels. A relay (relay/server.mjs in the wizard's repository) holds a project folder on a server, so a
+   round an agent writes on another machine reaches this wizard on any device, phones included. Paired once with a
+   pairing code (dwz1.…, or a link ending in #pair=), the channel works exactly like a connected folder: its new
+   rounds open by themselves and answers save back into the round's file as you go. Everything is encrypted here
+   before it leaves (AES-256-GCM, keys derived from the channel's secret), so the relay never sees a file name, a
+   round, an answer, or a key. The handle below gives the folder code the few calls it uses on a real folder. */
+var RELAY_SALT = "decision-wizard relay v1", RKC = {};
+var R_TE = (typeof TextEncoder === "function") ? new TextEncoder() : null, R_TD = (typeof TextDecoder === "function") ? new TextDecoder() : null;
+function rB64(buf){ var b = new Uint8Array(buf), s = ""; for(var i=0;i<b.length;i++){ s += String.fromCharCode(b[i]); } return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function rUnb64(s){ s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while(s.length % 4) s += "="; var b = atob(s), u = new Uint8Array(b.length); for(var i=0;i<b.length;i++){ u[i] = b.charCodeAt(i); } return u; }
+function relaySupported(){ return typeof window !== "undefined" && !!(window.crypto && window.crypto.subtle) && typeof fetch === "function" && !!R_TE; }
+function relayCode(code){
+  var m = /^dwz1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/.exec(String(code || "").trim().replace(/^.*#(?:.*&)?pair=/, "").replace(/&.*$/, ""));
+  if(!m) return null;
+  try{ var u = R_TD.decode(rUnb64(m[1])).replace(/\/+$/, ""); if(!/^https?:\/\//.test(u)) return null; new URL(u); return { relay: u, secret: m[2] }; }catch(e){ return null; }
+}
+function relayHost(desc){ try{ return new URL(desc.relay).host; }catch(e){ return "the relay"; } }
+function isRelay(rec){ return !!(rec && rec.handle && rec.handle.relayDesc); }
+function relayKeys(secret){
+  if(own(RKC, secret)) return RKC[secret];
+  var sub = window.crypto.subtle;
+  var p = sub.importKey("raw", rUnb64(secret), "HKDF", false, ["deriveBits"]).then(function(base){
+    var d = function(info, n){ return sub.deriveBits({ name: "HKDF", hash: "SHA-256", salt: R_TE.encode(RELAY_SALT), info: R_TE.encode(info) }, base, n * 8); };
+    return Promise.all([d("channel", 16), d("token", 32), d("encrypt", 32), d("name", 32)]);
+  }).then(function(r){
+    return Promise.all([sub.importKey("raw", r[2], { name: "AES-GCM" }, false, ["encrypt", "decrypt"]), sub.importKey("raw", r[3], { name: "HMAC", hash: "SHA-256" }, false, ["sign"])]).then(function(ks){
+      return { cid: rB64(r[0]), token: rB64(r[1]), enc: ks[0], name: ks[1] };
+    });
+  });
+  RKC[secret] = p;
+  p.then(null, function(){ delete RKC[secret]; });
+  return p;
+}
+function rSeal(k, bytes, aad){
+  var iv = window.crypto.getRandomValues(new Uint8Array(12));
+  return window.crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: R_TE.encode(aad) }, k.enc, bytes).then(function(ct){
+    var out = new Uint8Array(12 + ct.byteLength); out.set(iv, 0); out.set(new Uint8Array(ct), 12); return out;
+  });
+}
+function rOpen(k, blob, aad){ blob = new Uint8Array(blob); return window.crypto.subtle.decrypt({ name: "AES-GCM", iv: blob.subarray(0, 12), additionalData: R_TE.encode(aad) }, k.enc, blob.subarray(12)); }
+function rFid(k, name){ return window.crypto.subtle.sign("HMAC", k.name, R_TE.encode(name)).then(function(s){ return rB64(s).slice(0, 32); }); }
+function relayPath(desc, k){ return "relay://" + relayHost(desc) + "/" + k.cid; }
+function rErr(name, msg){ try{ return new DOMException(msg, name); }catch(e){ var x = new Error(msg); x.name = name; return x; } }
+function rFetch(desc, k, method, p, o){
+  o = o || {};
+  var h = { Authorization: "Bearer " + k.token };
+  for(var n in (o.headers || {})){ if(own(o.headers, n)) h[n] = o.headers[n]; }
+  return fetch(desc.relay + "/v1/c/" + k.cid + p, { method: method, headers: h, body: o.body, cache: "no-store" }).then(function(res){
+    if(res.status === 401 || res.status === 403) throw new Error("The relay no longer accepts this channel's code.");
+    return res;
+  });
+}
+function relayDir(d){
+  var desc = { relay: d.relay, secret: d.secret }, files = {}, names = {};
+  var K = function(){ return relayKeys(desc.secret); };
+  var dir = { kind: "directory", name: relayHost(desc), relayDesc: desc };
+  function fileHandle(name){
+    var fh = { kind: "file", name: name, fresh: false, ver: null };
+    fh.getFile = function(){
+      return K().then(function(k){
+        return rFid(k, name).then(function(id){
+          var c = own(files, name) ? files[name] : null;
+          var hd = (c && c.id === id) ? { "If-None-Match": '"' + c.ver + '"' } : {};
+          return rFetch(desc, k, "GET", "/f/" + id, { headers: hd }).then(function(res){
+            if(res.status === 304 && c) return c;
+            if(res.status === 404){ delete files[name]; return null; }
+            if(!res.ok) throw new Error("The relay answered " + res.status + ".");
+            var ver = (res.headers.get("ETag") || "").replace(/"/g, ""), mt = parseInt(res.headers.get("X-Mtime"), 10) || Date.now();
+            return res.arrayBuffer().then(function(b){ return rOpen(k, b, "file:" + id); }).then(function(pt){
+              var e = { id: id, ver: ver, mtime: mt, text: R_TD.decode(pt) };
+              files[name] = e;
+              return e;
+            });
+          });
+        });
+      }).then(function(e){
+        if(!e){
+          fh.ver = null;
+          if(fh.fresh) return new File([], name, { lastModified: 0 });
+          throw rErr("NotFoundError", name + " is not in the relay channel.");
+        }
+        fh.ver = e.ver;
+        return new File([e.text], name, { lastModified: e.mtime, type: "application/json" });
+      });
+    };
+    fh.createWritable = function(){
+      var parts = [];
+      var w = {
+        write: function(x){ parts.push(x); return Promise.resolve(); },
+        abort: function(){ parts = []; return Promise.resolve(); },
+        close: function(){
+          return new Blob(parts).text().then(function(text){
+            return K().then(function(k){
+              return rFid(k, name).then(function(id){
+                return Promise.all([rSeal(k, R_TE.encode(name), "name:" + id), rSeal(k, R_TE.encode(text), "file:" + id)]).then(function(sealed){
+                  var hd = { "X-Meta": rB64(sealed[0]), "Content-Type": "application/octet-stream" };
+                  if(fh.ver) hd["If-Match"] = '"' + fh.ver + '"'; else hd["If-None-Match"] = "*";
+                  return rFetch(desc, k, "PUT", "/f/" + id, { headers: hd, body: sealed[1] }).then(function(res){
+                    /* Someone wrote the file since it was read: the folder code stands back and looks again. */
+                    if(res.status === 412) throw rErr("WizHold", "changed");
+                    if(!res.ok) throw new Error("The relay answered " + res.status + ".");
+                    return res.json().then(function(j){
+                      files[name] = { id: id, ver: j.ver, mtime: j.mtime, text: text };
+                      fh.ver = j.ver; fh.fresh = false;
+                    });
+                  });
+                });
+              });
+            });
+          });
+        }
+      };
+      return Promise.resolve(w);
+    };
+    return fh;
+  }
+  dir.getFileHandle = function(name, o){
+    var fh = fileHandle(name);
+    return fh.getFile().then(function(){ return fh; }, function(err){
+      if(err && err.name === "NotFoundError" && o && o.create){ fh.fresh = true; return fh; }
+      throw err;
+    });
+  };
+  dir.values = function(){
+    var list = K().then(function(k){
+      return rFetch(desc, k, "GET", "/files").then(function(res){
+        if(!res.ok) throw new Error("The relay answered " + res.status + ".");
+        return res.json();
+      }).then(function(j){
+        return Promise.all((j.files || []).map(function(f){
+          var memo = f.id + ":" + f.meta;
+          if(own(names, memo)) return names[memo];
+          return rOpen(k, rUnb64(f.meta), "name:" + f.id).then(function(pt){ names[memo] = R_TD.decode(pt); return names[memo]; }, function(){ return null; });
+        }));
+      }).then(function(ns){ return ns.filter(function(n){ return !!n; }).map(fileHandle); });
+    }), i = 0;
+    var it = { next: function(){ return list.then(function(a){ return i < a.length ? { done: false, value: a[i++] } : { done: true, value: undefined }; }); } };
+    if(typeof Symbol === "function" && Symbol.asyncIterator) it[Symbol.asyncIterator] = function(){ return it; };
+    return it;
+  };
+  return dir;
+}
+/* Pairing: a code checked with the relay, then kept with the folders, so every page and visit has the channel. */
+function connectRelay(code){
+  var desc = relayCode(code);
+  if(!desc){ toast(false, "That isn't a relay pairing code. A pairing code starts with dwz1."); return Promise.resolve(false); }
+  if(!relaySupported()){ toast(false, "This page can't encrypt here. Open the wizard over https to connect a relay."); return Promise.resolve(false); }
+  return relayKeys(desc.secret).then(function(k){
+    return rFetch(desc, k, "PUT", "").then(function(res){
+      if(!res.ok) throw new Error("the relay answered " + res.status);
+      var p = relayPath(desc, k), key = folderKey(p);
+      if(folderRec(key)){ toast(true, "This wizard is already connected to that relay channel."); return true; }
+      var rec = { key: key, keys: [key], path: p, project: "Relay at " + relayHost(desc), handle: relayDir(desc), seen: {}, addedAt: Date.now(), perm: "granted" };
+      return dirPut(rec).then(function(){
+        stopWatch(key); FOLDERS[key] = rec; ALIAS[key] = key;
+        grantDone(rec);
+        toast(true, "Connected to the relay at " + relayHost(desc) + ". Rounds sent there open here by themselves, and your answers save back as you go.");
+        return true;
+      });
+    });
+  }).then(null, function(err){ toast(false, "Could not connect to the relay at " + relayHost(desc) + ": " + ((err && err.message) || "it can't be reached") + "."); return false; });
+}
+function askRelayCode(){
+  var code = "";
+  try{ code = window.prompt("Paste the relay pairing code (it starts with dwz1.):", "") || ""; }catch(e){ code = ""; }
+  if(code.trim()) connectRelay(code.trim());
+}
+/* A pairing link: the wizard's address with #pair= and the code. The code leaves the address bar right away. */
+function relayFromAddress(){
+  var m = /#(?:.*&)?pair=([A-Za-z0-9_.-]+)/.exec(String(location.hash || ""));
+  if(!m) return;
+  try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+  var desc = relayCode(m[1]);
+  if(!desc){ toast(false, "That pairing link is incomplete. Copy the whole link again."); return; }
+  confirmBox({ title: "Connect this wizard to a relay?", message: "Rounds sent to this channel on " + relayHost(desc) + " will open here by themselves, and your answers will save back to it, encrypted on this device. Connect only a code you made yourself.", ok: "Connect", cancel: "Not now", calm: true }).then(function(yes){ if(yes) connectRelay(m[1]); });
+}
+
 /* Connecting. A page can't open a folder from a written path, so the first round from a project asks you to pick
    its folder once. The wizard checks that the folder holds the round, then remembers it for the project. */
 function pickFolder(start){
@@ -5681,7 +5859,11 @@ function fmtSaved(ms){
 /* A round goes by its project, what it is about, and its folder by the folder's own name. The two differ when one
    folder holds several projects' rounds, as a city's folder does, so the folder is named second, after the project. */
 function projNameOf(e){ return (e && (ensurePname(e) || e.project)) || "this project"; }
-function foldNameOf(e){ return (e && (projectName({ folder: e.folder }) || e.project)) || ""; }
+function foldNameOf(e){
+  var r = e && /^relay:\/\/([^\/]+)\//.exec(e.folder || "");
+  if(r) return "the relay at " + r[1];
+  return (e && (projectName({ folder: e.folder }) || e.project)) || "";
+}
 function foldOther(e){ var f = foldNameOf(e); return f && pkey(f) !== pkey(projNameOf(e)) ? f : ""; }
 /* The other projects whose rounds this browser has from the same folder. */
 function foldShares(e){
@@ -5716,6 +5898,7 @@ function projStateOf(e, name, rec, sv){
     if(e.fsaved && e.fsig) return { name: name, text: "Saved " + fmtSaved(e.fsaved), ok: true, saved: true };
     return { name: name, text: "Saves as you answer", ok: true };
   }
+  if(isRelay(rec)) return { name: name, text: "Relay out of reach", bad: true };
   if(rec && rec.perm !== "gone") return { name: name, act: "allow", label: "Allow saving" };
   if(fsSupported()) return { name: name, act: "pick", label: "Connect folder" };
   return { name: name, plain: true };
@@ -5765,8 +5948,9 @@ var LINK_ICO = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stro
 var BROKEN_ICO = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7"/><path d="M15 7h2a5 5 0 0 1 3.5 8.5"/><path d="M8 12h2"/><path d="M3 3l18 18"/></svg>';
 var PLUS_ICO = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 var HCHEV = '<svg class="hchev" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
-function folderWords(rec){ return rec.perm === "gone" ? "Can't be found" : rec.perm === "denied" ? "Blocked in the browser" : "Waiting for your OK"; }
+function folderWords(rec){ if(isRelay(rec) && rec.perm === "gone") return "Can't be reached"; return rec.perm === "gone" ? "Can't be found" : rec.perm === "denied" ? "Blocked in the browser" : "Waiting for your OK"; }
 function folderNoteText(rec){
+  if(isRelay(rec) && rec.perm === "gone") return "The wizard can't reach the relay right now. It keeps trying, and saves your answers there once it can.";
   if(rec.perm === "gone") return "The wizard can't find this folder right now. If it moved, load a round from it and pick it again.";
   if(rec.perm === "denied") return "The browser is blocking this folder. Allow it from the icon in the address bar, or forget it here and connect it again.";
   return "In a browser tab, the browser asks for your OK again on a later visit: choose Allow on every visit there, and it stops asking. The installed app keeps access by itself.";
@@ -5787,7 +5971,7 @@ function foldersPopHTML(list){
     h += '<div class="fpacts">' + (!ok && rec.perm !== "gone" ? '<button type="button" class="btn" data-action="folder-allow" data-key="' + esc(rec.key) + '" aria-label="Allow ' + esc(name) + '">Allow</button>' : "");
     h += '<button type="button" class="btn sec fpforget" data-action="folder-forget" data-key="' + esc(rec.key) + '" aria-label="Forget ' + esc(name) + '">Forget</button></div></div>';
   });
-  if(fsSupported()) h += '<div class="fpadd fpacts"><button type="button" class="btn sec" data-action="folder-open">' + PLUS_ICO + 'Connect a folder</button></div>';
+  h += '<div class="fpadd fpacts">' + (fsSupported() ? '<button type="button" class="btn sec" data-action="folder-open">' + PLUS_ICO + 'Connect a folder</button>' : "") + (relaySupported() ? '<button type="button" class="btn sec" data-action="relay-connect">' + PLUS_ICO + 'Connect a relay</button>' : "") + '</div>';
   return h + '</div>';
 }
 function foldersOpen(key){
@@ -6159,7 +6343,7 @@ function setupFolders(){
         Promise.resolve(navigator.locks.request("decision-wizard-watch", function(){ becomeWatcher(); return new Promise(function(){}); })).then(null, solo);
       } else { solo(); }
     }catch(e){ solo(); }
-  }).then(sentGo, sentGo);
+  }).then(function(){ relayFromAddress(); sentGo(); }, sentGo);
 }
 
 /* A round sent to open, in one of two links another app opens, such as Nullovation City's Wizard it.
@@ -6420,11 +6604,12 @@ function projAreaHTML(V){
   var list = folderList(), fs = fsSupported(), h = "";
   /* Projects show up once a round names one, or a folder is connected: before that there is nothing to connect. */
   var named = LIB.rounds.some(function(e){ return !!e.fkey || !!ensurePname(e); });
-  if(!V.showBtns && !list.length && (!fs || !named)) return "";
+  if(!V.showBtns && !list.length && (!(fs || relaySupported()) || !named)) return "";
   if(!list.length) FLD.open = false;
   h += '<div class="sechead"><h3 class="dsec">Projects</h3>';
   if(list.length) h += '<button type="button" class="hbtn" id="fldbtn" data-action="folders-toggle" aria-expanded="' + (FLD.open ? "true" : "false") + '"' + (FLD.open ? ' aria-controls="fldpop"' : "") + '>' + LINK_ICO + plur(list.length, "folder") + HCHEV + '</button>';
   else if(fs) h += '<button type="button" class="hbtn" id="fldbtn" data-action="folder-open">' + LINK_ICO + 'Connect a folder</button>';
+  else if(relaySupported()) h += '<button type="button" class="hbtn" id="fldbtn" data-action="relay-connect">' + LINK_ICO + 'Connect a relay</button>';
   h += '</div>';
   if(FLD.open) h += foldersPopHTML(list);
   list.forEach(function(rec){
@@ -13105,6 +13290,7 @@ document.addEventListener("click", function(ev){
   else if(act === "folder-allow"){ allowFolder(el.getAttribute("data-key")); }
   else if(act === "folder-forget"){ forgetFolder(el.getAttribute("data-key")); }
   else if(act === "folder-open"){ openProjectFolder(); }
+  else if(act === "relay-connect"){ askRelayCode(); }
   else if(act === "notice-act"){ noticeAct(el.getAttribute("data-id")); }
   else if(act === "notice-close"){ noticeClose(el.getAttribute("data-id")); }
   else if(act === "extra-open"){ extraOpen(parseInt(el.getAttribute("data-x"), 10) || 0); }
