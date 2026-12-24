@@ -1920,11 +1920,24 @@ function upsertEntry(key, cfg, titled, questions, stateObj){
 function allAnswered(e){ return !!e && (e.total || 0) > 0 && (e.answered || 0) >= e.total; }
 function roundDone(e){ return allAnswered(e) || !!(e && e.marked); }
 function qsSig(questions){ return sigOf(JSON.stringify(questions || [])); }
+/* The question whose answer completed the round, while you're still on it: the round's file counts it as open, so
+   Claude, waiting for the last answer, doesn't read the round before its note is written. */
+function noteStill(e, was){
+  var q = cur(), all = allAnswered(e);
+  if(e.still && (!all || !q || q.id !== e.still)) delete e.still;
+  else if(!was && all && q && !bsOn()) e.still = q.id;
+}
+function leaveStill(key){
+  var e = key ? libEntry(key) : null;
+  if(!e || !e.still) return;
+  patchEntry(e, { still: undefined });
+  queueFileSave(key, true);
+}
 function saveState(){
   if(CURKEY){
     if(!lsSet(APFX + CURKEY, JSON.stringify(state))){ warnFull(); }
     var e = libEntry(CURKEY);
-    if(e){ e.answered = answeredCount(); e.total = QUESTIONS.length; saveLib(); }
+    if(e){ var was = allAnswered(e); e.answered = answeredCount(); e.total = QUESTIONS.length; noteStill(e, was); saveLib(); }
     queueFileSave(CURKEY);
   }
   updateExportNode();
@@ -1946,7 +1959,7 @@ function updateExportNode(){
 function loadRoundIntoView(key){
   var r = readJSON(RPFX + key);
   if(!r || !Array.isArray(r.questions)) return false;
-  if(key !== CURKEY) bsFresh();
+  if(key !== CURKEY){ leaveStill(CURKEY); bsFresh(); }
   QUESTIONS.length = 0;
   for(var i=0;i<r.questions.length;i++){ QUESTIONS.push(r.questions[i]); }
   CONFIG = normConfig(r.config);
@@ -5225,7 +5238,9 @@ function roundText(key){
   if(!r || !Array.isArray(r.questions) || !r.questions.length) return null;
   var exp = exportFor(r.questions, st.answers, cfg);
   exp.round = { config: cfg, questions: r.questions };
-  return { exp: exp, sig: sigOf(JSON.stringify([exp.answers, exp.round])), input: hasInput(st.answers) };
+  var e = libEntry(key), parts = [exp.answers, exp.round];
+  if(e && e.still && exp.meta.open === 0){ exp.meta.answered--; exp.meta.open = 1; exp.meta.answering = e.still; parts.push(e.still); }
+  return { exp: exp, sig: sigOf(JSON.stringify(parts)), input: hasInput(st.answers) };
 }
 /* A write is due when the answers differ from what the file was last given. */
 function writeDue(e, rt){ return !!rt && rt.sig !== e.fsig && (!!e.fsig || rt.input); }
@@ -5303,7 +5318,8 @@ function adoptSaved(e, p){
   if(rt2 && sigOf(JSON.stringify(rt2.exp.answers)) === fasig) fields.fsig = rt2.sig;
   patchEntry(e, fields);
   if(changed){
-    if(cur){ saveState(); render(); toast(true, "Answers saved on another device came in."); }
+    /* The other device's answer completed the round, not one given here, so this device doesn't hold it open for a note. */
+    if(cur){ patchEntry(e, { answered: answeredCount(), total: QUESTIONS.length }); saveState(); render(); toast(true, "Answers saved on another device came in."); }
     else { e.answered = countAnswered(qs, st.answers); saveLib(); projectUI(); }
   }
   return changed;
@@ -5442,6 +5458,8 @@ function saveIntoFolder(e, rec){
   var name = recName(rec), text = saveText(), dl = saveFileName();
   if(e.update){ toast(false, "A changed version of this round is waiting in " + name + "'s folder. Review it first, and Save will write there again."); updNotice(e); return Promise.resolve(false); }
   var go = function(){
+    /* Save is you handing the round over, wherever you are in it. */
+    patchEntry(e, { still: undefined });
     return writeLinked(e.key, true).then(function(ok){
       var now = libEntry(e.key), sv = SAVE[e.key] || {};
       if(ok){ markSent(); toast(true, "Saved into " + e.file + ", in " + name + "'s folder."); }
@@ -6116,6 +6134,7 @@ function projStateOf(e, name, rec, sv){
     if(e.update) return { name: name, text: "Changed version waiting", wait: true, act: "review", label: "Review" };
     if(sv.err) return { name: name, text: "Not saved", bad: true, act: "save", label: "Try again" };
     if(sv.busy || saveTimers[e.key]) return { name: name, text: "Saving" };
+    if(e.still) return { name: name, text: "Saved. Press Next to finish", ok: true };
     if(e.fsaved && e.fsig) return { name: name, text: "Saved " + fmtSaved(e.fsaved), ok: true, saved: true };
     return { name: name, text: "Saves as you answer", ok: true };
   }
@@ -6258,7 +6277,7 @@ function foldersChanged(){ projectUI(); }
    data is gone was deleted somewhere and leaves the list; a round with data that the stored list lacks goes back
    into it (a page stored the list before it had heard of the round). */
 var followTimer = null;
-var FOLLOWED = ["unseen", "file", "fsig", "fsaved", "update", "ufolder", "usig", "declined", "title", "titled", "tagline", "fkey", "folder", "project", "total", "answered", "changed", "kind", "bsround", "marked", "msig"];
+var FOLLOWED = ["unseen", "still", "file", "fsig", "fsaved", "update", "ufolder", "usig", "declined", "title", "titled", "tagline", "fkey", "folder", "project", "total", "answered", "changed", "kind", "bsround", "marked", "msig"];
 function followLib(){
   var stored = readJSON(LKEY);
   if(!stored || !Array.isArray(stored.rounds)) return;

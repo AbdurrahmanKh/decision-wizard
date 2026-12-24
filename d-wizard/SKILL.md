@@ -183,6 +183,8 @@ For a round you wrote into a project's `wizard-rounds/` folder, read that file a
 - **The file now carries `meta` and `answers`:** a wizard that has the folder wrote them, and keeps the file current with every answer. Act on it.
 - **The file is still exactly as you wrote it,** with `config` at the top level and no `meta`: no answer has reached it. The user's wizard may not have the folder, or may be an older one. Look for another `.json` file in `wizard-rounds/` whose `meta.tool` is `decision-wizard` and whose `meta.wizard_title` is this round's title; downloaded saves are named `<title>-answers-<YYYY-MM-DD>.json`. If there is none, ask for a paste or a file path.
 
+To wait for the answers instead of ending the turn, wait until the file has `meta` and `meta.open` is 0, never until it first changes: the wizard saves it on every answer. From wizard 1.1.4 on, the question that completes the round counts as open until the user moves on from it, so its note is in the file by then. An older wizard reaches 0 the moment the last answer is picked, before its note: there, wait until the file has also stayed unchanged for a minute.
+
 If the user says answers are ready and you wrote no round in this conversation, look in `wizard-rounds/` for the newest `.json` file whose `meta.tool` is `decision-wizard`, and say which round you took it to be. Do not write to a round file the user is answering, except to send a corrected version of the round.
 
 Where you can run commands, read the answers with `python3 scripts/read_answers.py <file>` from this skill's folder (`python` on Windows) rather than reading the file itself, which repeats the whole round. It prints one line per id with its status, answer, and note, and the rows and follow-ups under it. Given a round that has no answers yet, it reads the newest saved answers with the same title from the same folder, or says that none have arrived. `--full` adds each question and the text of a picked card. Open the file itself only for what the script leaves out, such as reconciling ids.
@@ -214,7 +216,7 @@ What comes back:
 Handling rules:
 
 - `open` means still undecided. Record it as open wherever the decision lives. Never fill it in yourself.
-- A round file is saved as the user goes, so it can be read mid-round. `meta.open` counts what is still open: when the user says they are done and questions are open, those are deliberately open; when they have not said so, the round may simply not be finished.
+- A round file is saved as the user goes, so it can be read mid-round. `meta.open` counts what is still open: when the user says they are done and questions are open, those are deliberately open; when they have not said so, the round may simply not be finished. `meta.answering`, when present, is the id of a question that has its answer but counts as open because the user is still on it, perhaps writing its note. If they say they are done, take that answer as given; otherwise wait.
 - Every answer, typed answer, and position stated in a comment is settled, per Decisions stay decided. A Discuss or Rework answer whose comment states a position is that position; only what the comment leaves open is still open.
 - When a question comes back open with a note saying the user is unsure, offer a brainstorm on that one question, in one line, after acting on the rest.
 - `custom` is the user's verbatim decision and is authoritative. Act on it. Ask a follow-up only when it is genuinely ambiguous, and quote the ambiguous part when asking.
