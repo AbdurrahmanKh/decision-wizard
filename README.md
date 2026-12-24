@@ -63,6 +63,18 @@ A round Claude Code writes names the `wizard-rounds/` folder it's in. The first 
 
 This works in Chrome and Edge on a computer, while the wizard is open. In a browser tab, the browser asks for your OK again on a later visit: choose **Allow on every visit** there, and it stops asking. The installed app keeps access by itself. In **Load**, the folders button lists the folders the wizard has, each with its path and **Forget**. A working folder shows nothing else; one that waits for your OK, is blocked, or can't be found has its own line above the project buttons, and **Allow** waits in the list.
 
+## Relay channels, from any machine to any device
+
+A project folder only works when Claude Code and the wizard are on the same computer, and phones can't open folders at all. A **relay** takes the folder's place when they aren't: a small server you run yourself (`relay/` in this repository, one Node file or one Docker image) that holds a **channel**. Claude pushes rounds to the channel from whatever machine it runs on, a dev VM, a server, or a cloud session that can reach it, and every wizard paired with the channel treats it exactly like a connected folder: new rounds open by themselves, and your answers save back as you go. It works on phones and tablets too.
+
+Everything is encrypted before it leaves your device or Claude's machine. The relay only ever holds ciphertext: it never sees a round, an answer, a file name, or the key.
+
+- **Make a channel.** On the machine Claude runs on: `node d-wizard/scripts/relay.mjs pair --relay https://your-relay`. It prints a pairing code, a link, and the link as a QR code. On another machine Claude runs on, `relay.mjs join <code>` uses the same channel.
+- **Pair each device once.** Open the link, or scan the QR code with a phone's camera, or choose **Connect a relay** beside Projects in Load and paste the code. A paired wizard shows the QR again: **Show QR**, next to the channel in the folders list, pairs your phone from your desktop.
+- **Keep the code private.** Anyone who has it can read and answer the channel's rounds.
+
+How to run the relay, and its API: [relay/README.md](relay/README.md).
+
 ## Opened from another app
 
 A link to the wizard can carry a round: the wizard's address, then `#open=` and the round as base64url JSON, `{ "file": ..., "round": ..., "answers": ... }`, with its file's name and any answers so far. Nullovation City's Wizard it opens rounds this way. The round opens whatever was on screen: one already in your list opens with its answers, a changed version replaces it as Load would, and a new one comes in with the answers sent along. A round that names no folder saves its answers into a connected folder that holds its file.
@@ -105,7 +117,7 @@ Each copy of the wizard keeps its own list of rounds, and clearing a browser's s
 
 ## Versions
 
-- **Wizard: 1.1.4.** It's shown at the bottom of the wizard's Options panel.
-- **Skill: 1.1.2.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, and 1.1.0 for a companion's lines in the moments that come from what the companions remember.
+- **Wizard: 1.2.0.** It's shown at the bottom of the wizard's Options panel.
+- **Skill: 1.2.0.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, 1.1.0 for a companion's lines in the moments that come from what the companions remember, and 1.2.0 for relay channels.
 
 A minor update bumps the last number (0.2.2). A major update bumps the middle number (0.3.0). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
