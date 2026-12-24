@@ -1668,6 +1668,8 @@ html{scroll-padding-bottom:var(--lift,0px)}
         </div>
         <div class="orow" id="row-keys"><span class="olabw"><span class="olab">Number keys pick answers</span><button type="button" class="oinfo" data-action="opt-info" data-note="nt-keys" aria-expanded="false" aria-controls="nt-keys" aria-label="About Number keys pick answers"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button></span><button type="button" class="oswitch" role="switch" data-action="toggle-opt" data-k="keys" aria-checked="false" aria-label="Number keys pick answers"></button></div>
         <div class="onote" id="nt-keys" hidden>Keys 1 to 9 pick an answer while you're on the question, and 1 and 2 pick in a bracket. Shift with a number picks the answer and opens its note instead of moving on. They never pick while you type.</div>
+        <div class="orow" id="row-listen" hidden><span class="olabw"><span class="olab">Claude listens for my answers</span><button type="button" class="oinfo" data-action="opt-info" data-note="nt-listen" aria-expanded="false" aria-controls="nt-listen" aria-label="About Claude listens for my answers"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button></span><button type="button" class="oswitch" role="switch" data-action="toggle-opt" data-k="listen" aria-checked="false" aria-label="Claude listens for my answers"></button></div>
+        <div class="onote" id="nt-listen" hidden>For rounds sent through your relay. On, Claude carries on by itself as soon as you finish the last question. Off, it waits until you tell it you're done. This one is kept in the relay channel, so it's the same on every device you paired.</div>
       </div>
     </section>
     <section class="ogroup" data-sec="time">
@@ -1695,7 +1697,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
         </div>
       </div>
     </section>
-    <div class="ofoot"><p>Options stay in this browser. Rounds never change them.</p><div class="oversion" id="oversion"></div></div>
+    <div class="ofoot"><p>Options stay in this browser, except whether Claude listens, which goes with your relay. Rounds never change them.</p><div class="oversion" id="oversion"></div></div>
   </div>
 </div>
 <input type="file" id="fileinput" accept=".json,application/json" hidden>
@@ -1721,7 +1723,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.2.0";
+var WIZARD_VERSION = "1.3.0";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -2032,7 +2034,7 @@ function applyConfig(){
   topbarSync();
 }
 var SETKEY = "decision-wizard-settings-v1";
-var SETTINGS = { theme: "dark", size: "normal", mascot: "quill", mascotFolder: "", hidden: [], talk: true, quips: true, sound: true, name: "", timerHover: true, timerBar: false, recs: true, keys: true, ctx: "before", topbar: "scroll", estAuto: true, estSec: 0, secs: ["companion"] };
+var SETTINGS = { theme: "dark", size: "normal", mascot: "quill", mascotFolder: "", hidden: [], talk: true, quips: true, sound: true, name: "", timerHover: true, timerBar: false, recs: true, keys: true, ctx: "before", topbar: "scroll", estAuto: true, estSec: 0, listen: false, listenAt: 0, secs: ["companion"] };
 /* The sections of Options, top to bottom. SETTINGS.secs lists the ones left open. */
 var OSECS = ["companion", "look", "answering", "time", "appdata"];
 function loadSettings(){
@@ -2055,6 +2057,8 @@ function loadSettings(){
     if(typeof s.estAuto === "boolean") SETTINGS.estAuto = s.estAuto;
     if(typeof s.estSec === "number" && s.estSec >= 5 && s.estSec <= 600) SETTINGS.estSec = Math.round(s.estSec);
     if(typeof s.name === "string") SETTINGS.name = s.name.slice(0, 30);
+    if(typeof s.listen === "boolean") SETTINGS.listen = s.listen;
+    if(typeof s.listenAt === "number" && s.listenAt > 0) SETTINGS.listenAt = s.listenAt;
     if(Array.isArray(s.secs)) SETTINGS.secs = s.secs.filter(function(k, i, a){ return OSECS.indexOf(k) !== -1 && a.indexOf(k) === i; });
   } else {
     var t = lsGet(TKEY);
@@ -2093,6 +2097,11 @@ function renderOptions(){
   }
   var sw = document.querySelectorAll("#optdrawer .oswitch");
   for(var w=0;w<sw.length;w++) sw[w].setAttribute("aria-checked", SETTINGS[sw[w].getAttribute("data-k")] ? "true" : "false");
+  var rl = document.getElementById("row-listen"), hasRelay = relayRecs().length > 0;
+  if(rl){
+    rl.hidden = !hasRelay;
+    if(!hasRelay){ var ln = document.getElementById("nt-listen"), lb = rl.querySelector(".oinfo"); if(ln) ln.hidden = true; if(lb) lb.setAttribute("aria-expanded", "false"); }
+  }
   var off = !mascotOn();
   var rt = document.getElementById("row-talk"), rq = document.getElementById("row-quips");
   var rh = document.getElementById("row-timerhover");
@@ -2141,7 +2150,7 @@ function secVals(){
   return {
     companion: [comp].concat(offs).filter(Boolean).join(", "),
     look: { dark: "Dark", light: "Light", system: "System" }[SETTINGS.theme] + ", " + { compact: "Compact", normal: "Normal", large: "Large" }[SETTINGS.size] + (SETTINGS.topbar === "header" ? ", header stays" : SETTINGS.topbar === "bar" ? ", header and bar stay" : ""),
-    answering: "Recommendations " + on(SETTINGS.recs) + ", keys " + on(SETTINGS.keys) + ", context " + (SETTINGS.ctx === "after" ? "last" : SETTINGS.ctx === "beside" ? "beside" : "first"),
+    answering: "Recommendations " + on(SETTINGS.recs) + ", keys " + on(SETTINGS.keys) + ", context " + (SETTINGS.ctx === "after" ? "last" : SETTINGS.ctx === "beside" ? "beside" : "first") + (relayRecs().length ? ", listening " + on(SETTINGS.listen) : ""),
     time: clock + ", " + (SETTINGS.estAuto ? "your pace" : SETTINGS.estSec + " s a question"),
     appdata: [plur(n, "round") + " saved", app].filter(Boolean).join(", ")
   };
@@ -2227,6 +2236,7 @@ function setOption(k, v){
   else if(k === "size"){ if(v !== "compact" && v !== "normal" && v !== "large") return; SETTINGS.size = v; }
   else if(k === "mascot"){ if(v !== "quill" && v !== "swoop" && v !== "none" && !own(CMP.list, v)) return; SETTINGS.mascot = v; SETTINGS.mascotFolder = own(CMP.list, v) ? CMP.list[v].folder : ""; }
   else if(k === "talk" || k === "quips" || k === "sound" || k === "timerHover" || k === "timerBar" || k === "recs" || k === "keys"){ SETTINGS[k] = (v === "on" || v === true); }
+  else if(k === "listen"){ SETTINGS.listen = (v === "on" || v === true); SETTINGS.listenAt = Math.max(Date.now(), SETTINGS.listenAt + 1); }
   else if(k === "name"){ SETTINGS.name = String(v || "").trim().slice(0, 30); }
   else if(k === "ctx"){ if(v !== "before" && v !== "after" && v !== "beside") return; SETTINGS.ctx = v; }
   else if(k === "topbar"){ if(v !== "scroll" && v !== "header" && v !== "bar") return; SETTINGS.topbar = v; }
@@ -2235,6 +2245,7 @@ function setOption(k, v){
   else return;
   saveSettings();
   applySettings();
+  if(k === "listen") listenSync(true);
   updateTimers();
   if((k === "recs" || k === "keys" || k === "ctx" || (k === "mascot" && bsTalkOf(cur()))) && QUESTIONS.length) scrollKeep(render);
   var map = null;
@@ -5618,6 +5629,53 @@ function relayDir(d){
   };
   return dir;
 }
+/* Whether Claude listens for answers is kept in each relay channel, in a file named without .json so that no wizard
+   takes it for a round. Claude reads it before it waits (relay.mjs), and every paired device shows the same switch:
+   the latest change wins, whichever device made it. The relay drops a file nobody wrote for a while, so a switch that
+   is on is written again once a week. */
+var LISTEN_FILE = "wizard-options", LISTEN = { busy: null, again: false, tell: false, timer: null };
+function relayRecs(){ return folderList().filter(isRelay); }
+function listenRead(rec){
+  return rec.handle.getFileHandle(LISTEN_FILE, { create: true }).then(function(h){
+    return h.getFile().then(function(f){
+      return f.text().then(function(t){
+        var p = null;
+        try{ p = JSON.parse(t); }catch(e){}
+        var good = !!(p && p.tool === "decision-wizard-options" && typeof p.listen === "boolean");
+        return { h: h, on: good && p.listen, at: good && typeof p.at === "number" ? p.at : 0, age: Date.now() - f.lastModified };
+      });
+    });
+  });
+}
+function listenWrite(r){
+  return r.h.createWritable().then(function(w){
+    return w.write(JSON.stringify({ tool: "decision-wizard-options", listen: SETTINGS.listen, at: SETTINGS.listenAt }) + "\n").then(function(){ return w.close(); });
+  });
+}
+function listenSync(tell){
+  if(tell) LISTEN.tell = true;
+  if(LISTEN.busy){ LISTEN.again = true; return LISTEN.busy; }
+  if(LISTEN.timer){ clearTimeout(LISTEN.timer); LISTEN.timer = null; }
+  var recs = relayRecs(), failed = false, moved = false;
+  if(!recs.length || !relaySupported()) return Promise.resolve();
+  var miss = function(err){ if(err && err.name === "WizHold") moved = true; else failed = true; return null; };
+  LISTEN.busy = Promise.all(recs.map(function(rec){ return listenRead(rec).then(null, miss); })).then(function(got){
+    got = got.filter(Boolean);
+    got.forEach(function(r){ if(r.at > SETTINGS.listenAt){ SETTINGS.listen = r.on; SETTINGS.listenAt = r.at; } });
+    saveSettings();
+    return Promise.all(got.filter(function(r){ return r.at < SETTINGS.listenAt || (SETTINGS.listen && r.age > 7 * 86400000); }).map(function(r){ return listenWrite(r).then(null, miss); }));
+  }).then(null, miss).then(function(){
+    LISTEN.busy = null;
+    renderOptions();
+    if(LISTEN.again || moved){ LISTEN.again = false; return listenSync(); }
+    if(failed){
+      if(LISTEN.tell) toast(false, "The relay can't be reached right now, so Claude doesn't know yet. The wizard keeps trying while it's open.");
+      LISTEN.timer = setTimeout(function(){ LISTEN.timer = null; listenSync(); }, 30000);
+    }
+    LISTEN.tell = false;
+  });
+  return LISTEN.busy;
+}
 /* Pairing: a code checked with the relay, then kept with the folders, so every page and visit has the channel. */
 function connectRelay(code){
   var desc = relayCode(code);
@@ -5632,6 +5690,7 @@ function connectRelay(code){
       return dirPut(rec).then(function(){
         stopWatch(key); FOLDERS[key] = rec; ALIAS[key] = key;
         grantDone(rec);
+        listenSync();
         toast(true, "Connected to the relay at " + relayHost(desc) + ". Rounds sent there open here by themselves, and your answers save back as you go.");
         return true;
       });
@@ -6526,6 +6585,7 @@ function tellPages(t, key){ try{ if(BC) BC.postMessage({ t: t, key: key }); }cat
 function reloadFolders(){ return loadFolders().then(function(){ if(IS_WATCHER) scanAll(); projectUI(); }); }
 function wakeFolders(){
   if(!foldersReady) return;
+  listenSync();
   if(IS_WATCHER){ scanAll(); return; }
   tellPages("scan");
   Promise.all(folderList().map(dirPerm)).then(projectUI);
@@ -6584,7 +6644,7 @@ function setupFolders(){
         Promise.resolve(navigator.locks.request("decision-wizard-watch", function(){ becomeWatcher(); return new Promise(function(){}); })).then(null, solo);
       } else { solo(); }
     }catch(e){ solo(); }
-  }).then(function(){ relayFromAddress(); sentGo(); }, sentGo);
+  }).then(function(){ listenSync(); relayFromAddress(); sentGo(); }, sentGo);
 }
 
 /* A round sent to open, in one of two links another app opens, such as Nullovation City's Wizard it.
@@ -7054,6 +7114,7 @@ function openOptions(){
   var ps = document.querySelectorAll("#optdrawer [aria-pressed=true]"), f = null;
   for(var i=0;i<ps.length && !f;i++){ if(!ps[i].closest("[hidden]")) f = ps[i]; }
   showDrawer("optdrawer", f || document.querySelector("#optdrawer .osec"));
+  listenSync();
 }
 function closeDrawer(){
   if(!drawerOpen) return;
