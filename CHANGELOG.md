@@ -2,6 +2,20 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.1.4 and skill 1.1.2, 23 December 2026
+
+The last answer waits for its note.
+
+### Fixed
+
+- Wizard: in a round that saves into its project's folder, the answer that completes the round no longer marks it finished while you're still on its question. Before, picking the last answer with ✎, or answering the last row of a grouped card, saved the file with nothing open, and Claude, waiting for that, read the answers before you wrote your note. Now the answer is saved right away, but its question counts as open in the file until you press Next, Finish now, or Ctrl+Enter or ⌘+Enter in its note, open another question or round, or press Save. The project's chip says "Saved. Press Next to finish" until then.
+
+### Added
+
+- Wizard: while it waits, the file's `meta.answering` names the question you're still on.
+- Skill: how Claude waits for a round's answers: until `meta.open` is 0, not until the file first changes, which is only your first answer.
+- Skill: `read_answers.py` says which question you're still on.
+
 ## Wizard 1.1.3 and skill 1.1.1, 12 December 2026
 
 A line never keeps a companion out.
