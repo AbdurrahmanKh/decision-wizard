@@ -13,7 +13,8 @@
 //   node relay.mjs push <round.json> [--name <file name>]     send a round (sets config.folder to the channel)
 //   node relay.mjs ls                                         files in the channel, newest first
 //   node relay.mjs pull <name> [--out <path>]                 a file as it is now (answers once the wizard saved)
-//   node relay.mjs wait <name> [--timeout <s>] [--out <path>] until every question has an answer (exit 2 on timeout)
+//   node relay.mjs wait <name> [--timeout <s>] [--out <path>] until every question has an answer (exit 2 on timeout);
+//                                                             exit 6 when listening is off in the wizard, unless --force
 //   node relay.mjs rm <name>                                  remove a file
 //
 // The channel is read from DWIZ_RELAY_CODE (a pairing code) when set, otherwise from the config file:
@@ -276,6 +277,15 @@ function describe(text) {
   return { kind: "other" };
 }
 
+// ---- Listening: the user's switch in the wizard's Options, kept in the channel. Off unless they turned it on ------
+const OPTIONS_FILE = "wizard-options";
+async function listening(ch, k) {
+  const got = await getText(ch, k, OPTIONS_FILE);
+  if (!got) return false;
+  try { const o = JSON.parse(got.text); return o.tool === "decision-wizard-options" && o.listen === true; } catch { return false; }
+}
+const LISTEN_OFF = "Listening is off in the wizard's Options: don't wait for the answers. The user says when they are done; then use pull.";
+
 // ---- Commands ----------------------------------------------------------------------------------------------------
 function die(msg, code = 1) { console.error(msg); process.exit(code); }
 function args(argv) {
@@ -343,7 +353,8 @@ async function main() {
 
   if (cmd === "status") {
     const j = await list(ch, k);
-    console.log(`relay   ${ch.relay}\nfolder  ${folder}\nfiles   ${j.files.length}\nconfig  ${process.env.DWIZ_RELAY_CODE ? "DWIZ_RELAY_CODE" : CONFIG}`);
+    const on = await listening(ch, k);
+    console.log(`relay   ${ch.relay}\nfolder  ${folder}\nfiles   ${j.files.filter((f) => f.name !== OPTIONS_FILE).length}\nlisten  ${on ? "on" : "off"}\nconfig  ${process.env.DWIZ_RELAY_CODE ? "DWIZ_RELAY_CODE" : CONFIG}`);
     return;
   }
   if (cmd === "folder") { console.log(folder); return; }
@@ -361,11 +372,14 @@ async function main() {
     const name = a.name || path.basename(file);
     const r = await putText(ch, k, name, JSON.stringify(p, null, 2) + "\n");
     console.log(`pushed ${name} to ${folder} (version ${r.ver})`);
+    // The round is sent either way: a relay that fails here must not look like a failed push.
+    const on = await listening(ch, k).catch(() => false);
+    console.log(on ? "Listening is on in the wizard's Options: wait for the answers." : LISTEN_OFF);
     return;
   }
   if (cmd === "ls") {
     const j = await list(ch, k);
-    const rows = await Promise.all(j.files.sort((x, y) => y.mtime - x.mtime).map(async (f) => {
+    const rows = await Promise.all(j.files.filter((f) => f.name !== OPTIONS_FILE).sort((x, y) => y.mtime - x.mtime).map(async (f) => {
       const got = await getText(ch, k, f.name).catch(() => null);
       const d = got ? describe(got.text) : { kind: "unreadable" };
       const state = d.kind === "answers" ? `answers ${d.answered}/${d.total}${d.open ? `, ${d.open} open` : ""}` : d.kind;
@@ -388,6 +402,8 @@ async function main() {
     const until = Date.now() + (parseFloat(a.timeout || "3600") * 1000);
     let seq = 0, last = "";
     for (;;) {
+      // Looked at again on every change, so turning it off in the wizard stops a wait that is already running.
+      if (!a.force && !(await listening(ch, k))) die(LISTEN_OFF, 6);
       const got = await getText(ch, k, name);
       if (!got) die("No file " + name + " in the channel.", 4);
       const d = describe(got.text);
