@@ -109,7 +109,8 @@ def main():
         print(f"answers from {other}")
 
     meta = data["meta"]
-    print(f"{meta.get('wizard_title')}: {meta.get('answered')} of {meta.get('total')} answered, {meta.get('open')} open")
+    still = f", the user is still on {meta['answering']}" if meta.get("answering") else ""
+    print(f"{meta.get('wizard_title')}: {meta.get('answered')} of {meta.get('total')} answered, {meta.get('open')} open{still}")
     sources = index_round(data.get("round"))
     for entry in data.get("answers", []):
         print("\n".join(line(entry, sources, full)))
