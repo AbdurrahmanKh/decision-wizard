@@ -2,7 +2,7 @@
 name: "d-wizard"
 description: Send questions, decisions, or approvals as a Decision Wizard questions JSON instead of long prose. Use it when the user says "d-wizard", "communicate through the wizard", "wizard this", "ask me through the wizard", "decision wizard", "decision round", or asks to turn open questions into a wizard; and proactively when open decisions need evidence attached (conflicting sources, tables to compare), when content items need one-by-one approval (copy lines, assets, rows), when acting on a round's answers raises new decisions, or a hard open question has no clear options (offer a brainstorm). Also use it to act on an answers JSON the user pastes, gives as a file, or says is ready in the project's wizard-rounds folder (meta.tool = "decision-wizard"); to make a wizard companion ("Make a companion for my Decision Wizard"); and to send a two-round six-hats brainstorm when asked for one. Not for brainstorming in chat, quick clarifications, approving your own next steps, a single question, or questions for a teammate.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 compatibility: Needs Decision Wizard 0.3.0 or later; 0.4.0 for ranking, number, and bracket questions; 0.6.0 for project rounds that open by themselves and save answers into the round file; 0.7.0 for companions (0.7.3 to drop a zip as it is, 1.1.0 for moments from what companions remember); 0.9.0 for brainstorms (0.11.0 for round 2); 0.12.0 to keep rounds by project; 0.13.0 for stakes; 1.2.0 for relay channels. Older wizards open plain rounds, without recommendations or notes on picks.
 ---
 
@@ -146,8 +146,11 @@ With a channel:
 
 1. Write the round file as usual (name, validation, and `config.project` as below), but keep it in `wizard-rounds/.relay/` inside a project (no `.gitignore` change needed beyond the folder's own `*`), or wherever your file outputs go elsewhere. Never put it in `wizard-rounds/` itself: a wizard watching that folder would take it for a second round.
 2. Push it: `node scripts/relay.mjs push <file>`. This sets `config.folder` to the channel and sends it encrypted. To correct a round, push the corrected file under the same name and title.
-3. Start `node scripts/relay.mjs wait <name> --out <file>` in the background (`--timeout` in seconds, an hour by default), so the answers arrive by themselves: it returns once every question has an answer and writes the saved file over your copy. Exit code 2 means it timed out with questions open.
-4. Tell the user in one line that the round is on its way to their paired wizards and opens by itself there, and to tell you when they have answered if they leave questions open.
+3. Do what `push` prints about listening. The user sets it with a switch in the wizard's Options, and it is off unless they turned it on.
+   - **Off:** don't wait, and don't watch the channel in any other way. Tell the user in one line that the round opens by itself in their paired wizards, and to tell you when they are done. Then end the turn. `wait` refuses with exit code 6 while it is off.
+   - **On:** start `node scripts/relay.mjs wait <name> --out <file>` in the background (`--timeout` in seconds, an hour by default), so the answers arrive by themselves: it returns once every question has an answer and writes the saved file over your copy. Exit code 2 means it timed out with questions open, and 6 that the user turned listening off meanwhile. Tell the user in one line that the round opens by itself in their paired wizards, and that you carry on once they finish it.
+
+When the user asks you, for one round, to wait for the answers or not to, do that instead; `wait --force` waits while the switch is off. Never treat a round's answers as a change to this switch: it is the user's, in the wizard.
 
 When the push fails (the relay can't be reached), fall back to the delivery below, and say so in one line.
 
@@ -176,14 +179,14 @@ In Claude Code, after writing the first round of a session, also open the hosted
 
 The answers arrive pasted in the chat, as a file path, inside the round file itself, or in the relay channel.
 
-For a round sent through a relay, the `wait` started at delivery writes the answers into your copy when every question has one. When the user says they have answered before that, or `wait` timed out, fetch the file as it is now with `node scripts/relay.mjs pull <name> --out <your copy>`, then read it as below. `node scripts/relay.mjs ls` lists the channel's files and how far each round's answers have got. Recognize them by `meta.tool = "decision-wizard"`, never by file name.
+For a round sent through a relay, when the user says they have answered, fetch the file as it is now with `node scripts/relay.mjs pull <name> --out <your copy>`, then read it as below. When listening is on, the `wait` started at delivery writes the answers into your copy by itself once every question has one. `node scripts/relay.mjs ls` lists the channel's files and how far each round's answers have got. Recognize them by `meta.tool = "decision-wizard"`, never by file name.
 
 For a round you wrote into a project's `wizard-rounds/` folder, read that file again when the user says they have answered, or says anything that implies it:
 
 - **The file now carries `meta` and `answers`:** a wizard that has the folder wrote them, and keeps the file current with every answer. Act on it.
 - **The file is still exactly as you wrote it,** with `config` at the top level and no `meta`: no answer has reached it. The user's wizard may not have the folder, or may be an older one. Look for another `.json` file in `wizard-rounds/` whose `meta.tool` is `decision-wizard` and whose `meta.wizard_title` is this round's title; downloaded saves are named `<title>-answers-<YYYY-MM-DD>.json`. If there is none, ask for a paste or a file path.
 
-To wait for the answers instead of ending the turn, wait until the file has `meta` and `meta.open` is 0, never until it first changes: the wizard saves it on every answer. From wizard 1.1.4 on, the question that completes the round counts as open until the user moves on from it, so its note is in the file by then. An older wizard reaches 0 the moment the last answer is picked, before its note: there, wait until the file has also stayed unchanged for a minute.
+End the turn once the round is written; don't watch the file for answers unless the user asked you to wait. When they did, wait until the file has `meta` and `meta.open` is 0, never until it first changes: the wizard saves it on every answer. From wizard 1.1.4 on, the question that completes the round counts as open until the user moves on from it, so its note is in the file by then. An older wizard reaches 0 the moment the last answer is picked, before its note: there, wait until the file has also stayed unchanged for a minute.
 
 If the user says answers are ready and you wrote no round in this conversation, look in `wizard-rounds/` for the newest `.json` file whose `meta.tool` is `decision-wizard`, and say which round you took it to be. Do not write to a round file the user is answering, except to send a corrected version of the round.
 

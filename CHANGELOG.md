@@ -2,6 +2,23 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.3.0 and skill 1.3.0, 24 December 2026
+
+You choose whether Claude listens for your answers.
+
+### Added
+
+- Wizard: **Claude listens for my answers**, under Answering in Options, for rounds sent through a relay. It starts off, and it's kept in the relay channel, so every paired device shows the same switch.
+- Skill: `relay.mjs push` and `status` say whether listening is on. `wait` stops with exit code 6 when it's off, also when it's turned off during a wait; `--force` waits anyway, for a round where the user asks for it.
+
+### Changed
+
+- Skill: after sending a round, Claude ends its turn and waits until you say you're done, unless listening is on. Before, it always waited in the background and carried on the moment the last question was answered.
+
+### Fixed
+
+- Skill: the `compatibility` line is short enough for claude.ai, which takes 500 characters at most.
+
 ## Wizard 1.2.0 and skill 1.2.0, 23 December 2026
 
 Rounds reach the wizard from any machine, on any device.
