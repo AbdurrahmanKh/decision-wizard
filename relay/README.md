@@ -46,7 +46,7 @@ Without Docker, run `node relay/server.mjs` (Node 20 or later, no dependencies).
 2. On every other machine an agent runs on, run `node relay.mjs join <code>`, or set `DWIZ_RELAY_CODE` in the environment.
 3. On every device you answer on, open the link `https://your-relay/#pair=<code>`, or choose **Connect a relay** in Load, under Projects, and paste the code. To pair a phone, scan the QR code: either the one the terminal prints, or the one from **Show QR** on a paired wizard (Load, then Projects, then the folders button).
 
-From then on, the d-wizard skill pushes rounds to the channel and waits for the answers (`relay.mjs push`, `wait`, `pull`, `ls`).
+From then on, the d-wizard skill pushes rounds to the channel and reads the answers from it (`relay.mjs push`, `pull`, `ls`). It waits for them by itself (`wait`) only when **Claude listens for my answers** is on in the wizard's Options.
 
 ## API
 

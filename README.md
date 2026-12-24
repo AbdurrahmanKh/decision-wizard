@@ -72,6 +72,7 @@ Everything is encrypted before it leaves your device or Claude's machine. The re
 - **Make a channel.** On the machine Claude runs on: `node d-wizard/scripts/relay.mjs pair --relay https://your-relay`. It prints a pairing code, a link, and the link as a QR code. On another machine Claude runs on, `relay.mjs join <code>` uses the same channel.
 - **Pair each device once.** Open the link, or scan the QR code with a phone's camera, or choose **Connect a relay** beside Projects in Load and paste the code. A paired wizard shows the QR again: **Show QR**, next to the channel in the folders list, pairs your phone from your desktop.
 - **Keep the code private.** Anyone who has it can read and answer the channel's rounds.
+- **Choose whether Claude listens.** **Claude listens for my answers**, under Answering in Options, shows once a relay is connected. Off, as it starts, Claude sends a round and waits until you tell it you're done. On, it carries on by itself as soon as you finish the last question. The switch is kept in the channel, encrypted like the rounds, so it's the same on every device you paired, and turning it off also stops a Claude that is already listening.
 
 How to run the relay, and its API: [relay/README.md](relay/README.md).
 
@@ -117,7 +118,7 @@ Each copy of the wizard keeps its own list of rounds, and clearing a browser's s
 
 ## Versions
 
-- **Wizard: 1.2.0.** It's shown at the bottom of the wizard's Options panel.
-- **Skill: 1.2.0.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, 1.1.0 for a companion's lines in the moments that come from what the companions remember, and 1.2.0 for relay channels.
+- **Wizard: 1.3.0.** It's shown at the bottom of the wizard's Options panel.
+- **Skill: 1.3.0.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, 1.1.0 for a companion's lines in the moments that come from what the companions remember, 1.2.0 for relay channels, and 1.3.0 for the switch that lets Claude listen for answers.
 
 A minor update bumps the last number (0.2.2). A major update bumps the middle number (0.3.0). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
