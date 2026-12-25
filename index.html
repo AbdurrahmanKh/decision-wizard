@@ -13,6 +13,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <script>
+/* The rounds sidebar stays beside the round at 1280 px and wider: 400 px open, 60 px folded to its bar. What is
+   left of the window decides the wide-screen layouts (w1440, w1600) that used to follow the window itself. */
+(function(){var d=document.documentElement,was="";function f(){var c=false;try{c=localStorage.getItem("decision-wizard-rcollapse-v1")==="1";}catch(e){}var w=window.innerWidth||d.clientWidth,on=w>=1280,s=on?(c?60:400):0,cw=w-s,now=[on,c,cw>=1440,cw>=1600].join();d.classList.toggle("rs",on);d.classList.toggle("rsc",on&&c);d.classList.toggle("w1440",cw>=1440);d.classList.toggle("w1600",cw>=1600);d.style.setProperty("--rsw",s+"px");if(was&&now!==was){try{window.dispatchEvent(new Event("dwlayout"));}catch(e){}}was=now;}window.dwLayout=f;f();window.addEventListener("resize",f);})();
 (function(){try{var s=JSON.parse(localStorage.getItem("decision-wizard-settings-v1")||"null")||{};var t=s.theme;if(!t){var o=localStorage.getItem("decision-wizard-theme");t=(o==="light"||o==="dark")?o:"dark";}if(t==="system"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");if(s.size==="compact"||s.size==="large"){document.documentElement.setAttribute("data-size",s.size);}}catch(e){}})();
 </script>
 <style>
@@ -121,7 +124,7 @@ html[data-topbar="bar"] #app .ptop{position:sticky;top:var(--topbar-h,60px);z-in
 #app > .controls::before{content:"";position:absolute;left:0;right:0;top:8px;border-top:1px solid var(--line);pointer-events:none}
 #app > .controls > *{position:relative}
 /* D1: the Answers below pill */
-.anspill{position:fixed;z-index:31;left:50%;bottom:calc(var(--ctlh,0px) + 12px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 13px;border-radius:999px;background:var(--green-soft);border:1px solid var(--green);color:var(--ink);font:inherit;font-size:calc(14.5px*var(--fs));font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer}
+.anspill{position:fixed;z-index:31;left:calc(50% + var(--rsw,0px) / 2);bottom:calc(var(--ctlh,0px) + 12px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 13px;border-radius:999px;background:var(--green-soft);border:1px solid var(--green);color:var(--ink);font:inherit;font-size:calc(14.5px*var(--fs));font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer}
 .anspill[hidden]{display:none}
 .anspill svg{color:var(--green)}
 .anspill .apn{font-weight:600;color:var(--muted)}
@@ -154,23 +157,17 @@ html[data-topbar="bar"] #app .ptop{position:sticky;top:var(--topbar-h,60px);z-in
   .sitem .dot{margin-top:5px}
   .sitem .stt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 }
-@media(min-width:1440px){
-  .layout{grid-template-columns:280px minmax(0,1fr)}
-}
-@media(min-width:1600px){
-  .wrap,.head-in{max-width:1170px}
-  .layout{grid-template-columns:300px minmax(0,1fr)}
-  html #mascot{width:clamp(120px,calc((100vw - 1130px) / 2 - 40px),240px)}
-}
+html.w1440 .layout{grid-template-columns:280px minmax(0,1fr)}
+html.w1600 .wrap,html.w1600 .head-in{max-width:1170px}
+html.w1600 .layout{grid-template-columns:300px minmax(0,1fr)}
+html.w1440.w1600 #mascot{width:clamp(120px,calc((100vw - var(--rsw,0px) - 1130px) / 2 - 40px),240px)}
 /* C1: Beside the answers */
 .ctxsplit{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:18px;align-items:start}
 .ctxsplit > section.ctx{margin:0}
 .ctxans{min-width:0}
 .ctxans .ocards{grid-template-columns:minmax(0,1fr)}
-@media(min-width:1600px){
-  html[data-ctx="beside"] .wrap,html[data-ctx="beside"] .head-in{max-width:min(1400px,calc(100vw - 340px))}
-  html[data-ctx="beside"] #mascot{width:clamp(110px,calc((100vw - min(1400px,100vw - 340px)) / 2 - 30px),200px)}
-}
+html.w1600[data-ctx="beside"] .wrap,html.w1600[data-ctx="beside"] .head-in{max-width:min(1400px,calc(100vw - var(--rsw,0px) - 340px))}
+html.w1600[data-ctx="beside"] #mascot{width:clamp(110px,calc((100vw - var(--rsw,0px) - min(1400px,100vw - var(--rsw,0px) - 340px)) / 2 - 30px),200px)}
 /* K1: the stake block */
 .cstake{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:9px 12px;border-radius:10px;background:var(--amber-soft);border:1px solid var(--amber);border-left-width:4px;color:var(--ink);font-size:calc(14.5px*var(--fs));line-height:1.55}
 .cstake svg{flex:none;margin-top:3px;color:var(--amber)}
@@ -499,7 +496,7 @@ table.xt td:first-child{font-weight:700}
 .dropveil.on{display:flex}
 .dropveil div{border:3px dashed #D2A62F;border-radius:20px;background:var(--card);color:var(--ink);padding:28px 36px;text-align:center;font-family:'Bricolage Grotesque',sans-serif;font-size:calc(24px*var(--fs));font-weight:800;pointer-events:none}
 .dropveil small{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:calc(14px*var(--fs));font-weight:500;color:var(--muted);margin-top:6px}
-.toast{position:fixed;left:50%;bottom:calc(20px + var(--lift,0px));transform:translate(-50%,20px);width:max-content;max-width:min(560px,calc(100% - 32px));display:flex;align-items:center;gap:11px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:9px 16px 9px 10px;font-size:calc(14px*var(--fs));font-weight:500;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,.28);z-index:80;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.toast{position:fixed;left:calc(50% + var(--rsw,0px) / 2);bottom:calc(20px + var(--lift,0px));transform:translate(-50%,20px);width:max-content;max-width:min(560px,calc(100% - 32px));display:flex;align-items:center;gap:11px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:9px 16px 9px 10px;font-size:calc(14px*var(--fs));font-weight:500;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,.28);z-index:80;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
 .toast.on{pointer-events:auto}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.bad{background:var(--card);color:var(--ink)}
@@ -606,15 +603,13 @@ html.mmopen .mstick,html.mmopen .sidecol.withcomp,html.mmopen .stage #mascot{z-i
   .stage .mthink .mtk.mty{flex:none;width:max-content;max-width:calc(100vw - 96px)}
 }
 .mbubble::before{content:"";position:absolute;top:calc(50% - 6px);left:-7px;width:12px;height:12px;background:var(--bub-bg);border-left:1px solid var(--bub-line);border-bottom:1px solid var(--bub-line);transform:rotate(45deg)}
-@media(min-width:1440px){
-  .stage{display:block}
-  #mascot{position:absolute;top:0;bottom:0;left:calc(100% + 18px);width:clamp(120px,calc((100vw - 1080px) / 2 - 40px),240px)}
-  .mstick{position:sticky;top:80px;padding-top:116px;flex-direction:column;align-items:center}
-  .mmenu{left:auto;right:0}
-  .mframe{width:min(170px,100%);height:auto;aspect-ratio:200 / 262;margin-inline:auto}
-  .mbubble{flex:none;width:100%}
-  .mbubble::before{top:-7px;left:calc(50% - 6px);border-bottom:0;border-top:1px solid var(--bub-line)}
-}
+html.w1440 .stage{display:block}
+html.w1440 #mascot{position:absolute;top:0;bottom:0;left:calc(100% + 18px);width:clamp(120px,calc((100vw - var(--rsw,0px) - 1080px) / 2 - 40px),240px)}
+html.w1440 .mstick{position:sticky;top:80px;padding-top:116px;flex-direction:column;align-items:center}
+html.w1440 .mmenu{left:auto;right:0}
+html.w1440 .mframe{width:min(170px,100%);height:auto;aspect-ratio:200 / 262;margin-inline:auto}
+html.w1440 .mbubble{flex:none;width:100%}
+html.w1440 .mbubble::before{top:-7px;left:calc(50% - 6px);border-bottom:0;border-top:1px solid var(--bub-line)}
 /* Under 1440 px the companion takes no height from the cards. Beside the question list it stands in the list's
    column, under the list (placeCompanion moves it there); on narrower screens it stands beside the progress bar,
    and its lines show over the bar. */
@@ -1042,15 +1037,8 @@ img.mimg.pix{image-rendering:pixelated}
 .lgroup.shut .lglast{display:block}
 .lgroup.shut .lgbody{display:none}
 /* Load: the ways in, the project buttons, the folders, and Backups */
-.dhead .dinfo{margin-right:auto}
-.ways{display:flex;gap:8px}
-.ways .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px}
-.ways .btn svg{flex:none}
-.whint{font-size:calc(12.5px*var(--fs));color:var(--muted);margin:7px 2px 0;line-height:1.45}
 .pastebox{margin-top:10px;border:1px solid var(--amber);border-radius:10px;background:var(--amber-soft);padding:10px}
 .pastebox p{font-size:calc(12.5px*var(--fs));color:var(--ink);margin:0 0 7px;line-height:1.45}
-.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 8px}
-.sechead .dsec{margin:0}
 .hbtn{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;font-size:calc(12.5px*var(--fs));font-weight:600;cursor:pointer}
 .hbtn:hover{border-color:var(--muted)}
 .hbtn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -1063,19 +1051,6 @@ img.mimg.pix{image-rendering:pixelated}
 .fwarn .fwn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fwarn .fwst{margin-left:auto;flex:none;color:var(--amber);font-size:calc(12.5px*var(--fs));font-weight:700}
 .fwarn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.pbtn{display:flex;flex-direction:column;gap:1px;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 10px;cursor:pointer;text-align:left}
-.pbtn:hover{border-color:var(--muted)}
-.pbtn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.pbtn[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold)}
-.pbtop{display:flex;align-items:center;gap:6px;min-width:0;font-weight:700;font-size:calc(13.5px*var(--fs))}
-.pbname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pbtn.none .pbname{color:var(--muted)}
-.pbdot{flex:none;width:7px;height:7px;border-radius:999px;background:var(--gold)}
-.pbsub{font-size:calc(12px*var(--fs));color:var(--muted);font-variant-numeric:tabular-nums}
-.pbmore{margin-top:6px;background:transparent;border:0;color:var(--muted);padding:2px;font-size:calc(12.5px*var(--fs));font-weight:600;cursor:pointer}
-.pbmore:hover{color:var(--ink)}
-.pbmore:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
 .fldpop{position:absolute;z-index:4;left:-4px;right:-4px;top:34px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.3);padding:12px 14px;max-height:min(70vh,560px);overflow:auto}
 .fphead{display:flex;align-items:center;gap:8px}
 .fphead h4{margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',sans-serif;font-size:calc(16px*var(--fs));font-weight:800}
@@ -1097,8 +1072,6 @@ img.mimg.pix{image-rendering:pixelated}
 .fpacts .fpforget:hover{color:var(--red);border-color:var(--red)}
 .fpadd{border-top:1px solid var(--line2);padding-top:10px;margin-top:2px}
 .fpnone{font-size:calc(12.5px*var(--fs));color:var(--muted);margin:0;line-height:1.5}
-.bkfold{display:flex;gap:8px;margin:0 0 12px;padding:10px;border:1px solid var(--line2);border-radius:10px;background:var(--panel)}
-.bkfold .btn{flex:1;padding:6px 10px;font-size:calc(12.5px*var(--fs))}
 @media(prefers-reduced-motion:reduce){.hchev{transition:none}}
 @media(prefers-reduced-motion:reduce){.lgchev{transition:none}}
 .hbadge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#D2A62F;color:#221B06;font-size:calc(11.5px*var(--fs));font-weight:800;font-variant-numeric:tabular-nums}
@@ -1522,6 +1495,138 @@ html{scroll-padding-bottom:var(--lift,0px)}
   .tkdotrow{display:none}
   .tkdotrow + .tkcount{display:inline}
 }
+
+/* The rounds sidebar: the app bar, then the rounds, read like an inbox. At 1280 px and wider it stays at the left
+   edge beside the round and folds down to its bar; on a smaller screen it is the drawer the Load button opens. */
+.rdrawer{left:0;right:auto;width:min(400px,100%);flex-direction:row;border-left:0;border-right:1px solid var(--line);box-shadow:18px 0 40px rgba(0,0,0,.25);transform:translateX(-105%)}
+.rdrawer.on{transform:none}
+html.rs body{padding-left:var(--rsw)}
+html.rs .rdrawer{width:var(--rsw);transform:none;visibility:visible;transition:none;box-shadow:none;z-index:40}
+html.rs #openbtn,html.rs .rclose{display:none}
+html.rsc .rpane{display:none}
+html:not(.rs) .rcol{display:none}
+.rrail{flex:none;width:60px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0 10px;background:#0A4535;color:#CFE3D8}
+.rlogo{width:40px;height:40px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.rlogo svg{display:block;width:30px;height:30px}
+.rrb{position:relative;width:48px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:calc(10.5px*var(--fs));font-weight:700;line-height:1.2;cursor:pointer}
+.rrb svg{display:block;width:19px;height:19px}
+.rrb:hover{background:#12634D;color:#FFFFFF}
+.rrb[aria-expanded="true"]{background:#F4EFE2;color:#0E3A2E}
+.rrb:focus-visible{outline:3px solid #E8C25A;outline-offset:1px}
+.rrb .rbadge{position:absolute;top:1px;right:1px;min-width:18px;height:18px;font-size:calc(11px*var(--fs))}
+.rdot{position:absolute;top:5px;right:10px;width:8px;height:8px;border-radius:50%;background:#FF9B8A;box-shadow:0 0 0 2px #0A4535}
+.rrb[aria-expanded="true"] .rdot{box-shadow:0 0 0 2px #F4EFE2}
+.rsp{flex:1}
+.rpane{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--card)}
+.rtop{padding:14px 14px 8px}
+.rtitle{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.rtitle h2{flex:1;min-width:0;font-family:'Bricolage Grotesque','IBM Plex Sans',sans-serif;font-size:calc(21px*var(--fs));font-weight:800;line-height:1.2}
+.rib{flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+.rib svg{display:block}
+.rib:hover{background:var(--line2);color:var(--ink)}
+.rib:focus-visible,.rcompose:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.rcol{margin-left:-6px}
+.rcompose{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 10px;border:0;border-radius:12px;background:#F2C55C;color:#2A2004;font:inherit;font-size:calc(14px*var(--fs));font-weight:700;cursor:pointer;box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}
+.rcompose:hover{background:#F6D27A}
+.rsearch{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:999px;background:var(--bg);color:var(--muted)}
+.rsearch:focus-within{outline:3px solid var(--focus);outline-offset:1px}
+.rsearch input,.psearch input{flex:1;min-width:0;border:0;padding:0;background:transparent;color:var(--ink);font:inherit;font-size:calc(14px*var(--fs));outline:none}
+.rsearch input::placeholder,.psearch input::placeholder{color:var(--muted)}
+.rsearch input::-webkit-search-cancel-button{cursor:pointer}
+.rbody{flex:1;min-height:0;overflow:auto;padding:0 8px 20px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.rbody > .fmtnote,.rbody > .pastebox{margin:4px 6px 10px}
+.rbody > .status{margin:0 6px 8px}
+.projarea .fwarn{width:calc(100% - 12px);margin:0 6px 6px}
+/* The project picker: one project's rounds, or all of them, and a box that finds a project by name. */
+.fbar{position:relative;display:flex;align-items:center;gap:8px;padding:2px 6px 6px}
+.pick{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:230px;height:30px;padding:0 9px 0 11px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:calc(13px*var(--fs));font-weight:700;cursor:pointer}
+.pick:hover,.pick[aria-expanded="true"]{background:var(--line2)}
+.pick:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.pick .pkn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick svg{flex:none;color:var(--muted)}
+.pdot{flex:none;width:9px;height:9px;border-radius:3px}
+.fleft{margin-left:auto;font-size:calc(12.5px*var(--fs));font-weight:600;color:var(--muted);white-space:nowrap}
+.pmenu{position:absolute;left:6px;top:38px;z-index:6;width:min(300px,calc(100% - 12px));padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 18px 40px -10px rgba(0,0,0,.55)}
+.psearch{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;margin-bottom:4px;border-radius:9px;background:var(--bg);color:var(--muted)}
+.psearch:focus-within{box-shadow:inset 0 0 0 2px var(--focus)}
+.plist{max-height:min(320px,50vh);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.po{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:7px 9px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:calc(13.5px*var(--fs));text-align:left;cursor:pointer}
+.po:hover{background:var(--line2)}
+.po:focus-visible{outline:none;background:var(--line2);box-shadow:inset 0 0 0 2px var(--focus)}
+.po[aria-selected="true"]{font-weight:700}
+.po svg{flex:none;color:var(--muted)}
+.po .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.po .pc{flex:none;font-size:calc(12px*var(--fs));color:var(--muted);font-variant-numeric:tabular-nums}
+.po .pk{flex:none;width:15px;height:15px;color:var(--green)}
+.pnew{flex:none;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.psep{padding:8px 9px 3px;font-size:calc(11.5px*var(--fs));font-weight:700;color:var(--muted)}
+.pnone{padding:10px 9px;color:var(--muted);font-size:calc(13px*var(--fs))}
+/* A round reads like a message: its project, its title, its tagline, how far you got, and when. */
+#liblist .lrow{position:relative;display:block;margin:0 0 1px;border:0;border-radius:12px;background:transparent;overflow:visible}
+#liblist .lrow:hover{background:var(--line2)}
+#liblist .lrow.cur{background:var(--green-soft);box-shadow:inset 0 0 0 1px var(--green)}
+#liblist .lrow.arrive{animation:rarrive 6s ease-out both}
+@keyframes rarrive{0%,12%,24%{background:color-mix(in srgb,var(--gold) 26%,transparent);box-shadow:inset 0 0 0 1.5px var(--gold)}6%,18%{background:color-mix(in srgb,var(--gold) 12%,transparent);box-shadow:inset 0 0 0 1.5px var(--gold)}100%{background:transparent;box-shadow:inset 0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){#liblist .lrow.arrive{animation-timing-function:steps(1,end)}}
+#liblist .lopen{display:grid;grid-template-columns:8px minmax(0,1fr) auto;grid-template-areas:"d f w" "d t t" "d s s";column-gap:10px;row-gap:1px;width:100%;padding:9px 10px 9px 8px;border-radius:12px}
+#liblist .lopen:hover{background:transparent}
+#liblist .lrow.nofrom .lopen{grid-template-areas:"d t w" "d s s"}
+.lud{grid-area:d;align-self:start;width:8px;height:8px;margin-top:6px;border-radius:50%}
+.lrow.new .lud{background:var(--gold)}
+.lfrom{grid-area:f;display:flex;align-items:center;gap:7px;min-width:0;font-size:calc(12.5px*var(--fs));font-weight:600;color:var(--muted)}
+.lfrom i{flex:none;width:8px;height:8px;border-radius:3px}
+.lfrom .lpn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lwhen{grid-area:w;align-self:center;font-size:calc(12px*var(--fs));color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+#liblist .ltitle{grid-area:t;font-weight:600;font-size:calc(14px*var(--fs))}
+#liblist .lrow.new .ltitle,#liblist .lrow.new .lfrom{font-weight:800;color:var(--ink)}
+#liblist .lrow.done .ltitle{font-weight:500;color:var(--muted)}
+.lnew{flex:none;padding:0 7px;border-radius:999px;background:var(--gold);color:#221B06;font-size:calc(10.5px*var(--fs));font-weight:800;line-height:1.6}
+.lsnip{grid-area:s;display:flex;align-items:center;gap:8px;min-width:0;font-size:calc(12.5px*var(--fs));color:var(--muted)}
+.lsn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lsn svg{vertical-align:-3px;margin-right:4px}
+.lprog{flex:none;display:inline-flex;align-items:center;gap:5px;font-weight:600;font-variant-numeric:tabular-nums}
+.lpie{display:block;width:14px;height:14px}
+.lacts{position:absolute;top:7px;right:8px;display:none;gap:2px;padding:2px;border-radius:9px;background:var(--card);box-shadow:0 4px 14px -4px rgba(0,0,0,.5)}
+#liblist .lrow:hover .lacts,#liblist .lrow:focus-within .lacts,#liblist .lrow.acts .lacts{display:flex}
+#liblist .lrow:hover .lwhen,#liblist .lrow:focus-within .lwhen,#liblist .lrow.acts .lwhen{visibility:hidden}
+#liblist .lact{width:30px;height:28px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+#liblist .lact svg{display:block;width:16px;height:16px}
+#liblist .lact:hover{background:var(--line2);color:var(--ink)}
+#liblist .lact.ldel:hover{background:var(--red-soft);color:var(--red)}
+#liblist .lact:focus-visible{outline:3px solid var(--focus);outline-offset:-1px}
+@media(hover:none){
+  #liblist .lacts{position:static;display:flex;justify-content:flex-end;margin:-8px 6px 6px 0;padding:0;background:transparent;box-shadow:none}
+  #liblist .lrow:hover .lwhen,#liblist .lrow:focus-within .lwhen{visibility:visible}
+}
+#liblist .lempty{padding:12px 10px}
+/* Answered: one fold at the end, and in it a fold per project. */
+#liblist .afold{margin-top:8px}
+#liblist .afhead,#liblist .afold.open .afhead{border:0;border-radius:12px;padding:9px 10px}
+#liblist .afhead:hover{background:var(--line2)}
+#liblist .afbody{padding-top:2px}
+.afgs{margin:2px 0 0 18px;padding-left:4px;border-left:1px solid var(--line)}
+.afgh{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:calc(13px*var(--fs));font-weight:700;text-align:left;cursor:pointer}
+.afgh:hover{background:var(--line2)}
+.afgh:focus-visible{outline:3px solid var(--focus);outline-offset:-1px}
+.afgh i{flex:none;width:8px;height:8px;border-radius:3px}
+.afgh .afsn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.afgh .afn{margin-left:auto;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.afgh .lgchev{transform:rotate(-90deg)}
+.afg.open > .afgh .lgchev{transform:none}
+/* Connections and Backups open beside the bar. */
+/* Connect and Backup are panels of the sidebar: each takes the place of the rounds list until you close it or press Rounds.
+   With the sidebar folded to its rail, the panel opens beside the rail. */
+.rfly{position:absolute;top:0;bottom:0;left:60px;right:0;z-index:3;display:flex;flex-direction:column;background:var(--card);overflow:auto;animation:rflyin .16s ease-out}
+html.rsc .rfly{position:fixed;right:auto;width:340px;border-right:1px solid var(--line);box-shadow:18px 0 40px rgba(0,0,0,.25)}
+@keyframes rflyin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rfly{animation:none}}
+.rfly[hidden]{display:none}
+.rfly .fldpop{position:static;flex:1;max-height:none;overflow:visible;padding:16px 18px 20px;border:0;border-radius:0;box-shadow:none;background:transparent}
+.rfly .fphead{min-height:38px;margin-bottom:6px}
+.rfly .fphead h4{font-size:calc(20px*var(--fs))}
+.rfly .btn{display:inline-flex;align-items:center;gap:6px}
+.rfly .btn svg{flex:none}
+.fpsub{margin:14px 0 2px;font-size:calc(12px*var(--fs));font-weight:700;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1587,28 +1692,38 @@ html{scroll-padding-bottom:var(--lift,0px)}
 </div>
 
 <div class="dback" id="drawerback" data-action="drawer-close"></div>
-<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawertitle" aria-hidden="true">
-  <div class="dhead"><h2 id="drawertitle">Load a round</h2><button type="button" class="oinfo dinfo" data-action="opt-info" data-note="fmtnote" aria-expanded="false" aria-controls="fmtnote" aria-label="What the files look like"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button><button type="button" class="mclose" data-action="drawer-close" aria-label="Close">&#10005;</button></div>
-  <div class="dbody">
+<div class="drawer rdrawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawertitle" aria-hidden="true">
+  <nav class="rrail" aria-label="Wizard">
+    <span class="rlogo" id="rlogo" aria-hidden="true"></span>
+    <button type="button" class="rrb" id="rrounds" data-action="rail-rounds" aria-controls="rpane" aria-expanded="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg><span>Rounds</span><span class="hbadge rbadge" id="railbadge" hidden></span></button>
+    <button type="button" class="rrb" id="fldbtn" data-action="folders-toggle" aria-controls="rfly" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1"/></svg><span>Connect</span><span class="rdot" id="rconndot" hidden></span></button>
+    <span class="rsp"></span>
+    <button type="button" class="rrb" id="bkbtn" data-action="bk-toggle" aria-controls="rfly" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg><span>Backup</span></button>
+    <button type="button" class="rrb" id="rinstall" data-action="install-app" hidden><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Install</span></button>
+  </nav>
+  <div class="rpane" id="rpane">
+    <div class="rtop">
+      <div class="rtitle"><button type="button" class="rib rcol" id="rcollapse" data-action="rail-collapse" aria-label="Hide the rounds" title="Hide the rounds"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15.5 10 13 12l2.5 2"/></svg></button><h2 id="drawertitle">Rounds</h2><button type="button" class="oinfo" data-action="opt-info" data-note="fmtnote" aria-expanded="false" aria-controls="fmtnote" aria-label="What the files look like"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button><button type="button" class="rib" id="pastebtn" data-action="paste-clip" aria-label="Paste JSON" title="Paste JSON"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h4"/></svg></button><button type="button" class="rcompose" id="pickbtn" data-action="pick-file" title="Choose a round, a saved file, or a backup"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add round</button><button type="button" class="mclose rclose" data-action="drawer-close" aria-label="Close">&#10005;</button></div>
+      <label class="rsearch"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" id="rsearch" placeholder="Search rounds" aria-label="Search rounds" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="rbody">
     <div class="fmtnote" id="fmtnote" hidden>
       <h3 class="dsec">What the files look like</h3>
-      <div class="ldef"><b>Round.</b> Either a bare array of questions, or an object {config, questions} where config sets {title, tagline, product, project}; Load groups rounds by their project, or by their product when they have none. Each question: <b>id</b>, <b>section</b>, <b>title</b>, <b>options</b> (array of strings). Ids must be unique, and so must row ids inside one batch. Optional: <b>question</b> (the question itself, shown large, with the title as a small topic line above it; the sidebar keeps the title); <b>context</b>; <b>detail</b> (array of {kind: quote, note, or code, src, text}; code keeps indentation and line breaks and shows src exactly as written, such as a file path and line); <b>links</b> (array of {label, url}); <b>extra</b> ({label, blocks:[{kind: text, text}, {kind: table, title, columns, rows}, {kind: quote, src, text}, {kind: note, text}, or {kind: code, src, text}]}, or a list of them for several buttons) for context popups; <b>customLabel</b>; <b>custom</b>: false; <b>skip</b>: false; <b>recommend</b> (the label of the recommended option) with <b>because</b> (the reason, finishing "I recommend this because"), on a question, a follow-up, or a batch row. For a batch table set <b>type</b>: "batch" and <b>items</b>: [{id, label, note}], sharing one options set per row. Every question and every row takes a note with the pen. <b>type</b>: "rank" makes a ranking of 2 to 10 options (recommend is the whole order); "number" takes <b>min</b>, <b>max</b>, <b>step</b>, and <b>unit</b> instead of options (recommend is a number); "bracket" runs 4 to 32 options in knockout pairs, in the listed order. In config, <b>needs_wizard</b> names the oldest wizard version the round is made for, and a round written into a project sets <b>project</b> (the project's name) and <b>folder</b> (the full path of the folder the round file is in).</div>
+      <div class="ldef"><b>Round.</b> Either a bare array of questions, or an object {config, questions} where config sets {title, tagline, product, project}; The rounds list names each round's project, or its product when it has none. Each question: <b>id</b>, <b>section</b>, <b>title</b>, <b>options</b> (array of strings). Ids must be unique, and so must row ids inside one batch. Optional: <b>question</b> (the question itself, shown large, with the title as a small topic line above it; the sidebar keeps the title); <b>context</b>; <b>detail</b> (array of {kind: quote, note, or code, src, text}; code keeps indentation and line breaks and shows src exactly as written, such as a file path and line); <b>links</b> (array of {label, url}); <b>extra</b> ({label, blocks:[{kind: text, text}, {kind: table, title, columns, rows}, {kind: quote, src, text}, {kind: note, text}, or {kind: code, src, text}]}, or a list of them for several buttons) for context popups; <b>customLabel</b>; <b>custom</b>: false; <b>skip</b>: false; <b>recommend</b> (the label of the recommended option) with <b>because</b> (the reason, finishing "I recommend this because"), on a question, a follow-up, or a batch row. For a batch table set <b>type</b>: "batch" and <b>items</b>: [{id, label, note}], sharing one options set per row. Every question and every row takes a note with the pen. <b>type</b>: "rank" makes a ranking of 2 to 10 options (recommend is the whole order); "number" takes <b>min</b>, <b>max</b>, <b>step</b>, and <b>unit</b> instead of options (recommend is a number); "bracket" runs 4 to 32 options in knockout pairs, in the listed order. In config, <b>needs_wizard</b> names the oldest wizard version the round is made for, and a round written into a project sets <b>project</b> (the project's name) and <b>folder</b> (the full path of the folder the round file is in).</div>
       <div class="ldef"><b>Brainstorm.</b> An object with config.kind set to "brainstorm", a <b>topic</b> (a <b>title</b> and a <b>question</b>, and maybe context, detail, links, and extra, as a question has), and the cards of one of its two rounds. <b>Round 1</b> has <b>hold</b> (the six hats, Blue first, each with an optional <b>question</b>), <b>sparks</b> (optional: a hat with an optional <b>line</b> and up to three sparks {id, text}), <b>suggest</b> (the six hats, Blue last, each with a <b>line</b> and up to four <b>ideas</b> {id, text, why}), and an optional <b>recap</b> {line}. <b>Round 2</b> has <b>aims</b> (Blue's <b>line</b>, your <b>goals</b>, what to <b>avoid</b>, and <b>said</b>, your answers from round 1 that weren't ideas, each {hat, question, answer}), optional <b>extras</b> {line, ideas: [{id, hat, text, why, council}]}, <b>ideas</b> [{id, text, by, hat, from, council}], where by is "you", the hat that suggested it, or "merged" (then <b>merged</b> lists the cards it came from, each {text, by, hat}), and council holds up to four {hat, say} per hat, and an optional <b>order</b> {line}. Ids use letters, digits, - and _, and are unique; ids like u1 are kept for your own cards. A brainstorm saves, backs up, and works with project folders as a round does. A file made for wizard 0.8.0, with a hats list, no longer loads; one already in your list keeps its answers.</div>
       <div class="ldef"><b>Saved file.</b> What Save writes: the answers JSON (meta and answers, the same as Copy answers JSON) with the whole round under <b>round</b>, so opening it picks up where you left off.</div>
       <div class="ldef"><b>Answers JSON.</b> Answers on their own merge into the round with the same title, or into the open round: matching ids overwrite, and open entries are ignored unless they carry a note. A note comes back as <b>comment</b>.</div>
       <div class="ldef"><b>Backup.</b> What Back up all rounds writes: every round in this browser with its answers, each in the saved-file form, under <b>rounds</b>. Loading a backup adds the rounds that are missing here and brings back the ones the backup has a newer copy of. When a round changed here after the backup was made, the wizard asks whether to keep it.</div>
-      <div class="ldef"><b>Project folders.</b> When a round names its folder, the wizard offers to save your answers into it. Connect the folder once, in Chrome or Edge on a computer, when a round asks or with Connect a folder, beside Projects in Load. One folder can hold several projects' rounds; Load lists each round under its project, and the folder goes by its own name. From then on your answers are written into the round's file as you go, in the saved-file form, and a new round landing in that folder opens by itself, or waits in the list while you are partway through another.</div>
-      <div class="ldef"><b>The list.</b> Every round stays in this browser, with its answers, until you delete it. The list shows the rounds still to answer. <b>Answered</b>, at its end, holds the rounds with every question answered and the ones you marked as answered; a mark stays in this browser and its backups, never in the round's file, and a new version of the round takes it off. The project buttons above it show one project's rounds at a time, or all of them. A round whose title is already in the list replaces the saved one, and answers to questions that did not change stay.</div>
+      <div class="ldef"><b>Project folders.</b> When a round names its folder, the wizard offers to save your answers into it. Connect the folder once, in Chrome or Edge on a computer, when a round asks or with Connect a folder, under Connect in the rounds sidebar. One folder can hold several projects' rounds; the list names each round's project, and the folder goes by its own name. From then on your answers are written into the round's file as you go, in the saved-file form, and a new round landing in that folder opens by itself, or waits in the list while you are partway through another.</div>
+      <div class="ldef"><b>The list.</b> Every round stays in this browser, with its answers, until you delete it. The list shows the rounds still to answer, newest first, each with its project. <b>Answered</b>, at its end, holds the rounds with every question answered and the ones you marked as answered, one fold per project; a mark stays in this browser and its backups, never in the round's file, and a new version of the round takes it off. The project picker above the list shows one project's rounds at a time, or all of them, and Search finds rounds by title, tagline, or project. A round whose title is already in the list replaces the saved one, and answers to questions that did not change stay.</div>
     </div>
-    <div class="ways"><button type="button" class="btn" id="pickbtn" data-action="pick-file"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Choose file</button><button type="button" class="btn sec" id="pastebtn" data-action="paste-clip"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 4h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>Paste JSON</button></div>
-    <div class="whint">or drop a round, a saved file, or a backup anywhere on the page</div>
     <div class="pastebox" id="pastebox" hidden><p id="pastewhy"></p><textarea id="qpaste" spellcheck="false" aria-label="Paste a round, a saved file, answers JSON, or a backup" aria-describedby="pastewhy" placeholder="A round, a saved file, answers JSON, or a backup"></textarea></div>
-    <div class="status" id="loader-status" role="status"></div>
-    <div class="projarea" id="projarea"></div>
-    <div class="sechead"><h3 class="dsec">Rounds in this browser</h3><button type="button" class="hbtn" id="bkbtn" data-action="bk-toggle" aria-expanded="false" aria-controls="bkfold"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg>Backups<svg class="hchev" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>
-    <div class="bkfold" id="bkfold" hidden><button type="button" class="btn sec" data-action="backup-all">Back up all rounds</button><button type="button" class="btn sec" data-action="pick-file">Restore from a backup</button></div>
-    <div id="liblist" aria-label="Rounds in this browser"></div>
+      <div class="status" id="loader-status" role="status"></div>
+      <div class="projarea" id="projarea"></div>
+      <div id="liblist" aria-label="Rounds in this browser"></div>
+    </div>
   </div>
+  <div class="rfly" id="rfly" hidden></div>
 </div>
 <div class="drawer" id="optdrawer" role="dialog" aria-modal="true" aria-labelledby="opttitle" aria-hidden="true">
   <div class="dhead fam"><span class="mico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></span><h2 id="opttitle">Options</h2><button type="button" class="mclose ostbtn" id="statsbtn" data-action="stats-open" aria-haspopup="dialog" aria-label="Stats" title="Stats"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 19v-7M12 19V6M18.5 19v-4.5"/></svg></button><button type="button" class="mclose" data-action="drawer-close" aria-label="Close">&#10005;</button></div>
@@ -1723,7 +1838,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.3.0";
+var WIZARD_VERSION = "1.4.0";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -1735,7 +1850,7 @@ var RPFX = "decision-wizard-round-";
 var APFX = "decision-wizard-answers-";
 var OLD_SKEY = "decision-wizard-state-v1";
 var OLD_QKEY = "decision-wizard-qset-v1";
-var FULL_MSG = "This browser's storage is full. Delete old rounds from the Load list, then try again.";
+var FULL_MSG = "This browser's storage is full. Delete old rounds from the rounds list, then try again.";
 var LIB = { current: null, rounds: [] };
 var CURKEY = null;
 var HANDLES = {};
@@ -1869,7 +1984,10 @@ function mostRecent(){
   }
   return best;
 }
-function saveLib(){ return lsSet(LKEY, JSON.stringify(LIB)); }
+function saveLib(){ var ok = lsSet(LKEY, JSON.stringify(LIB)); libSoon(); return ok; }
+/* The rounds sidebar is always in view on a wide screen, so whatever changes the library redraws it, once. */
+var LIB_T = 0;
+function libSoon(){ if(LIB_T) return; LIB_T = setTimeout(function(){ LIB_T = 0; if(libShown()) renderLib(); }, 30); }
 /* Background clock updates touch only their own fields on one round, on top of the latest stored copy,
    so a closing page or a nap never writes an old copy of the library over newer changes. */
 function patchEntry(e, fields){
@@ -1982,11 +2100,14 @@ function clearView(){
   openNotes = {};
   customOpen = false;
 }
+/* When the round on screen was opened, by you or by itself: a new round doesn't take its place for a minute after. */
+var CUR_AT = 0;
 function switchTo(key){
   var prev = (CURKEY && CURKEY !== key) ? libEntry(CURKEY) : null;
   if(!loadRoundIntoView(key)) return false;
   var e = libEntry(key), now = Date.now();
   if(prev) pauseClock(prev, now);
+  CUR_AT = now;
   if(e){ e.opened = now; if(sleeping) pauseClock(e, now); else resumeClock(e, now); e.lastActiveAt = now; delete e.unseen; }
   LIB.current = key;
   saveLib();
@@ -2211,6 +2332,8 @@ function renderInstall(){
   else msg = "Your browser's menu may offer Install app or Add to Home Screen. Once installed, the wizard opens offline and loads the newest version whenever you're online.";
   b.hidden = !show;
   n.textContent = msg;
+  var ri = document.getElementById("rinstall");
+  if(ri) ri.hidden = !show;
   renderSecs();
 }
 function installApp(){
@@ -2764,10 +2887,11 @@ var CTXSHUT = {};
 function ctxBefore(){ return SETTINGS.ctx !== "after"; }
 /* Beside the answers: on a wide screen the context sits to the left of the answers. Grouped rows keep it before
    them, since their rows need the width. */
-var WIDE_MQ = null;
-try{ WIDE_MQ = window.matchMedia("(min-width: 1600px)"); }catch(e){}
-function besideOn(){ return SETTINGS.ctx === "beside" && !!(WIDE_MQ && WIDE_MQ.matches); }
-try{ if(WIDE_MQ){ var wideNow = function(){ if(SETTINGS.ctx === "beside" && QUESTIONS.length) scrollKeep(render); }; if(WIDE_MQ.addEventListener) WIDE_MQ.addEventListener("change", wideNow); else WIDE_MQ.addListener(wideNow); } }catch(e){}
+/* Wide means the room beside the rounds sidebar, not the window: the head script keeps w1440 and w1600 on <html>. */
+function roomFor(w){ return document.documentElement.classList.contains("w" + w); }
+function besideOn(){ return SETTINGS.ctx === "beside" && roomFor(1600); }
+var WIDE_BESIDE = roomFor(1600);
+window.addEventListener("dwlayout", function(){ var b = roomFor(1600); if(b === WIDE_BESIDE) return; WIDE_BESIDE = b; if(SETTINGS.ctx === "beside" && QUESTIONS.length) scrollKeep(render); });
 function ctxSplit(){
   if(!besideOn()) return;
   var card = document.querySelector("#app .qcard:not(.bscard)");
@@ -4227,7 +4351,7 @@ function carryAnswers(oldQs, newQs, oldA){
 /* Bringing rounds, saved files, and answers in. */
 function ingestFail(msg, withLine){
   var line = (withLine && mascotOn() && SETTINGS.talk && !bsOn()) ? lineFor("error", {}) : "";
-  if(drawerOpen && drawerId === "drawer"){
+  if(libShown()){
     var s = document.getElementById("loader-status");
     if(s && mascotOn()){
       s.className = "status bad withface";
@@ -4242,7 +4366,7 @@ function ingestFail(msg, withLine){
     react("error", { line: line });
   }
 }
-function ingestNote(msg){ if(drawerOpen && drawerId === "drawer"){ setStatus("loader-status", true, msg); } else { toast(true, msg); } }
+function ingestNote(msg){ if(libShown()){ setStatus("loader-status", true, msg); } else { toast(true, msg); } }
 function ingestDone(msg, greet, fresh){
   closeDrawer();
   toast(true, msg);
@@ -4441,12 +4565,12 @@ function pasteLoad(){
   Promise.resolve(ingestText(t.value, {})).then(function(ok){ if(ok){ t.value = ""; pasteBoxClose(); } });
 }
 function pasteBox(why){
-  if(!(drawerOpen && drawerId === "drawer")) openDrawer();
+  if(!(libShown())) openDrawer();
   var b = document.getElementById("pastebox"), w = document.getElementById("pastewhy"), t = document.getElementById("qpaste");
   if(!b || !t) return;
   if(w) w.textContent = why;
   b.hidden = false;
-  setTimeout(function(){ if(drawerOpen && drawerId === "drawer") focusQuiet(t); }, 90);
+  setTimeout(function(){ if(libShown()) focusQuiet(t); }, 90);
 }
 function pasteBoxClose(){
   var b = document.getElementById("pastebox"), t = document.getElementById("qpaste");
@@ -4522,7 +4646,7 @@ function backupBundle(){
 function backupText(){ return JSON.stringify(backupBundle(), null, 2); }
 function saveBackup(){
   var b = backupBundle(), name = backupName();
-  var say = function(ok, msg){ if(drawerOpen && drawerId === "drawer"){ setStatus("loader-status", ok, msg); } else { toast(ok, msg); } };
+  var say = function(ok, msg){ if(libShown()){ setStatus("loader-status", ok, msg); } else { toast(ok, msg); } };
   if(!b.rounds.length){ say(false, "There are no rounds to back up yet."); return; }
   if(downloadFile(JSON.stringify(b, null, 2), name)) say(true, "Backed up " + plural(b.rounds.length, "round", "rounds") + " to " + name + ".");
   else say(false, "The download was blocked here, so nothing was backed up.");
@@ -5111,7 +5235,8 @@ function keepMine(key, sig){
   foldersChanged();
   queueFileSave(key, true);
 }
-/* A new round opens right away, unless you are partway through another round: then it waits in Load, with a notice. */
+/* A new round opens right away, unless you are partway through another round or opened the one on screen less than a
+   minute ago: then it waits in the rounds list. With the list in view it lights up there; otherwise a notice says so. */
 function hasInput(answers){
   for(var id in answers){
     if(!own(answers, id) || !answers[id]) continue;
@@ -5142,15 +5267,44 @@ function announce(e){
   /* A round that opened by itself and hasn't been touched yet holds its place, so two rounds landing together
      don't hide each other: the first is on screen, the next waits. */
   var holding = !!(CURKEY && CURKEY !== e.key && autoOpened === CURKEY && !hasInput(state.answers));
-  if(!confirmOpen && !popupOpen() && !typingNow() && !partway() && !holding){ openArrival(e.key, true); return; }
-  addNotice({ id: "new:" + e.key, text: "A new round from " + projNameOf(e) + ' is waiting in Load: "' + (e.title || "Untitled round") + '".', label: "Open it", fn: function(){ openArrival(e.key); } });
+  var fresh = !!(CURKEY && CURKEY !== e.key && Date.now() - CUR_AT < TIMING.holdNew);
+  if(!confirmOpen && !popupOpen() && !typingNow() && !partway() && !holding && !fresh){ openArrival(e.key, true); return; }
+  if(libShown()){ renderLib(); if(hiliteRow(e.key)){ srSay("A new round from " + projNameOf(e) + ' is in the rounds list: "' + (e.title || "Untitled round") + '".'); return; } }
+  addNotice({ id: "new:" + e.key, text: "A new round from " + projNameOf(e) + ' is waiting in the rounds list: "' + (e.title || "Untitled round") + '".', label: "Open it", fn: function(){ openArrival(e.key); } });
+}
+/* The row of a round that just came in glows for a few seconds, and comes into view. Redraws keep the glow where it was. */
+var HILITE = {};
+function hiliteRow(key){
+  var b = rowOpenBtn(key);
+  if(!b) return false;
+  HILITE[key] = Date.now();
+  hiliteApply();
+  try{ b.closest(".lrow").scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" }); }catch(x){}
+  return true;
+}
+function rowOpenBtn(key){
+  var l = document.getElementById("liblist");
+  if(!l) return null;
+  var bs = l.querySelectorAll(".lopen[data-key]");
+  for(var i=0;i<bs.length;i++){ if(bs[i].getAttribute("data-key") === key) return bs[i]; }
+  return null;
+}
+function hiliteApply(){
+  var now = Date.now();
+  for(var k in HILITE){
+    if(!own(HILITE, k)) continue;
+    var t = now - HILITE[k];
+    if(t > TIMING.hilite){ delete HILITE[k]; continue; }
+    var b = rowOpenBtn(k), r = b && b.closest(".lrow");
+    if(r && !r.classList.contains("arrive")){ r.style.animationDelay = -t + "ms"; r.classList.add("arrive"); }
+  }
 }
 function openArrival(key, byItself){
   var e = libEntry(key);
   dropNotice("new:" + key);
   if(!e || !switchTo(key)) return;
   autoOpened = byItself ? key : null;
-  if(drawerOpen && drawerId === "drawer") closeDrawer();
+  if(libShown()) closeDrawer();
   toast(true, "New round from " + projNameOf(e) + ': "' + (e.title || "Untitled round") + '".');
   greetRound({ fresh: true });
 }
@@ -6047,7 +6201,7 @@ function connectDir(dir, known, list){
     if(p !== "granted"){
       tellPages("folders");
       foldersChanged();
-      if(drawerOpen && drawerId === "drawer") foldersOpen(rec.key);
+      if(libShown()) foldersOpen(rec.key);
       toast(true, recName(rec) + "'s folder is remembered." + holds + " Press Allow to let the wizard write into it.");
       return true;
     }
@@ -6135,7 +6289,7 @@ function okNotice(rec, again){
 }
 function notAllowed(rec, p){
   foldersChanged();
-  if(p === "denied") toast(false, "The browser is blocking this folder. Allow it from the icon in the address bar, or forget it under the folders button in Load and connect it again.");
+  if(p === "denied") toast(false, "The browser is blocking this folder. Allow it from the icon in the address bar, or forget it under Connect, in the rounds sidebar, and connect it again.");
   else okNotice(rec, true);
 }
 function allowFolder(k){
@@ -6260,7 +6414,7 @@ function folderRoundCount(rec){
   return n;
 }
 function foldersPopHTML(list){
-  var h = '<div class="fldpop" id="fldpop" role="group" aria-labelledby="fldpoph"><div class="fphead"><h4 id="fldpoph">Connected folders</h4><button type="button" class="fpx" data-action="folders-close" aria-label="Close the folders">&#10005;</button></div>';
+  var h = '<div class="fldpop" id="fldpop" role="group" aria-labelledby="fldpoph"><div class="fphead"><h4 id="fldpoph">Connections</h4><button type="button" class="fpx" data-action="folders-close" aria-label="Close Connections">&#10005;</button></div>';
   h += '<p class="fpwhy">Where your answers save, and where new rounds open from.</p>';
   list.forEach(function(rec){
     var ok = rec.perm === "granted", name = recName(rec);
@@ -6271,11 +6425,15 @@ function foldersPopHTML(list){
     if(isRelay(rec) && relaySupported()) h += '<button type="button" class="btn sec" data-action="relay-qr" data-key="' + esc(rec.key) + '">Show QR</button>';
     h += '<button type="button" class="btn sec fpforget" data-action="folder-forget" data-key="' + esc(rec.key) + '" aria-label="Forget ' + esc(name) + '">Forget</button></div></div>';
   });
+  if(!list.length) h += '<p class="fpnone">No folder or relay yet. Connect one, and new rounds open by themselves and your answers save as you go.</p>';
+  h += connectWaitHTML();
   h += '<div class="fpadd fpacts">' + (fsSupported() ? '<button type="button" class="btn sec" data-action="folder-open">' + PLUS_ICO + 'Connect a folder</button>' : "") + (relaySupported() ? '<button type="button" class="btn sec" data-action="relay-connect">' + PLUS_ICO + 'Connect a relay</button>' : "") + '</div>';
   return h + '</div>';
 }
 function foldersOpen(key){
   FLD.open = true;
+  BKO = false;
+  PICK.open = false;
   renderLib();
   var pop = document.getElementById("fldpop");
   if(!pop) return;
@@ -6290,17 +6448,20 @@ function foldersClose(refocus){
   if(refocus || had) focusQuiet("#fldbtn");
 }
 function foldersToggle(){ if(FLD.open) foldersClose(true); else foldersOpen(null); }
-function renderFolders(){ if(drawerOpen && drawerId === "drawer") renderLib(); }
+function renderFolders(){ if(libShown()) renderLib(); }
 function renderBadge(){
   var n = 0;
   for(var i=0;i<LIB.rounds.length;i++){ if(LIB.rounds[i].unseen) n++; }
   var b = document.getElementById("loadbadge"), btn = document.getElementById("openbtn");
   if(b){ b.textContent = n ? String(n) : ""; b.hidden = !n; }
   if(btn) btn.setAttribute("aria-label", n ? "Load a round. " + plural(n, "new round is", "new rounds are") + " waiting" : "Load a round");
+  var rb = document.getElementById("railbadge"), rr = document.getElementById("rrounds");
+  if(rb){ rb.textContent = n ? String(n) : ""; rb.hidden = !n; }
+  if(rr) rr.setAttribute("aria-label", n ? "Rounds. " + plural(n, "new round is", "new rounds are") + " waiting" : "Rounds");
 }
 function renderArrivals(){
   renderBadge();
-  if(drawerOpen && drawerId === "drawer") renderLib();
+  if(libShown()) renderLib();
 }
 function projectUI(){
   var c = document.getElementById("pchip"), s = document.getElementById("sumproj");
@@ -6782,33 +6943,247 @@ function lfoldOpen(name){
   var k = pkey(name), a = lfoldList(), i = a.indexOf(k);
   if(i !== -1){ a.splice(i, 1); lsSet(LFKEY, JSON.stringify(a)); }
 }
-function lfoldToggle(btn){
-  var g = btn && btn.closest(".lgroup");
-  if(!g) return;
-  var k = g.getAttribute("data-pk"), a = lfoldList(), i = a.indexOf(k), shut = i === -1;
-  if(shut) a.push(k); else a.splice(i, 1);
-  lsSet(LFKEY, JSON.stringify(a));
-  g.classList.toggle("shut", shut);
-  btn.setAttribute("aria-expanded", shut ? "false" : "true");
-}
 var LG_CHEV = '<svg class="lgchev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
 var CHECK_ICO = '<svg class="lcheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="All answered"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 var BIN_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>';
 var OK_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-function libRowHTML(e){
+function libRowHTML(e, from){
   var isCur = e.key === CURKEY, title = e.title || "Untitled round", done = allAnswered(e), marked = !!e.marked && !done;
-  var h = '<div class="lrow' + (isCur ? " cur" : "") + '" role="listitem">';
+  var a = e.answered || 0, t = e.total || 0, pn = ensurePname(e) || "Other rounds", bs = e.kind === "brainstorm";
+  var nw = e.unseen ? '<span class="lnew">New</span>' : "";
+  var h = '<div class="lrow' + (isCur ? " cur" : "") + (e.unseen ? " new" : "") + (roundDone(e) ? " done" : "") + (from ? "" : " nofrom") + '" role="listitem">';
   h += '<button type="button" class="lopen" data-action="lib-open" data-key="' + esc(e.key) + '"' + (isCur ? ' aria-current="true"' : "") + (e.tagline ? ' title="' + esc(e.tagline) + '"' : "") + '>';
-  h += '<span class="ltitle"><span class="ltt" ' + dirA(title) + '>' + esc(title) + '</span>' + (done ? CHECK_ICO : "") + '</span>';
-  h += '<span class="lmeta">' + (e.unseen ? '<span class="lnew">New</span>' : "") + (e.kind === "brainstorm" ? '<span class="lkind">' + BS_MARK + (e.bsround ? 'Brainstorm, round ' + e.bsround : 'Older brainstorm') + '</span><span>' + (e.answered || 0) + ' of ' + (e.total || 0) + ' cards seen</span>' : '<span>' + (e.answered || 0) + ' of ' + (e.total || 0) + ' answered</span>') + (marked ? '<span class="lmk">Marked</span>' : "") + '<span>' + esc(fmtWhen(e.changed)) + '</span>' + (isCur ? '<span class="lnow">Open now</span>' : "") + '</span>';
-  h += '</button>';
-  if(marked) h += '<button type="button" class="lmark back" data-action="lib-unmark" data-key="' + esc(e.key) + '" aria-label="Back to answer: ' + esc(title) + '">Back to answer</button>';
-  else if(!done) h += '<button type="button" class="lmark" data-action="lib-mark" data-key="' + esc(e.key) + '" aria-label="Mark as answered: ' + esc(title) + '">Mark as answered</button>';
-  h += '<button type="button" class="ldel" data-action="lib-delete" data-key="' + esc(e.key) + '" title="Delete" aria-label="Delete ' + esc(title) + '">' + BIN_ICO + '</button>';
+  h += '<span class="lud" aria-hidden="true"></span>';
+  if(from) h += '<span class="lfrom"><i style="background:' + pcolor(pkey(ensurePname(e))) + '" aria-hidden="true"></i><span class="lpn" ' + dirA(pn) + '>' + esc(pn) + '</span>' + nw + '</span>';
+  h += '<span class="lwhen">' + esc(fmtShort(e.changed)) + '</span>';
+  h += '<span class="ltitle"><span class="ltt" ' + dirA(title) + '>' + esc(title) + '</span>' + (from ? "" : nw) + '</span>';
+  var snip = bs ? BS_MARK + esc(e.bsround ? "Brainstorm, round " + e.bsround : "Older brainstorm") : esc(e.tagline || "");
+  h += '<span class="lsnip"><span class="lsn" ' + dirA(e.tagline || "") + '>' + snip + '</span>' + (marked ? '<span class="lmk">Marked</span>' : "");
+  h += '<span class="lprog" title="' + esc(a + " of " + t + (bs ? " cards seen" : " answered")) + '">' + (done ? "" : a + "/" + t) + pieSVG(a, t) + '</span></span>';
+  h += '</button><span class="lacts">';
+  if(marked) h += '<button type="button" class="lact lmark back" data-action="lib-unmark" data-key="' + esc(e.key) + '" title="Back to answer" aria-label="Back to answer: ' + esc(title) + '">' + UNDO_ICO + '</button>';
+  else if(!done) h += '<button type="button" class="lact lmark" data-action="lib-mark" data-key="' + esc(e.key) + '" title="Mark as answered" aria-label="Mark as answered: ' + esc(title) + '">' + OK_ICO + '</button>';
+  h += '<button type="button" class="lact ldel" data-action="lib-delete" data-key="' + esc(e.key) + '" title="Delete" aria-label="Delete ' + esc(title) + '">' + BIN_ICO + '</button>';
+  return h + '</span></div>';
+}
+var UNDO_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>';
+/* How far a round got, drawn as a filling circle; a full one is a green check. */
+function pieSVG(a, t){
+  if(t > 0 && a >= t) return '<svg class="lpie" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="var(--green)"/><path d="m4.6 8.3 2.3 2.3 4.5-4.8" fill="none" stroke="var(--card)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var f = t > 0 ? a / t : 0, x = 8 + 4 * Math.sin(2 * Math.PI * f), y = 8 - 4 * Math.cos(2 * Math.PI * f);
+  return '<svg class="lpie" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="' + (a ? "var(--green)" : "var(--muted)") + '" stroke-width="1.6"/>' + (a ? '<path d="M8 8V4A4 4 0 ' + (f > 0.5 ? 1 : 0) + ' 1 ' + x.toFixed(2) + ' ' + y.toFixed(2) + 'z" fill="var(--green)"/>' : "") + '</svg>';
+}
+/* Each project keeps one color, a hue picked from its name, so its rounds are easy to tell apart in one list. */
+function pcolor(k){
+  if(!k) return "var(--muted)";
+  var h = 2166136261;
+  for(var i=0;i<k.length;i++){ h ^= k.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0; h ^= h >>> 16;
+  return "hsl(" + ((h >>> 0) % 12) * 30 + " 62% 58%)";
+}
+/* Times read like a mail client's: the time today, Yesterday, then the date. */
+function fmtShort(ms){
+  if(!ms) return "";
+  var d = new Date(ms), now = new Date();
+  if(sameDay(d, now)) return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  if(sameDay(d, new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))) return "Yesterday";
+  return d.getDate() + " " + MONTHS[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? " " + d.getFullYear() : "");
+}
+
+/* The rounds sidebar. At 1280 px and wider it stays at the left edge beside the round, and its list folds away to the
+   bar; on a smaller screen it is the drawer the Load button opens. The list is the rounds still to answer, newest
+   first, each with its project; Answered, at its end, holds the rest, one fold per project. */
+var RC_KEY = "decision-wizard-rcollapse-v1", LQ = "", PICK = { open: false, q: "" }, AFG = {}, BKO = false, LIB_HTML = "", PA_HTML = "";
+function railOn(){ var d = document.documentElement.classList; return d.contains("rs") && !d.contains("rsc"); }
+function libShown(){ return (drawerOpen && drawerId === "drawer") || railOn(); }
+function railSync(){
+  var d = document.getElementById("drawer"), rs = document.documentElement.classList.contains("rs");
+  if(!d) return;
+  if(rs){
+    if(drawerOpen && drawerId === "drawer") closeDrawer();
+    d.setAttribute("role", "region");
+    d.setAttribute("aria-label", "Rounds");
+    d.removeAttribute("aria-labelledby");
+    d.removeAttribute("aria-modal");
+    d.removeAttribute("aria-hidden");
+  } else {
+    d.setAttribute("role", "dialog");
+    d.removeAttribute("aria-label");
+    d.setAttribute("aria-labelledby", "drawertitle");
+    d.setAttribute("aria-modal", "true");
+    d.setAttribute("aria-hidden", drawerOpen && drawerId === "drawer" ? "false" : "true");
+  }
+  var rr = document.getElementById("rrounds");
+  if(rr) rr.setAttribute("aria-expanded", libShown() && !FLD.open && !BKO ? "true" : "false");
+}
+function railCollapse(on){
+  lsSet(RC_KEY, on ? "1" : "0");
+  if(on){ FLD.open = false; BKO = false; PICK.open = false; flyRender(); }
+  if(window.dwLayout) window.dwLayout();
+  railSync();
+  if(!on) renderLib();
+  focusQuiet(on ? "#rrounds" : "#rsearch");
+}
+function railRounds(){
+  FLD.open = false; BKO = false; flyRender();
+  if(document.documentElement.classList.contains("rs") && !railOn()){ railCollapse(false); return; }
+  focusQuiet("#rsearch");
+}
+/* Connections and Backups are sidebar panels, one at a time, in place of the rounds list. */
+function flyRender(){
+  var f = document.getElementById("rfly");
+  if(!f) return;
+  var h = FLD.open ? foldersPopHTML(folderList()) : BKO ? backupPopHTML() : "";
+  if(f.innerHTML !== h) f.innerHTML = h;
+  f.hidden = !h;
+  var cb = document.getElementById("fldbtn"), bb = document.getElementById("bkbtn");
+  if(cb) cb.setAttribute("aria-expanded", FLD.open ? "true" : "false");
+  if(bb) bb.setAttribute("aria-expanded", BKO ? "true" : "false");
+  var rr = document.getElementById("rrounds");
+  if(rr) rr.setAttribute("aria-expanded", !h && libShown() ? "true" : "false");
+}
+/* Outside clicks close a panel only while it floats beside the folded rail; in the open sidebar it stays, like the list. */
+function flyFloats(){ return document.documentElement.classList.contains("rsc"); }
+function backupPopHTML(){
+  return '<div class="fldpop" id="bkpop" role="group" aria-labelledby="bkpoph"><div class="fphead"><h4 id="bkpoph">Backups</h4><button type="button" class="fpx" data-action="bk-toggle" aria-label="Close Backups">&#10005;</button></div>'
+    + '<p class="fpwhy">Every round and its answers in one file, with what your companions remember about you. Load that file in any copy of the wizard to bring the rounds back.</p>'
+    + '<div class="fpadd fpacts"><button type="button" class="btn" data-action="backup-all">Back up all rounds</button><button type="button" class="btn sec" data-action="pick-file">Restore from a backup</button></div></div>';
+}
+function bkToggle(){
+  BKO = !BKO;
+  if(BKO){ FLD.open = false; PICK.open = false; }
+  flyRender();
+  focusQuiet(BKO ? '#bkpop [data-action="backup-all"]' : "#bkbtn");
+}
+/* Projects whose rounds name a folder the wizard doesn't have yet, each with Connect folder. */
+function connectWaitHTML(){
+  var V = libView(), h = "";
+  V.order.forEach(function(k){
+    var G = V.groups[k], ck = connectKey(G), label = G.name || "Other rounds";
+    if(ck) h += '<div class="fprow"><div class="fpline"><i class="pdot" style="background:' + pcolor(G.k) + '" aria-hidden="true"></i><b ' + dirA(label) + '>' + esc(label) + '</b><button type="button" class="btn sec" style="margin-left:auto" data-action="proj-connect" data-key="' + esc(ck) + '" aria-label="Connect the folder of ' + esc(label) + '">' + LINK_ICO + 'Connect folder</button></div></div>';
+  });
+  return h ? '<div class="fpsub">Not connected yet</div>' + h : "";
+}
+/* The project picker over the list. */
+function pickToggle(){
+  if(PICK.open){ pickClose(true); return; }
+  PICK.open = true;
+  PICK.q = "";
+  FLD.open = false; BKO = false; flyRender();
+  renderLib();
+  focusQuiet("#pq");
+}
+function pickClose(refocus){
+  if(!PICK.open) return;
+  PICK.open = false;
+  renderLib();
+  if(refocus) focusQuiet("#pickp");
+}
+function pickRowsHTML(V){
+  var filt = V.filt, q = PICK.q.trim().toLowerCase(), all = 0, h = "";
+  V.order.forEach(function(k){ all += V.groups[k].left.length; });
+  var row = function(k, dot, name, n, nw){
+    var on = filt === k;
+    return '<button type="button" class="po" role="option" aria-selected="' + (on ? "true" : "false") + '" data-action="lib-filter" data-k="' + esc(k) + '">' + dot + '<span class="pn" ' + dirA(name) + '>' + esc(name) + '</span>' + (nw ? '<span class="pnew" role="img" aria-label="' + plur(nw, "new round") + '"></span>' : "") + '<span class="pc">' + (n || "") + '</span>' + (on ? OK_ICO.replace('<svg ', '<svg class="pk" ') : '<span class="pk"></span>') + '</button>';
+  };
+  if(!q) h += row("*", FOLDER_ICO, "All projects", all, 0) + '<div class="psep">Projects</div>';
+  var hit = 0;
+  V.order.forEach(function(k){
+    var G = V.groups[k], name = G.name || "Other rounds";
+    if(q && name.toLowerCase().indexOf(q) === -1) return;
+    hit++;
+    h += row(k, '<i class="pdot" style="background:' + pcolor(k) + '" aria-hidden="true"></i>', name, G.left.length, G.lfresh);
+  });
+  if(!hit) h += '<div class="pnone">No project matches.</div>';
+  return h;
+}
+var FOLDER_ICO = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+function projAreaHTML(V){
+  var h = "";
+  folderList().forEach(function(rec){
+    if(rec.perm === "granted") return;
+    var name = recName(rec);
+    h += '<button type="button" class="fwarn" data-action="folders-open" data-key="' + esc(rec.key) + '"><span class="fwi">' + BROKEN_ICO + '</span><span class="fwn" ' + dirA(name) + '>' + esc(name) + '</span><span class="fwst">' + esc(folderWords(rec)) + '</span></button>';
+  });
+  if(!V.showBtns) return h;
+  var G = V.filt === "*" ? null : V.groups[V.filt], left = 0;
+  (G ? [G] : V.order.map(function(k){ return V.groups[k]; })).forEach(function(x){ left += x.left.length; });
+  var name = G ? (G.name || "Other rounds") : "All projects";
+  h += '<div class="fbar"><button type="button" class="pick" id="pickp" data-action="pick-proj" aria-haspopup="listbox" aria-expanded="' + (PICK.open ? "true" : "false") + '" aria-label="Show the rounds of: ' + esc(name) + '">' + (G ? '<i class="pdot" style="background:' + pcolor(G.k) + '" aria-hidden="true"></i>' : FOLDER_ICO) + '<span class="pkn" ' + dirA(name) + '>' + esc(name) + '</span>' + LG_CHEV + '</button><span class="fleft">' + (left ? left + " to answer" : "All answered") + '</span>';
+  if(PICK.open) h += '<div class="pmenu" id="pmenu"><label class="psearch">' + SEARCH_ICO + '<input type="text" id="pq" placeholder="Find a project" aria-label="Find a project" autocomplete="off" spellcheck="false" value="' + esc(PICK.q) + '"></label><div class="plist" id="plist" role="listbox" aria-label="Show the rounds of">' + pickRowsHTML(V) + '</div></div>';
   return h + '</div>';
 }
-/* Marking a round as answered, from its row in Load or from Answers so far, and taking the mark back. A marked
-   round leaves Load's list for Answered, except while it is the open round, and loses its New. */
+var SEARCH_ICO = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>';
+/* Answered: one fold at the end of the list, and in it a fold per project, each closed until opened. A search opens
+   them all, to show what it found. */
+function answeredHTML(groups, flat){
+  var n = 0, q = !!LQ.trim(), h = "";
+  groups.forEach(function(G){ n += G.done.length; });
+  if(!n) return "";
+  var open = AF_OPEN || q;
+  h += '<div class="afold' + (open ? " open" : "") + '"><button type="button" class="afhead' + (AF_PULSE ? " pulse" : "") + '" id="afhead" data-action="lib-afold" aria-expanded="' + (open ? "true" : "false") + '" aria-controls="afbody">' + LG_CHEV + '<span class="afok">' + OK_ICO + '</span><span>Answered</span><span class="afn">' + n + '</span></button>';
+  h += '<div class="afbody" id="afbody"' + (open ? "" : " hidden") + '>';
+  if(flat){
+    h += '<div role="list" aria-label="Answered">';
+    groups.forEach(function(G){ G.done.forEach(function(e){ h += libRowHTML(e, false); }); });
+    h += '</div>';
+  } else {
+    h += '<div class="afgs">';
+    groups.forEach(function(G, g){
+      if(!G.done.length) return;
+      var label = G.name || "Other rounds", go = !!AFG[G.k] || q, bid = "afg-" + g;
+      h += '<div class="afg' + (go ? " open" : "") + '"><button type="button" class="afgh" data-action="lib-afg" data-k="' + esc(G.k) + '" aria-expanded="' + (go ? "true" : "false") + '" aria-controls="' + bid + '">' + LG_CHEV + '<i style="background:' + pcolor(G.k) + '" aria-hidden="true"></i><span class="afsn" ' + dirA(label) + '>' + esc(label) + '</span><span class="afn">' + G.done.length + '</span></button>';
+      h += '<div id="' + bid + '" role="list" aria-label="' + esc(label + ", answered") + '"' + (go ? "" : " hidden") + '>';
+      G.done.forEach(function(e){ h += libRowHTML(e, false); });
+      h += '</div></div>';
+    });
+    h += '</div>';
+  }
+  return h + '</div></div>';
+}
+function afToggle(){ AF_OPEN = !AF_OPEN; renderLib(); }
+function afgToggle(k){ AFG[k] = !AFG[k]; renderLib(); }
+function listHTML(V){
+  if(!V.total) return '<div class="lempty">Every round you load is listed here, with its answers, until you delete it. Press Add round, or drop a round, a saved file, or a backup anywhere on the page.</div>';
+  var q = LQ.trim().toLowerCase(), h = "";
+  var hit = function(e){ return !q || ((e.title || "") + " \n" + (e.tagline || "") + " \n" + (ensurePname(e) || "")).toLowerCase().indexOf(q) !== -1; };
+  var groups = V.filt === "*" ? V.order.map(function(k){ return V.groups[k]; }) : [V.groups[V.filt]];
+  var one = groups.length === 1, left = [], done = [];
+  groups.forEach(function(G){
+    G.left.forEach(function(e){ if(hit(e)) left.push(e); });
+    done.push({ k: G.k, name: G.name, done: G.done.filter(hit) });
+  });
+  left.sort(function(a, b){ return (b.changed || 0) - (a.changed || 0); });
+  var nd = 0;
+  done.forEach(function(G){ nd += G.done.length; });
+  if(q && !left.length && !nd) return '<div class="lempty">No rounds match "' + esc(LQ.trim()) + '".</div>';
+  if(left.length){
+    h += '<div role="list" aria-label="Rounds to answer">';
+    left.forEach(function(e){ h += libRowHTML(e, !one); });
+    h += '</div>';
+  } else if(!q){
+    h += '<div class="lempty">Nothing left to answer' + (one && V.filt !== "*" ? " in " + esc(groups[0].name || "Other rounds") : "") + '.</div>';
+  }
+  return h + answeredHTML(done.filter(function(G){ return G.done.length; }), one);
+}
+function renderLib(){
+  var el = document.getElementById("liblist"), pa = document.getElementById("projarea");
+  if(!el) return;
+  var V = libView(), f = lpFocusKey(), L = listHTML(V), P = projAreaHTML(V);
+  var pq = document.getElementById("pq"), typing = !!(pq && document.activeElement === pq), caret = typing ? pq.selectionStart : 0;
+  /* Nothing redraws what didn't change, so a click is never lost to a redraw under the pointer. */
+  if(pa && P !== PA_HTML){ pa.innerHTML = P; PA_HTML = P; }
+  if(L !== LIB_HTML){ el.innerHTML = L; LIB_HTML = L; }
+  hiliteApply();
+  flyRender();
+  var bad = folderList().some(function(r){ return r.perm !== "granted"; }), dot = document.getElementById("rconndot");
+  if(dot){ dot.hidden = !bad; dot.parentNode.setAttribute("aria-label", bad ? "Connect. A folder needs you" : "Connect"); }
+  AF_PULSE = false;
+  if(typing){ var n = document.getElementById("pq"); if(n && n !== pq){ n.focus(); try{ n.setSelectionRange(caret, caret); }catch(e){} } }
+  else lpFocusBack(f);
+}
+/* Marking a round as answered, from its row in the list or from Answers so far, and taking the mark back. A marked
+   round leaves the list for Answered, except while it is the open round, and loses its New. */
 var AF_OPEN = false, AF_PULSE = false;
 function markRound(key, on){
   var e = libEntry(key);
@@ -6831,7 +7206,7 @@ function libMark(key, on){
   if(!e) return;
   setStatus("loader-status", true, on ? (key === CURKEY ? 'Marked "' + title + '" as answered. It stays in view while it is open.' : '"' + title + '" is under Answered now.') : '"' + title + '" is back with the rounds to answer.');
   var a = document.activeElement;
-  if(!drawerOpen || drawerId !== "drawer" || (a && a !== document.body && document.getElementById("drawer").contains(a))) return;
+  if(!libShown() || (a && a !== document.body && document.getElementById("drawer").contains(a))) return;
   var k = '[data-key="' + cssAttr(key) + '"]';
   var to = !on ? document.querySelector("#liblist .lopen" + k) : key === CURKEY ? document.querySelector('#liblist [data-action="lib-unmark"]' + k) : document.getElementById("afhead");
   /* A row's buttons show on hover, which the redrawn row doesn't have yet, so its Back to answer is shown to take the keyboard. */
@@ -6847,19 +7222,18 @@ function sumMark(on){
 function markLineHTML(open){
   var e = CURKEY ? libEntry(CURKEY) : null;
   if(!e || open <= 0) return "";
-  if(e.marked) return '<div class="mkline done">' + OK_ICO + '<span class="mkwhy"><b>Marked as answered.</b> Once another round is open, Load lists it under Answered, with ' + (e.answered || 0) + ' of ' + (e.total || 0) + ' answered.</span><button type="button" class="btn sec" data-action="sum-unmark">Back to answer</button></div>';
-  return '<div class="mkline"><button type="button" class="btn sec" data-action="sum-mark">' + OK_ICO + 'Mark as answered</button><span class="mkwhy">Done with this round? Load moves it to Answered. Its open questions stay open in the answers.</span></div>';
+  if(e.marked) return '<div class="mkline done">' + OK_ICO + '<span class="mkwhy"><b>Marked as answered.</b> Once another round is open, the rounds list puts it under Answered, with ' + (e.answered || 0) + ' of ' + (e.total || 0) + ' answered.</span><button type="button" class="btn sec" data-action="sum-unmark">Back to answer</button></div>';
+  return '<div class="mkline"><button type="button" class="btn sec" data-action="sum-mark">' + OK_ICO + 'Mark as answered</button><span class="mkwhy">Done with this round? The rounds list moves it to Answered. Its open questions stay open in the answers.</span></div>';
 }
-/* Which rounds Load shows: all of them, or one project's, by the buttons over the list. The last one picked stays
+/* Which rounds the list shows: all of them, or one project's, by the picker over the list. The last one picked stays
    picked in this browser; "*" is all, "" the rounds with no project. */
-var LFILT_KEY = "decision-wizard-lfilter-v1", PB_MORE = false, PB_LIMIT = 8;
+var LFILT_KEY = "decision-wizard-lfilter-v1";
 function lfilterGet(){ var v = lsGet(LFILT_KEY); return typeof v === "string" ? v : "*"; }
 function lfilterSet(k){
   lsSet(LFILT_KEY, k);
-  PB_MORE = false;
+  PICK.open = false;
   renderLib();
-  var list = document.getElementById("liblist");
-  if(list && list.parentNode && list.parentNode.scrollTop > list.offsetTop) list.parentNode.scrollTop = Math.max(0, list.offsetTop - 120);
+  focusQuiet("#pickp");
 }
 function libView(){
   var rows = LIB.rounds.slice().sort(function(a, b){ return (b.changed || 0) - (a.changed || 0); });
@@ -6882,120 +7256,13 @@ function libView(){
   if(filt !== "*" && !own(groups, filt)) filt = "*";
   return { rows: rows, groups: groups, order: order, total: rows.length, filt: filt, showBtns: showBtns };
 }
-function projButtonsHTML(V){
-  var cells = [{ k: "*", name: "All rounds", n: V.total, fresh: 0, none: false }];
-  V.order.forEach(function(k){ var G = V.groups[k]; cells.push({ k: k, name: G.name || "Other rounds", n: G.rows.length, fresh: G.fresh, none: !k }); });
-  var shown = cells;
-  if(cells.length > PB_LIMIT && !PB_MORE){
-    shown = cells.slice(0, PB_LIMIT - 1);
-    var picked = cells.filter(function(c){ return c.k === V.filt; })[0];
-    if(picked && shown.indexOf(picked) === -1) shown.push(picked);
-  }
-  var h = '<div class="pbtns" role="group" aria-label="Show the rounds of">';
-  shown.forEach(function(c){
-    h += '<button type="button" class="pbtn' + (c.none ? " none" : "") + '" data-action="lib-filter" data-k="' + esc(c.k) + '" aria-pressed="' + (V.filt === c.k ? "true" : "false") + '">';
-    h += '<span class="pbtop"><span class="pbname" ' + dirA(c.name) + '>' + esc(c.name) + '</span>' + (c.fresh ? '<span class="pbdot" role="img" aria-label="' + plur(c.fresh, "new round") + '"></span>' : "") + '</span>';
-    h += '<span class="pbsub">' + plur(c.n, "round") + '</span></button>';
-  });
-  h += '</div>';
-  if(cells.length > PB_LIMIT) h += '<button type="button" class="pbmore" data-action="lib-more" aria-expanded="' + (PB_MORE ? "true" : "false") + '">' + (PB_MORE ? "View less" : "View more (" + (cells.length - shown.length) + ")") + '</button>';
-  return h;
-}
-function projAreaHTML(V){
-  var list = folderList(), fs = fsSupported(), h = "";
-  /* Projects show up once a round names one, or a folder is connected: before that there is nothing to connect. */
-  var named = LIB.rounds.some(function(e){ return !!e.fkey || !!ensurePname(e); });
-  if(!V.showBtns && !list.length && (!(fs || relaySupported()) || !named)) return "";
-  if(!list.length) FLD.open = false;
-  h += '<div class="sechead"><h3 class="dsec">Projects</h3>';
-  if(list.length) h += '<button type="button" class="hbtn" id="fldbtn" data-action="folders-toggle" aria-expanded="' + (FLD.open ? "true" : "false") + '"' + (FLD.open ? ' aria-controls="fldpop"' : "") + '>' + LINK_ICO + plur(list.length, "folder") + HCHEV + '</button>';
-  else if(fs) h += '<button type="button" class="hbtn" id="fldbtn" data-action="folder-open">' + LINK_ICO + 'Connect a folder</button>';
-  else if(relaySupported()) h += '<button type="button" class="hbtn" id="fldbtn" data-action="relay-connect">' + LINK_ICO + 'Connect a relay</button>';
-  h += '</div>';
-  if(FLD.open) h += foldersPopHTML(list);
-  list.forEach(function(rec){
-    if(rec.perm === "granted") return;
-    var name = recName(rec);
-    h += '<button type="button" class="fwarn" data-action="folders-open" data-key="' + esc(rec.key) + '"><span class="fwi">' + BROKEN_ICO + '</span><span class="fwn" ' + dirA(name) + '>' + esc(name) + '</span><span class="fwst">' + esc(folderWords(rec)) + '</span></button>';
-  });
-  if(V.showBtns) h += projButtonsHTML(V);
-  return h;
-}
-/* A project whose rounds name a folder the wizard doesn't have offers Connect on its heading. */
+/* A project whose rounds name a folder the wizard doesn't have offers Connect folder, under Connect. */
 function connectKey(G){
   if(!fsSupported()) return null;
   for(var i=0;i<G.rows.length;i++){ var e = G.rows[i]; if(e.fkey && !recOfEntry(e)) return e.key; }
   return null;
 }
-function groupHeadHTML(G, fold, shut, bid){
-  var label = G.name || "Other rounds";
-  var inner = (fold ? LG_CHEV : "") + '<span class="lgname" ' + dirA(label) + '>' + esc(label) + '</span>' + (G.left.length ? '<span class="lgcount">' + G.left.length + ' to answer</span>' : "") + (G.lfresh ? '<span class="lgnew">' + G.lfresh + ' new</span>' : "");
-  var h = '<h4 class="lghead">' + (fold ? '<button type="button" class="lgbtn" data-action="lib-fold" aria-expanded="' + (shut ? "false" : "true") + '" aria-controls="' + bid + '">' + inner + '</button>' : '<span class="lgbtn lgstatic">' + inner + '</span>');
-  var ck = connectKey(G);
-  if(ck) h += '<button type="button" class="lgconn" data-action="proj-connect" data-key="' + esc(ck) + '" aria-label="Connect the folder of ' + esc(label) + '">' + LINK_ICO + 'Connect folder</button>';
-  return h + '</h4>';
-}
-/* Answered: one fold at the end of the list, closed when Load opens, with the answered rounds of what the list
-   shows. Holding more than one project's, it names each. */
-function answeredHTML(groups){
-  var n = 0, h = "";
-  groups.forEach(function(G){ n += G.done.length; });
-  if(!n) return "";
-  h += '<div class="afold' + (AF_OPEN ? " open" : "") + '"><button type="button" class="afhead' + (AF_PULSE ? " pulse" : "") + '" id="afhead" data-action="lib-afold" aria-expanded="' + (AF_OPEN ? "true" : "false") + '" aria-controls="afbody">' + LG_CHEV + '<span class="afok">' + OK_ICO + '</span><span>Answered</span><span class="afn">' + n + '</span></button>';
-  h += '<div class="afbody" id="afbody"' + (AF_OPEN ? "" : " hidden") + '>';
-  var named = groups.filter(function(G){ return G.done.length; }).length > 1;
-  groups.forEach(function(G){
-    if(!G.done.length) return;
-    var label = G.name || "Other rounds";
-    if(named) h += '<div class="afsub' + (G.k ? "" : " none") + '"><span class="afsn" ' + dirA(label) + '>' + esc(label) + '</span><span class="afn">' + G.done.length + '</span></div>';
-    h += '<div role="list" aria-label="' + esc(named ? label + ", answered" : "Answered") + '">';
-    G.done.forEach(function(e){ h += libRowHTML(e); });
-    h += '</div>';
-  });
-  return h + '</div></div>';
-}
-function rowsHTML(list, label){
-  var h = '<div class="lgbody" role="list" aria-label="' + esc(label) + '">';
-  list.forEach(function(e){ h += libRowHTML(e); });
-  return h + '</div>';
-}
-function listHTML(V){
-  if(!V.total) return { list: false, h: '<div class="lempty">Every round you load is listed here, with its answers, until you delete it.</div>' };
-  var h = "";
-  if(V.order.length === 1 && V.order[0] === ""){
-    var G0 = V.groups[""];
-    h += G0.left.length ? rowsHTML(G0.left, "Rounds to answer") : '<div class="lempty">Nothing left to answer.</div>';
-    return { list: false, h: h + answeredHTML([G0]) };
-  }
-  if(V.filt !== "*"){
-    var P1 = V.groups[V.filt], label = P1.name || "Other rounds";
-    h += '<section class="lgroup' + (P1.k ? "" : " none") + '" data-pk="' + esc(P1.k) + '">' + groupHeadHTML(P1, false);
-    h += P1.left.length ? rowsHTML(P1.left, label) : '<div class="lempty">Nothing left to answer in ' + esc(label) + '.</div>';
-    return { list: false, h: h + '</section>' + answeredHTML([P1]) };
-  }
-  var left = 0, named = 0, folded = lfoldList(), all = [];
-  V.order.forEach(function(k){ var G = V.groups[k]; all.push(G); left += G.left.length; if(k && G.left.length) named++; });
-  h += '<div class="lsum">' + (!left ? "Nothing left to answer." : plur(left, "round") + " to answer" + (named ? " in " + plur(named, "project") : "")) + '</div>';
-  V.order.forEach(function(k, g){
-    var G = V.groups[k], shut = folded.indexOf(G.k) !== -1, bid = "lgb-" + g;
-    if(!G.left.length) return;
-    h += '<section class="lgroup' + (G.k ? "" : " none") + (shut ? " shut" : "") + '" data-pk="' + esc(G.k) + '">' + groupHeadHTML(G, true, shut, bid);
-    h += '<div class="lglast" ' + dirA(G.left[0].title || "") + '>Latest: ' + esc(G.left[0].title || "Untitled round") + '</div>';
-    h += '<div class="lgbody" id="' + bid + '" role="list" aria-label="' + esc(G.name || "Other rounds") + '">';
-    G.left.forEach(function(e){ h += libRowHTML(e); });
-    h += '</div></section>';
-  });
-  return { list: false, h: h + answeredHTML(all) };
-}
-function afToggle(){
-  AF_OPEN = !AF_OPEN;
-  var b = document.getElementById("afhead"), body = document.getElementById("afbody");
-  if(!b || !body) return;
-  body.hidden = !AF_OPEN;
-  b.parentNode.classList.toggle("open", AF_OPEN);
-  b.setAttribute("aria-expanded", AF_OPEN ? "true" : "false");
-}
-/* Load redraws often (a save, a folder's state, another page), so the button that had the keyboard keeps it. */
+/* The list redraws often (a save, a folder's state, another page), so the button that had the keyboard keeps it. */
 function cssAttr(v){ return String(v).replace(/["\\]/g, "\\$&"); }
 function lpFocusKey(){
   var a = document.activeElement, d = document.getElementById("drawer");
@@ -7008,31 +7275,15 @@ function lpFocusBack(f){
   var el = document.querySelector(sel);
   if(el && el !== document.activeElement) focusQuiet(el);
 }
-function renderLib(){
-  var el = document.getElementById("liblist"), pa = document.getElementById("projarea");
-  if(!el) return;
-  var V = libView(), f = lpFocusKey(), L = listHTML(V);
-  if(pa) pa.innerHTML = projAreaHTML(V);
-  if(L.list) el.setAttribute("role", "list"); else el.removeAttribute("role");
-  el.innerHTML = L.h;
-  AF_PULSE = false;
-  lpFocusBack(f);
-}
 function projConnect(key){
   var e = libEntry(key);
   if(!e || !e.fkey) return;
   getHandle(key).then(function(h){ return askProject(key, { handle: h }); }).then(function(){ renderLib(); });
 }
-function bkToggle(){
-  var b = document.getElementById("bkbtn"), f = document.getElementById("bkfold");
-  if(!b || !f) return;
-  f.hidden = !f.hidden;
-  b.setAttribute("aria-expanded", f.hidden ? "false" : "true");
-}
 function openFromLib(key){
   if(key === CURKEY){ closeDrawer(); return; }
   if(!switchTo(key)){ setStatus("loader-status", false, "That round could not be read from this browser's storage."); return; }
-  closeDrawer();
+  if(drawerOpen) closeDrawer();
   greetRound();
   backAtToast();
 }
@@ -7070,11 +7321,13 @@ function deleteRound(key){
   renderLib();
   renderBadge();
   setStatus("loader-status", true, 'Deleted "' + title + '".');
-  if(drawerOpen && drawerId === "drawer" && (!document.activeElement || document.activeElement === document.body)) focusQuiet(document.querySelector("#liblist .lopen") || document.getElementById("pickbtn"));
+  if(libShown() && (!document.activeElement || document.activeElement === document.body)) focusQuiet(document.querySelector("#liblist .lopen") || document.getElementById("pickbtn"));
   });
 }
-function setInert(on){
+function setInert(on, id){
   var els = [document.querySelector("header"), document.querySelector(".wrap"), document.querySelector(".skip")];
+  /* Options over the page: the sidebar beside the round waits too. */
+  if(!on || id !== "drawer") els.push(document.getElementById("drawer"));
   for(var i=0;i<els.length;i++){
     if(!els[i]) continue;
     if(on){ els[i].setAttribute("inert", ""); } else { els[i].removeAttribute("inert"); }
@@ -7087,10 +7340,10 @@ function showDrawer(id, focusEl){
   if(tt){ tt.className = "toast"; }
   if(drawerOpen && drawerId !== id){ hideDrawerOnly(); }
   if(!drawerOpen){ lastFocus = document.activeElement; }
-  d.className = "drawer on";
+  d.classList.add("on");
   d.setAttribute("aria-hidden", "false");
   if(b){ b.className = "dback on"; }
-  setInert(true);
+  setInert(true, id);
   drawerOpen = true;
   drawerId = id;
   setTimeout(function(){ try{ if(focusEl && drawerOpen && drawerId === id) focusEl.focus(); }catch(e){} }, 60);
@@ -7098,15 +7351,24 @@ function showDrawer(id, focusEl){
 function hideDrawerOnly(){
   var d = drawerId ? document.getElementById(drawerId) : null;
   if(d && d.contains(document.activeElement)) try{ document.activeElement.blur(); }catch(e){}
-  if(d){ d.className = "drawer"; d.setAttribute("aria-hidden", "true"); }
+  if(d){ d.classList.remove("on"); d.setAttribute("aria-hidden", "true"); }
   var s = document.getElementById("loader-status");
   if(s){ s.className = "status"; s.textContent = ""; }
-  if(drawerId === "drawer"){ pasteBoxClose(); FLD.open = false; }
+  if(drawerId === "drawer"){ pasteBoxClose(); FLD.open = false; BKO = false; PICK.open = false; flyRender(); }
 }
 function openDrawer(){
   FLD.open = false;
-  AF_OPEN = false;
+  BKO = false;
+  PICK.open = false;
+  if(document.documentElement.classList.contains("rs")){
+    /* Beside the round, Load only unfolds the list and goes to Add round. */
+    if(!railOn()) railCollapse(false);
+    renderLib();
+    focusQuiet("#pickbtn");
+    return;
+  }
   showDrawer("drawer", document.getElementById("pickbtn"));
+  railSync();
   renderLib();
 }
 function openOptions(){
@@ -7124,6 +7386,7 @@ function closeDrawer(){
   setInert(false);
   drawerOpen = false;
   drawerId = null;
+  railSync();
   try{ if(lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus(); }catch(e){}
 }
 function wipeAll(){
@@ -7733,7 +7996,7 @@ var LINES = {
   }
 };
 /* Timings, in milliseconds. Kept in one place so they are easy to tune. */
-var TIMING = { cpoll: 4000, statMin: 35000, statMax: 75000, statChance: 0.6, nudge: 120000, yawn: 150000, sleep: 180000, remind: 60000, fast: 6000, speedGap: 300000, hatGap: 300000, longThink: 60000, minLine: 6000, lineBase: 1200, linePerChar: 55, lineMax: 11000, actionLine: 13000, piece: 800, faceHold: 1500, staleLine: 45000, poll: 4000, fileSave: 500, scanDelay: 150, back: 8000, bstype: 650, think: 1400, typed: 5000, hour: null, estChance: 1 / 3 };
+var TIMING = { cpoll: 4000, statMin: 35000, statMax: 75000, statChance: 0.6, nudge: 120000, yawn: 150000, sleep: 180000, remind: 60000, fast: 6000, speedGap: 300000, hatGap: 300000, longThink: 60000, minLine: 6000, lineBase: 1200, linePerChar: 55, lineMax: 11000, actionLine: 13000, piece: 800, faceHold: 1500, staleLine: 45000, poll: 4000, fileSave: 500, scanDelay: 150, back: 8000, holdNew: 60000, hilite: 6000, bstype: 650, think: 1400, typed: 5000, hour: null, estChance: 1 / 3 };
 try{ if(window.__WIZ_TIMING){ for(var tk in window.__WIZ_TIMING){ if(Object.prototype.hasOwnProperty.call(window.__WIZ_TIMING, tk)) TIMING[tk] = window.__WIZ_TIMING[tk]; } } }catch(e){}
 function nowHour(){ return typeof TIMING.hour === "number" ? TIMING.hour : new Date().getHours(); }
 var HOLD = { hat: 1600, knockout: 900, pick: 1300, skip: 1600, greet: 5600, milestone: 4200, error: 5200, finish: 6500, quip: 5200, batch: 4600,
@@ -10934,7 +11197,7 @@ function optReact(key, frame){
 
 var menuOpen = false, menuBy = null, menuCloseTimer = null, lastPointer = "mouse";
 var MENU_ORDER = ["mm-options", "mm-load", "mm-paste", "mm-sleep", "mm-eta", "mm-save", "mm-copy"];
-function wideMode(){ try{ return window.matchMedia("(min-width: 1440px)").matches; }catch(e){ return false; } }
+function wideMode(){ return roomFor(1440); }
 /* Where the companion stands: beside the cards on a wide screen, under the question list while the list is a
    column beside the cards, and beside the progress bar below that. Only the list's column needs the companion
    moved; the other two are CSS. */
@@ -13486,7 +13749,9 @@ document.addEventListener("click", function(ev){
     var fw = document.querySelector(".wrap"), ft = ev.target;
     if(fw && ft && fw.contains(ft) && ft.tagName !== "TEXTAREA" && ft.tagName !== "INPUT" && !(ft.closest && ft.closest("#notices"))){ followCatchUp(true); return; }
   }
-  if(FLD.open && !confirmOpen && ev.target && ev.target.closest && !ev.target.closest("#fldpop, #fldbtn, .fwarn")) foldersClose(false);
+  if(FLD.open && flyFloats() && !confirmOpen && ev.target && ev.target.closest && !ev.target.closest("#fldpop, #fldbtn, .fwarn")) foldersClose(false);
+  if(BKO && flyFloats() && !confirmOpen && ev.target && ev.target.closest && !ev.target.closest("#bkpop, #bkbtn")){ BKO = false; flyRender(); }
+  if(PICK.open && ev.target && ev.target.closest && !ev.target.closest("#pmenu, #pickp")) pickClose(false);
   if(OMENU && ev.target && ev.target.closest && (!ev.target.closest(".omwrap") || ev.target.closest(".omi"))) omSet(null);
   var el = ev.target;
   while(el && el !== document && !(el.getAttribute && el.getAttribute("data-action"))){ el = el.parentNode; }
@@ -13530,19 +13795,21 @@ document.addEventListener("click", function(ev){
   else if(act === "paste-load"){ pasteLoad(); }
   else if(act === "paste-clip"){ pasteClip(); }
   else if(act === "lib-filter"){ lfilterSet(el.getAttribute("data-k")); }
-  else if(act === "lib-more"){ PB_MORE = !PB_MORE; renderLib(); }
   else if(act === "folders-toggle"){ foldersToggle(); }
   else if(act === "folders-open"){ foldersOpen(el.getAttribute("data-key")); }
   else if(act === "folders-close"){ foldersClose(true); }
   else if(act === "proj-connect"){ projConnect(el.getAttribute("data-key")); }
   else if(act === "bk-toggle"){ bkToggle(); }
   else if(act === "lib-open"){ openFromLib(el.getAttribute("data-key")); }
-  else if(act === "lib-fold"){ lfoldToggle(el); }
   else if(act === "ans-jump"){ ansJump(); }
   else if(act === "lib-delete"){ deleteRound(el.getAttribute("data-key")); }
   else if(act === "lib-mark"){ libMark(el.getAttribute("data-key"), true); }
   else if(act === "lib-unmark"){ libMark(el.getAttribute("data-key"), false); }
   else if(act === "lib-afold"){ afToggle(); }
+  else if(act === "lib-afg"){ afgToggle(el.getAttribute("data-k")); }
+  else if(act === "pick-proj"){ pickToggle(); }
+  else if(act === "rail-rounds"){ railRounds(); }
+  else if(act === "rail-collapse"){ railCollapse(true); }
   else if(act === "sum-mark"){ sumMark(true); }
   else if(act === "sum-unmark"){ sumMark(false); }
   else if(act === "open-options"){ openOptions(); }
@@ -13692,7 +13959,9 @@ document.addEventListener("keydown", function(ev){
   if(ev.key === "Escape"){
     var m = document.getElementById("modal");
     if(m && m.className.indexOf("on") !== -1){ extraClose(); return; }
-    if(drawerOpen && drawerId === "drawer" && FLD.open){ foldersClose(true); return; }
+    if(PICK.open){ pickClose(true); return; }
+    if(FLD.open){ foldersClose(true); return; }
+    if(BKO){ bkToggle(); return; }
     if(drawerOpen){ closeDrawer(); return; }
   }
   if(drawerOpen) return;
@@ -13783,8 +14052,26 @@ window.addEventListener("resize", function(){ if(bsOn()) bsDevFit(); sideFade();
   t.addEventListener("pointerenter", function(){ if(toastTimer && t.className.indexOf(" on") !== -1){ clearTimeout(toastTimer); toastTimer = null; } });
   t.addEventListener("pointerleave", function(){ if(t.className.indexOf(" on") !== -1){ toastFor = 2000; toastArm(); } });
 })();
+document.addEventListener("input", function(ev){
+  var t = ev.target;
+  if(!t || !t.id) return;
+  if(t.id === "rsearch"){ LQ = t.value; renderLib(); }
+  else if(t.id === "pq"){ PICK.q = t.value; var l = document.getElementById("plist"); if(l) l.innerHTML = pickRowsHTML(libView()); }
+});
+document.addEventListener("keydown", function(ev){
+  var t = ev.target;
+  if(!t || !t.closest || !t.closest("#pmenu")) return;
+  var opts = Array.prototype.slice.call(document.querySelectorAll("#plist .po")), i = opts.indexOf(t);
+  if(ev.key === "Enter" && t.id === "pq"){ ev.preventDefault(); if(opts[0]) opts[0].click(); }
+  else if(ev.key === "ArrowDown"){ ev.preventDefault(); if(opts.length) opts[Math.min(i + 1, opts.length - 1)].focus(); }
+  else if(ev.key === "ArrowUp"){ ev.preventDefault(); if(i <= 0) focusQuiet("#pq"); else opts[i - 1].focus(); }
+});
+(function(){ var l = document.getElementById("rlogo"); if(l) l.innerHTML = ROAD_HAT; })();
+railSync();
+renderLib();
 placeCompanion();
-["(min-width: 1440px)", "(min-width: 881px)"].forEach(function(q){
+window.addEventListener("dwlayout", function(){ placeCompanion(); railSync(); renderLib(); });
+["(min-width: 881px)"].forEach(function(q){
   try{ var mq = window.matchMedia(q); if(mq.addEventListener){ mq.addEventListener("change", placeCompanion); } else if(mq.addListener){ mq.addListener(placeCompanion); } }catch(e){}
 });
 document.addEventListener("visibilitychange", function(){ if(document.hidden) noteSeen(); });
