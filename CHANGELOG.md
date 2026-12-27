@@ -2,6 +2,23 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.4.0, 25 December 2026
+
+Your rounds get a sidebar of their own.
+
+### Added
+
+- Wizard: the **rounds sidebar**, at the left of a window 1280 pixels wide or more, beside the round you're answering. It lists the rounds still to answer like an inbox, newest first, each with its project's colour, when it came, its tagline, and a ring for how far you got. Its arrow folds it into a thin rail and back, and the wizard remembers which.
+- Wizard: **Search rounds**, at the top of the list, finds rounds by title, tagline, or project.
+- Wizard: a searchable project picker in place of the project buttons, with how many rounds each project has to answer, so it works with many projects.
+
+### Changed
+
+- Wizard: **Answered** keeps each project in a fold of its own, closed at first.
+- Wizard: connected folders and relays, with the projects still waiting for a folder, are under **Connect** in the sidebar's rail; **Backup** sits at the foot of the rail, beside Install. Each opens as a panel of the sidebar, in place of the rounds list, and **Rounds** brings the list back.
+- Wizard: a new round no longer takes the place of one you opened less than a minute ago, even if you haven't answered anything yet. When it waits and the rounds list is in view, its row lights up there in place of the notice. On a wide window the Load button is gone, since the list is always there; on a narrower one, Load opens the same sidebar as a drawer.
+- Wizard: the wide layouts, for the context beside the answers and the companion beside the card, go by the room left beside the sidebar, not by the window's width.
+
 ## Wizard 1.3.0 and skill 1.3.0, 24 December 2026
 
 You choose whether Claude listens for your answers.
