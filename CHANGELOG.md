@@ -2,6 +2,27 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.5.0, 28 December 2026
+
+Your rounds open from the top bar, in a panel like Options.
+
+### Added
+
+- Wizard: two views of the rounds list, newest first and grouped by project. Both show the same row, and the wizard remembers which one you use.
+- Wizard: a later round takes the earlier one's place. When Round 2 of a series comes in, Round 1 moves to Answered by itself, and **Back to answer** brings it back.
+- Wizard: **Older**, near the end of the list, holds the rounds you haven't touched for a week. **Rounds list**, in Options, makes it 3 days, 2 weeks, or never.
+- Wizard: **Connections** shows each folder and relay as a tile. Opening one lets you name it, and choose whether its new rounds open by themselves or wait in the list.
+- Wizard: **Guide**, at the foot of the panel, shows how a round works in four short pages, with your companion in them.
+
+### Changed
+
+- Wizard: **Rounds**, in the top bar, replaces the sidebar, its rail, and the Load button. The panel slides over the page and never moves it. Pressing the button again, or anywhere outside, closes it. Options works the same way, and both open under the top bar.
+- Wizard: pasting a round and opening a file are two icon buttons of the same size, side by side.
+- Wizard: a row shows the title, a circle with how many questions you answered, when it last changed, and its project. The tagline shows when the mouse rests on it.
+- Wizard: one **Connect** button asks whether to connect a folder or a relay.
+- Wizard: the number on Rounds, and the companion's reminder, count only new rounds, not every round still to answer.
+- What the files look like moved from the wizard into the README.
+
 ## Wizard 1.4.0, 25 December 2026
 
 Your rounds get a sidebar of their own.

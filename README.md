@@ -25,7 +25,7 @@ A local copy of `index.html` keeps working as a plain page; installing is for th
 
 1. **Ask for a round.** Say "d-wizard this" and name the topic. Claude may also start one on its own when decisions need weighing.
 2. **Get the round file.** In Claude it arrives as a file in the chat, even when Claude can reach your folders. In Claude Code it lands in `wizard-rounds/` in your project.
-3. **Load and answer.** Open the wizard and press **Add round** in the rounds sidebar (on a narrow window, **Load** opens it), then choose the file, drag it in, or press **Paste JSON** to load what you copied. Answer each question, or skip it to leave it open. The round **×** beside an answer takes it back, and on a grouped card each answered row has one after its pen. A question's context sits between the question and its answers: **Hide** on the Context panel folds it on that question, and Options can move it under the answers, or beside them on a wide screen. What can't be undone stands out as **At stake**. While the answers are below the window, **Answers below** takes you to them, and Back, Skip, and Finish now stay at the bottom of the window. The bar on top has a flag where each section starts and a wizard hat where you are.
+3. **Load and answer.** Open the wizard and press **Rounds** in the top bar. Its two gold buttons bring a round in: the clipboard loads what you copied, and the page with a plus opens a file. You can also drop the file anywhere on the wizard. Answer each question, or skip it to leave it open. The round **×** beside an answer takes it back, and on a grouped card each answered row has one after its pen. A question's context sits between the question and its answers: **Hide** on the Context panel folds it on that question, and Options can move it under the answers, or beside them on a wide screen. What can't be undone stands out as **At stake**. While the answers are below the window, **Answers below** takes you to them, and Back, Skip, and Finish now stay at the bottom of the window. The bar on top has a flag where each section starts and a wizard hat where you are.
 4. **Send the answers back.** Choose **Copy answers JSON** in the companion's menu or on the last screen, and paste it to Claude. Or use **Save round** and give Claude the file. In Chrome or Edge, saving writes the answers into the round file itself, so in Claude Code you just say the answers are ready.
 
 ## Brainstorms
@@ -51,17 +51,30 @@ Send each round back the way you send a round. Brainstorms need wizard 0.9.0 and
 
 ## Rounds by project
 
-Every round names the project it's about, in Claude and in Claude Code alike, whatever folder it's written into. On a window 1280 pixels wide or more, the **rounds sidebar** sits at the left, beside the round you're answering; on a narrower one, **Load** opens it as a drawer. The arrow at its top folds it into a thin rail and opens it again, and the wizard remembers which. The list reads like an inbox: the rounds still to answer, newest first, each row with its project's colour and name, when it came, its title, its tagline, and a ring for how far you got. A new round has a dot. **Search rounds** finds rounds by title, tagline, or project. The project picker above the list shows **All projects** or the one you picked; it opens a searchable list of every project with how many rounds each has to answer, so it works with many projects, and the project you picked last stays picked. Names match loosely, so `decision-wizard` and `Decision Wizard` are one project. **Answered**, a fold at the end of the list, holds the rest: rounds with every question answered, and rounds you marked as answered. Inside it each project has its own fold, closed at first; the wizard remembers what you open. **Mark answered** and the bin that deletes a round show when the mouse rests on its row. A marked round offers **Back to answer** in the same place. **Answers so far**, the last screen, offers **Mark as answered** too while questions are still open. The mark stays in this browser and its backups, never in the round's file, so Claude still reads its open questions as open, and a new version of the round brings it back as New. The round you have open stays in the list until you open another. Rounds from before keep their answers: a round with no project sorts under its product, then under its folder's name, or under **Other rounds**. A round whose project is only a folder on its own path, while its product names another project, sorts under its product, as Nullovation City's rounds from before its skill 0.1.2 do: they all named the city. Two projects can each have their own "Round 1".
+Every round names the project it's about, in Claude and in Claude Code alike, whatever folder it's written into. **Rounds**, in the top bar, opens the list as a panel over the page, under the bar. Press the button again, or anywhere outside the panel, to close it. The number on the button is how many new rounds are waiting.
+
+- **The list** shows the rounds still to answer, newest first. Each row has the title, a circle and a count for how far you got, when it last changed, and its project. The check mark marks a round as answered and the bin deletes it; both show when the mouse rests on the row.
+- **Two views.** The buttons beside the search box switch between newest first and grouped by project. The wizard remembers which, and which groups you folded.
+- **Find a round.** **Search rounds** looks through titles, taglines, and projects. The project picker under it shows one project's rounds, or all of them.
+- **A later round takes the earlier one's place.** When Round 2 of a series comes in, Round 1 moves to Answered by itself, whatever was left open in it. A series is one project's rounds whose titles differ only in the round's number.
+- **Older** holds the rounds you haven't touched for a week. **Rounds list**, in Options, makes it 3 days, 2 weeks, or never.
+- **Answered** holds the rounds with every question answered, the ones you marked, and the ones a later round replaced, one fold per project. **Back to answer**, on the row of one that still has open questions, brings it back.
+
+None of this is written into a round's file, so Claude still reads its open questions as open. It stays in this browser and its backups. A new version of a round you marked brings it back as New, and the round you have open stays in the list until you open another. **Answers so far**, the last screen, offers **Mark as answered** too while questions are still open.
+
+Project names match loosely, so `decision-wizard` and `Decision Wizard` are one project. A round with no project sorts under its product, then under its folder's name, or under **Other rounds**. A round whose project is only a folder on its own path, while its product names another project, sorts under its product, as Nullovation City's rounds from before its skill 0.1.2 do: they all named the city. Two projects can each have their own "Round 1".
 
 ## Project folders, for Claude Code
 
-A round Claude Code writes names the `wizard-rounds/` folder it's in. The first time you load a round from a folder, the wizard says which project's folder it came from, and asks you to connect that folder once, because a web page can't open a folder from a written path. It names the project first and the folder second, since one folder can hold several projects' rounds, and the copy button beside the path puts it on the clipboard for the folder picker's address bar. The wizard checks that the folder holds the round, then remembers it, by the folder's own name. You can also start from the folder: **Connect a folder**, under **Connect** in the rounds sidebar, connects it and opens its newest round that has no answers yet. A project whose rounds name a folder the wizard doesn't have yet is listed under **Connect** with **Connect folder**. From then on:
+A round Claude Code writes names the `wizard-rounds/` folder it's in. The first time you load a round from a folder, the wizard says which project's folder it came from, and asks you to connect that folder once, because a web page can't open a folder from a written path. It names the project first and the folder second, since one folder can hold several projects' rounds, and the copy button beside the path puts it on the clipboard for the folder picker's address bar. The wizard checks that the folder holds the round, then remembers it, by the folder's own name. You can also start from the folder: open **Rounds**, then **Connections** at its foot, press **Connect**, and choose **A folder**. The wizard connects it and opens its newest round that has no answers yet. From then on:
 
 - **Your answers save themselves.** Each answer is written into the round's file a moment after you give it. The round counts as finished once you leave the question that completes it, with **Next** for one, so a note on your last answer gets there too. When you're done, tell Claude the answers are ready; there's nothing to copy.
-- **New rounds open by themselves.** A round that lands in the folder opens right away. If you're partway through another round, or opened the one on screen less than a minute ago, it waits in the rounds list instead, with a count on the sidebar's Rounds button and on Load. With the list in view, its row lights up there; otherwise a notice says it's waiting.
+- **New rounds open by themselves.** A round that lands in the folder opens right away. If you're partway through another round, or opened the one on screen less than a minute ago, it waits in the rounds list instead, and the number on the Rounds button goes up. With the list open, its row lights up there; otherwise a notice says it's waiting.
 - **Corrected rounds arrive too.** When Claude rewrites a round you've started, the answers to questions that didn't change stay. If an answer would be cleared, the new version waits: **Review** on the round lets you keep yours or replace them.
 
-This works in Chrome and Edge on a computer, while the wizard is open. In a browser tab, the browser asks for your OK again on a later visit: choose **Allow on every visit** there, and it stops asking. The installed app keeps access by itself. **Connect**, in the rounds sidebar, opens a panel in place of the rounds list, and **Rounds** brings the list back. It lists the folders the wizard has, each with its path and **Forget**; a dot on it means a folder needs you. A working folder shows nothing else; one that waits for your OK, is blocked, or can't be found has its own line above the rounds list, and **Allow** waits in Connect.
+This works in Chrome and Edge on a computer, while the wizard is open. In a browser tab, the browser asks for your OK again on a later visit: choose **Allow on every visit** there, and it stops asking. The installed app keeps access by itself.
+
+**Connections** shows every folder and relay as a tile with its name. Click a tile to open it: give it a name of your own, copy its path, or **Forget** it. **New rounds open by themselves** is a switch for each one; off, its new rounds wait in the list as new and never take the screen. A tile that says **Needs you** waits for your OK, is blocked, or can't be found, and opening it says what to do. A dot on **Connections** means one of them does.
 
 ## Relay channels, from any machine to any device
 
@@ -70,7 +83,7 @@ A project folder only works when Claude Code and the wizard are on the same comp
 Everything is encrypted before it leaves your device or Claude's machine. The relay only ever holds ciphertext: it never sees a round, an answer, a file name, or the key.
 
 - **Make a channel.** On the machine Claude runs on: `node d-wizard/scripts/relay.mjs pair --relay https://your-relay`. It prints a pairing code, a link, and the link as a QR code. On another machine Claude runs on, `relay.mjs join <code>` uses the same channel.
-- **Pair each device once.** Open the link, or scan the QR code with a phone's camera, or choose **Connect a relay** under **Connect** in the rounds sidebar and paste the code. A paired wizard shows the QR again: **Show QR**, next to the channel in Connect, pairs your phone from your desktop.
+- **Pair each device once.** Open the link, or scan the QR code with a phone's camera, or press **Connect** in Connections, choose **A relay**, and paste the code. A paired wizard shows the QR again: **Show QR**, in the relay's tile, pairs your phone from your desktop.
 - **Keep the code private.** Anyone who has it can read and answer the channel's rounds.
 - **Choose whether Claude listens.** **Claude listens for my answers**, under Answering in Options, shows once a relay is connected. Off, as it starts, Claude sends a round and waits until you tell it you're done. On, it carries on by itself as soon as you finish the last question. The switch is kept in the channel, encrypted like the rounds, so it's the same on every device you paired, and turning it off also stops a Claude that is already listening.
 
@@ -101,13 +114,60 @@ A folder that can't be added, such as one with no idle picture or over 5 MB, get
 
 Your companions know you together, as if they share a room: the day of your first round, how many rounds you've finished, the last day you were here, and who was with you then. Each one also counts its own rounds with you, and remembers the last three lines it said for each moment, so a line comes back only after three others, or after all the others when a moment has fewer than four. A companion you remove or hide keeps its count, so it remembers you if it comes back, and the others don't mention it while it's gone. The memory stays in this browser and goes into a backup.
 
-Quill and Swoop speak from it. They welcome you back after 2 days or more away, say something kind about whoever was with you last, notice when it's been 30 of your rounds since they did one with you, and say your first round, your 10th, 50th, and every 100th once, in place of the finish line, and a year since your first round. Once a sitting, they say how many other rounds are still to answer, with a button that opens the oldest, and now and then, after a round, how their estimate did. A greeting opens with one opener: the first that fits of these, then late at night, good morning, and back. Stat remarks, in Options, quiets them all. The builder lists these moments under Knowing you, Milestones, and The summary, and Claude writes them for a companion it makes. A companion's lines for them need wizard 1.1.0. A wizard older than that leaves the whole companion out over them, so reload one that's been open since before then.
+Quill and Swoop speak from it. They welcome you back after 2 days or more away, say something kind about whoever was with you last, notice when it's been 30 of your rounds since they did one with you, and say your first round, your 10th, 50th, and every 100th once, in place of the finish line, and a year since your first round. Once a sitting, they say how many new rounds are waiting, with a button that opens the oldest, and now and then, after a round, how their estimate did. A greeting opens with one opener: the first that fits of these, then late at night, good morning, and back. Stat remarks, in Options, quiets them all. The builder lists these moments under Knowing you, Milestones, and The summary, and Claude writes them for a companion it makes. A companion's lines for them need wizard 1.1.0. A wizard older than that leaves the whole companion out over them, so reload one that's been open since before then.
 
 ## Your answers stay with you
 
 Rounds and answers are kept in your own browser, and files go only where you save them. With a project folder connected, your answers are also written into that folder's round files, and nowhere else. Nothing you answer is sent anywhere; the page only loads its fonts from Google Fonts.
 
-Each copy of the wizard keeps its own list of rounds, and clearing a browser's site data erases that list. **Back up all rounds**, under **Backup** at the foot of the rounds sidebar and next to Clear everything in Options, writes every round and its answers to one file, with what your companions remember about you. Load that file in any copy of the wizard to bring the rounds back: it adds what's missing, updates what the backup has a newer copy of, and asks before touching a round that changed after the backup was made. What the companions remember is added to what that copy remembers, and nothing is taken away.
+Each copy of the wizard keeps its own list of rounds, and clearing a browser's site data erases that list. **Back up all rounds**, under **Backup** at the foot of the Rounds panel and next to Clear everything in Options, writes every round and its answers to one file, with what your companions remember about you. **Restore**, beside it, opens that file in any copy of the wizard and brings the rounds back: it adds what's missing, updates what the backup has a newer copy of, and asks before touching a round that changed after the backup was made. What the companions remember is added to what that copy remembers, and nothing is taken away.
+
+## What the files look like
+
+You never need this to use the wizard. It's for anyone writing a round by hand, or reading the files with a script.
+
+### Round
+
+Either a bare array of questions, or an object `{ "config": {...}, "questions": [...] }`.
+
+`config` can hold:
+
+| Field | What it is |
+|---|---|
+| `title`, `tagline`, `product` | The round's title, the line under it, and the team or product. The title is the round's name in the list. |
+| `project` | The project the round is about. A round with none sorts under its product. |
+| `folder` | The full path of the `wizard-rounds/` folder the round's file is in, for rounds Claude Code writes. |
+| `needs_wizard` | The oldest wizard version the round is made for. |
+
+Each question needs `id`, `section`, `title`, and `options`, a list of answers. Ids are unique in the round, and row ids inside a batch. The rest is optional:
+
+| Field | What it does |
+|---|---|
+| `question` | The question itself, shown large, with the title as a small topic line above it. |
+| `context` | Why the question exists and what's at stake. |
+| `detail` | A list of `{ "kind", "src", "text" }`. The kind is `quote`, `note`, `code`, or `stake`; code keeps its indentation and shows `src` as written. |
+| `links` | A list of `{ "label", "url" }`. |
+| `extra` | A popup behind a button, `{ "label", "blocks" }`, or a list of them. A block is a `text`, a `table` with `title`, `columns`, and `rows`, or a quote, note, or code block. |
+| `recommend`, `because` | The label of the recommended option, and the reason, finishing "I recommend this because". |
+| `customLabel` | The words on the box for a typed answer. |
+| `custom`, `skip` | `false` takes away the typed answer, or Skip. |
+| `followups` | Questions that open under this one, each with `when`: the answers that open it. |
+| `type` | `batch` shares the options between rows, listed in `items` as `{ "id", "label", "note" }`. `rank` puts 2 to 10 options in order, and `recommend` is the whole order. `number` takes `min`, `max`, `step`, and `unit` in place of options. `bracket` runs 4 to 32 options in knockout pairs, in the listed order. |
+
+### Brainstorm
+
+An object with `config.kind` set to `brainstorm`, a `topic` (a `title` and a `question`, and `context`, `detail`, `links`, and `extra` as a question has them), and the cards of one of its two rounds. Ids use letters, digits, `-`, and `_`, and are unique; ids like `u1` are kept for your own cards.
+
+- **Round 1** has `hold`, the six hats with Blue first, each with a `question` if it asks one; `sparks`, a hat with a `line` and up to three `{ "id", "text" }`; `suggest`, the six hats with Blue last, each with a `line` and up to four `ideas` as `{ "id", "text", "why" }`; and `recap` with its `line`. Sparks and recap are optional.
+- **Round 2** has `aims`: Blue's `line`, your `goals`, what to `avoid`, and `said`, the answers from round 1 that weren't ideas. Then `extras`, more ideas from the hats, optional; `ideas` as `{ "id", "text", "by", "hat", "from", "council" }`; and `order` with its `line`, optional. `by` is `you`, the hat that suggested it, or `merged`, and then `merged` lists the cards it came from. `council` holds up to four `{ "hat", "say" }` per hat.
+
+### What the wizard writes
+
+- **Saved file.** The answers with the whole round under `round`, so opening it picks up where you left off. Answers saved into a project folder have the same form.
+- **Answers JSON.** `meta` and `answers`, what Copy answers JSON gives. Loaded on their own, answers go into the round with the same title, or into the open one. Matching ids are replaced, and an open entry is ignored unless it carries a note. A note comes back as `comment`.
+- **Backup.** Every round with its answers, each in the saved form, under `rounds`.
+
+Complete examples are in [d-wizard/references](d-wizard/references).
 
 ## What's in this repository
 
@@ -118,7 +178,7 @@ Each copy of the wizard keeps its own list of rounds, and clearing a browser's s
 
 ## Versions
 
-- **Wizard: 1.4.0.** It's shown at the bottom of the wizard's Options panel.
+- **Wizard: 1.5.0.** It's shown at the bottom of the wizard's Options panel.
 - **Skill: 1.3.0.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, 1.1.0 for a companion's lines in the moments that come from what the companions remember, 1.2.0 for relay channels, and 1.3.0 for the switch that lets Claude listen for answers.
 
 A minor update bumps the last number (0.2.2). A major update bumps the middle number (0.3.0). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).

@@ -13,9 +13,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <script>
-/* The rounds sidebar stays beside the round at 1280 px and wider: 400 px open, 60 px folded to its bar. What is
-   left of the window decides the wide-screen layouts (w1440, w1600) that used to follow the window itself. */
-(function(){var d=document.documentElement,was="";function f(){var c=false;try{c=localStorage.getItem("decision-wizard-rcollapse-v1")==="1";}catch(e){}var w=window.innerWidth||d.clientWidth,on=w>=1280,s=on?(c?60:400):0,cw=w-s,now=[on,c,cw>=1440,cw>=1600].join();d.classList.toggle("rs",on);d.classList.toggle("rsc",on&&c);d.classList.toggle("w1440",cw>=1440);d.classList.toggle("w1600",cw>=1600);d.style.setProperty("--rsw",s+"px");if(was&&now!==was){try{window.dispatchEvent(new Event("dwlayout"));}catch(e){}}was=now;}window.dwLayout=f;f();window.addEventListener("resize",f);})();
 (function(){try{var s=JSON.parse(localStorage.getItem("decision-wizard-settings-v1")||"null")||{};var t=s.theme;if(!t){var o=localStorage.getItem("decision-wizard-theme");t=(o==="light"||o==="dark")?o:"dark";}if(t==="system"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");if(s.size==="compact"||s.size==="large"){document.documentElement.setAttribute("data-size",s.size);}}catch(e){}})();
 </script>
 <style>
@@ -124,7 +121,7 @@ html[data-topbar="bar"] #app .ptop{position:sticky;top:var(--topbar-h,60px);z-in
 #app > .controls::before{content:"";position:absolute;left:0;right:0;top:8px;border-top:1px solid var(--line);pointer-events:none}
 #app > .controls > *{position:relative}
 /* D1: the Answers below pill */
-.anspill{position:fixed;z-index:31;left:calc(50% + var(--rsw,0px) / 2);bottom:calc(var(--ctlh,0px) + 12px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 13px;border-radius:999px;background:var(--green-soft);border:1px solid var(--green);color:var(--ink);font:inherit;font-size:calc(14.5px*var(--fs));font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer}
+.anspill{position:fixed;z-index:31;left:50%;bottom:calc(var(--ctlh,0px) + 12px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 13px;border-radius:999px;background:var(--green-soft);border:1px solid var(--green);color:var(--ink);font:inherit;font-size:calc(14.5px*var(--fs));font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer}
 .anspill[hidden]{display:none}
 .anspill svg{color:var(--green)}
 .anspill .apn{font-weight:600;color:var(--muted)}
@@ -157,17 +154,23 @@ html[data-topbar="bar"] #app .ptop{position:sticky;top:var(--topbar-h,60px);z-in
   .sitem .dot{margin-top:5px}
   .sitem .stt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 }
-html.w1440 .layout{grid-template-columns:280px minmax(0,1fr)}
-html.w1600 .wrap,html.w1600 .head-in{max-width:1170px}
-html.w1600 .layout{grid-template-columns:300px minmax(0,1fr)}
-html.w1440.w1600 #mascot{width:clamp(120px,calc((100vw - var(--rsw,0px) - 1130px) / 2 - 40px),240px)}
+@media(min-width:1440px){
+  .layout{grid-template-columns:280px minmax(0,1fr)}
+}
+@media(min-width:1600px){
+  .wrap,.head-in{max-width:1170px}
+  .layout{grid-template-columns:300px minmax(0,1fr)}
+  html #mascot{width:clamp(120px,calc((100vw - 1130px) / 2 - 40px),240px)}
+}
 /* C1: Beside the answers */
 .ctxsplit{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:18px;align-items:start}
 .ctxsplit > section.ctx{margin:0}
 .ctxans{min-width:0}
 .ctxans .ocards{grid-template-columns:minmax(0,1fr)}
-html.w1600[data-ctx="beside"] .wrap,html.w1600[data-ctx="beside"] .head-in{max-width:min(1400px,calc(100vw - var(--rsw,0px) - 340px))}
-html.w1600[data-ctx="beside"] #mascot{width:clamp(110px,calc((100vw - var(--rsw,0px) - min(1400px,100vw - var(--rsw,0px) - 340px)) / 2 - 30px),200px)}
+@media(min-width:1600px){
+  html[data-ctx="beside"] .wrap,html[data-ctx="beside"] .head-in{max-width:min(1400px,calc(100vw - 340px))}
+  html[data-ctx="beside"] #mascot{width:clamp(110px,calc((100vw - min(1400px,100vw - 340px)) / 2 - 30px),200px)}
+}
 /* K1: the stake block */
 .cstake{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:9px 12px;border-radius:10px;background:var(--amber-soft);border:1px solid var(--amber);border-left-width:4px;color:var(--ink);font-size:calc(14.5px*var(--fs));line-height:1.55}
 .cstake svg{flex:none;margin-top:3px;color:var(--amber)}
@@ -440,34 +443,33 @@ table.xt td:first-child{font-weight:700}
 .lopen:focus-visible,.ldel:focus-visible,.lmark:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 .ltitle{display:flex;align-items:center;gap:6px;min-width:0;font-weight:700;font-size:calc(14.5px*var(--fs));line-height:1.35}
 .ltt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lcheck{flex:none;width:14px;height:14px;color:var(--green)}
-.lmeta{display:flex;gap:10px;flex-wrap:wrap;font-size:calc(12px*var(--fs));color:var(--muted);font-variant-numeric:tabular-nums}
+.lmeta{display:flex;font-size:calc(12px*var(--fs));color:var(--muted);font-variant-numeric:tabular-nums}
 .lnow{font-weight:700;color:var(--green)}
-.ldel,.lmark{flex:none;display:none;border:0;border-left:1px solid var(--line2);background:transparent;color:var(--muted);padding:0 14px;font-size:calc(12.5px*var(--fs));font-weight:600;cursor:pointer;white-space:nowrap}
-.ldel{padding:0 12px}
+.ldel,.lmark{flex:none;display:none;border:0;border-left:1px solid var(--line2);background:transparent;color:var(--muted);padding:0 12px;cursor:pointer}
 .ldel svg{display:block;width:16px;height:16px}
+.lmark svg{display:block;width:17px;height:17px}
 .lrow:hover .ldel,.lrow:focus-within .ldel,.lrow:hover .lmark,.lrow:focus-within .lmark,.lrow.acts .ldel,.lrow.acts .lmark{display:block}
-.lrow:hover .lmeta,.lrow:focus-within .lmeta{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
 @media(hover:none){.ldel,.lmark{display:block}}
 .ldel:hover{color:var(--red);background:var(--red-soft)}
 .lmark:hover{color:var(--green);background:var(--green-soft)}
 .lmark.back:hover{color:var(--ink);background:var(--line2)}
-.lmk{font-weight:700;color:var(--green)}
-/* Load: Answered, the fold at the end of the list */
-.afold{margin-top:14px}
-.afhead{display:flex;align-items:center;gap:9px;width:100%;background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;text-align:left;color:var(--muted);font-weight:700;font-size:calc(13.5px*var(--fs))}
-.afhead:hover{border-color:var(--muted);color:var(--ink)}
-.afhead:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.afhead .lgchev{transform:rotate(-90deg)}
-.afold.open .afhead .lgchev{transform:none}
-.afold.open .afhead{border-color:transparent transparent var(--line);border-radius:0;padding-left:2px}
+/* Older and Answered, the folds at the end of the rounds list, and in Answered a fold per project */
+.afold{margin-top:8px}
+.afhead{display:flex;align-items:center;gap:9px;width:100%;padding:9px 4px;border:0;border-radius:12px;background:transparent;color:var(--ink);font-size:calc(13.5px*var(--fs));font-weight:700;text-align:left;cursor:pointer}
+.afhead:hover{background:var(--line2)}
+.afhead:focus-visible{outline:3px solid var(--focus);outline-offset:-1px}
+.afhead small{margin-left:3px;font-weight:500;font-size:calc(12px*var(--fs));color:var(--muted)}
+.afhead .lgchev,.afgh .lgchev{transform:rotate(-90deg)}
+.afold.open > .afhead .lgchev,.afg.open > .afgh .lgchev{transform:none}
 .afhead .afok{flex:none;width:14px;height:14px;color:var(--green)}
-.afhead .afn{font-weight:600;font-size:calc(12.5px*var(--fs));font-variant-numeric:tabular-nums}
-.afbody{padding-top:8px}
-.afsub{display:flex;align-items:center;gap:8px;min-width:0;margin:10px 2px 6px;font-weight:700;font-size:calc(13px*var(--fs));color:var(--proj)}
-.afsub.none{color:var(--muted)}
-.afsub .afsn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.afsub .afn{flex:none;font-weight:600;font-size:calc(12px*var(--fs));color:var(--muted)}
+.afhead .afn,.afgh .afn{margin-left:auto;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.afbody{padding-top:4px}
+.afgs{margin:2px 0 0 12px;padding-left:4px;border-left:1px solid var(--line)}
+.afgh{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:calc(13px*var(--fs));font-weight:700;text-align:left;cursor:pointer}
+.afgh:hover{background:var(--line2)}
+.afgh:focus-visible{outline:3px solid var(--focus);outline-offset:-1px}
+.afgh i{flex:none;width:8px;height:8px;border-radius:3px}
+.afgh .afsn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .afhead.pulse{animation:afpulse 1.1s ease-out}
 @keyframes afpulse{0%{box-shadow:0 0 0 0 var(--green)}100%{box-shadow:0 0 0 8px transparent}}
 @media(prefers-reduced-motion:reduce){.afhead.pulse{animation:none}.afhead .lgchev{transition:none}}
@@ -488,15 +490,11 @@ table.xt td:first-child{font-weight:700}
 .oversion{margin-top:18px;text-align:center;font-size:calc(12.5px*var(--fs));color:var(--muted);font-variant-numeric:tabular-nums}
 .odanger p{font-size:calc(13.5px*var(--fs));color:var(--muted);line-height:1.5;margin-bottom:12px}
 .lempty{font-size:calc(13.5px*var(--fs));color:var(--muted);line-height:1.5}
-.fmtnote{border:1px solid var(--line2);border-radius:10px;background:var(--panel);padding:12px 14px;margin:0 0 16px}
-.fmtnote .dsec{margin:0 0 4px}
-.ldef{font-size:calc(12.5px*var(--fs));color:var(--muted);margin:8px 0;line-height:1.6}
-.ldef:last-child{margin-bottom:0}
 .dropveil{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(14,91,70,.22);padding:18px}
 .dropveil.on{display:flex}
 .dropveil div{border:3px dashed #D2A62F;border-radius:20px;background:var(--card);color:var(--ink);padding:28px 36px;text-align:center;font-family:'Bricolage Grotesque',sans-serif;font-size:calc(24px*var(--fs));font-weight:800;pointer-events:none}
 .dropveil small{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:calc(14px*var(--fs));font-weight:500;color:var(--muted);margin-top:6px}
-.toast{position:fixed;left:calc(50% + var(--rsw,0px) / 2);bottom:calc(20px + var(--lift,0px));transform:translate(-50%,20px);width:max-content;max-width:min(560px,calc(100% - 32px));display:flex;align-items:center;gap:11px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:9px 16px 9px 10px;font-size:calc(14px*var(--fs));font-weight:500;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,.28);z-index:80;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.toast{position:fixed;left:50%;bottom:calc(20px + var(--lift,0px));transform:translate(-50%,20px);width:max-content;max-width:min(560px,calc(100% - 32px));display:flex;align-items:center;gap:11px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:9px 16px 9px 10px;font-size:calc(14px*var(--fs));font-weight:500;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,.28);z-index:80;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
 .toast.on{pointer-events:auto}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.bad{background:var(--card);color:var(--ink)}
@@ -603,13 +601,15 @@ html.mmopen .mstick,html.mmopen .sidecol.withcomp,html.mmopen .stage #mascot{z-i
   .stage .mthink .mtk.mty{flex:none;width:max-content;max-width:calc(100vw - 96px)}
 }
 .mbubble::before{content:"";position:absolute;top:calc(50% - 6px);left:-7px;width:12px;height:12px;background:var(--bub-bg);border-left:1px solid var(--bub-line);border-bottom:1px solid var(--bub-line);transform:rotate(45deg)}
-html.w1440 .stage{display:block}
-html.w1440 #mascot{position:absolute;top:0;bottom:0;left:calc(100% + 18px);width:clamp(120px,calc((100vw - var(--rsw,0px) - 1080px) / 2 - 40px),240px)}
-html.w1440 .mstick{position:sticky;top:80px;padding-top:116px;flex-direction:column;align-items:center}
-html.w1440 .mmenu{left:auto;right:0}
-html.w1440 .mframe{width:min(170px,100%);height:auto;aspect-ratio:200 / 262;margin-inline:auto}
-html.w1440 .mbubble{flex:none;width:100%}
-html.w1440 .mbubble::before{top:-7px;left:calc(50% - 6px);border-bottom:0;border-top:1px solid var(--bub-line)}
+@media(min-width:1440px){
+  .stage{display:block}
+  #mascot{position:absolute;top:0;bottom:0;left:calc(100% + 18px);width:clamp(120px,calc((100vw - 1080px) / 2 - 40px),240px)}
+  .mstick{position:sticky;top:80px;padding-top:116px;flex-direction:column;align-items:center}
+  .mmenu{left:auto;right:0}
+  .mframe{width:min(170px,100%);height:auto;aspect-ratio:200 / 262;margin-inline:auto}
+  .mbubble{flex:none;width:100%}
+  .mbubble::before{top:-7px;left:calc(50% - 6px);border-bottom:0;border-top:1px solid var(--bub-line)}
+}
 /* Under 1440 px the companion takes no height from the cards. Beside the question list it stands in the list's
    column, under the list (placeCompanion moves it there); on narrower screens it stands beside the progress bar,
    and its lines show over the bar. */
@@ -1013,18 +1013,10 @@ img.mimg.pix{image-rendering:pixelated}
 .sumproj.ok svg{color:var(--green)}
 .sumproj.bad{border-color:var(--red);background:var(--red-soft)}
 .sumproj.wait{border-color:var(--gold);background:var(--gold-soft)}
-.lnew{font-weight:800;color:var(--btn-fg);background:var(--btn-bg);border-radius:999px;padding:0 8px}
-/* Load, grouped by project */
-.lsum{font-size:calc(12.5px*var(--fs));color:var(--muted);margin:2px 2px 10px}
+/* The rounds list, grouped by project */
 .lgroup{margin-bottom:12px}
 .lghead{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:inherit;border-bottom:1px solid var(--line)}
 .lgbtn{display:flex;align-items:center;gap:9px;flex:1;min-width:0;background:transparent;border:0;padding:6px 2px 7px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.lgbtn.lgstatic{cursor:default}
-.lgbtn.lgstatic:hover .lgname{text-decoration:none}
-.lgconn{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:3px 9px;font-size:calc(12px*var(--fs));font-weight:700;cursor:pointer}
-.lgconn svg{width:13px;height:13px;color:var(--gold)}
-.lgconn:hover{border-color:var(--muted)}
-.lgconn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .lgbtn:hover .lgname{text-decoration:underline;text-underline-offset:3px}
 .lgbtn:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
 .lgchev{flex:none;width:16px;height:16px;color:var(--muted);transition:transform .15s}
@@ -1036,7 +1028,7 @@ img.mimg.pix{image-rendering:pixelated}
 .lglast{display:none;font-size:calc(12.5px*var(--fs));color:var(--muted);margin:-4px 2px 4px 27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lgroup.shut .lglast{display:block}
 .lgroup.shut .lgbody{display:none}
-/* Load: the ways in, the project buttons, the folders, and Backups */
+/* Pasting a round by hand, where the browser doesn't let the wizard read what you copied */
 .pastebox{margin-top:10px;border:1px solid var(--amber);border-radius:10px;background:var(--amber-soft);padding:10px}
 .pastebox p{font-size:calc(12.5px*var(--fs));color:var(--ink);margin:0 0 7px;line-height:1.45}
 .hbtn{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;font-size:calc(12.5px*var(--fs));font-weight:600;cursor:pointer}
@@ -1046,32 +1038,6 @@ img.mimg.pix{image-rendering:pixelated}
 .hchev{transition:transform .15s}
 .hbtn[aria-expanded="true"] .hchev{transform:rotate(180deg)}
 .projarea{position:relative}
-.fwarn{display:flex;align-items:center;gap:8px;width:100%;min-width:0;border:1px solid var(--amber);background:var(--amber-soft);color:var(--ink);border-radius:9px;padding:7px 10px;margin:0 0 6px;cursor:pointer;text-align:left;font-size:calc(13.5px*var(--fs));font-weight:600}
-.fwarn svg{flex:none;width:15px;height:15px;color:var(--amber)}
-.fwarn .fwn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fwarn .fwst{margin-left:auto;flex:none;color:var(--amber);font-size:calc(12.5px*var(--fs));font-weight:700}
-.fwarn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.fldpop{position:absolute;z-index:4;left:-4px;right:-4px;top:34px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.3);padding:12px 14px;max-height:min(70vh,560px);overflow:auto}
-.fphead{display:flex;align-items:center;gap:8px}
-.fphead h4{margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',sans-serif;font-size:calc(16px*var(--fs));font-weight:800}
-.fpx{margin-left:auto;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:calc(14px*var(--fs));padding:2px 4px;border-radius:6px}
-.fpx:hover{color:var(--ink)}
-.fpx:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
-.fpwhy{font-size:calc(12.5px*var(--fs));color:var(--muted);margin:3px 0 4px;line-height:1.45}
-.fprow{border-top:1px solid var(--line2);padding:9px 0 8px}
-.fprow:first-of-type{border-top:0}
-.fpline{display:flex;align-items:center;gap:8px;min-width:0}
-.fpline b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(13.5px*var(--fs))}
-.fpn{margin-left:auto;flex:none;font-size:calc(12px*var(--fs));color:var(--muted);font-variant-numeric:tabular-nums}
-.fpst{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;font-size:calc(12px*var(--fs));font-weight:700;color:var(--amber)}
-.fpst svg{width:13px;height:13px}
-.fppath{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:calc(11.5px*var(--fs));line-height:1.45;color:var(--muted);overflow-wrap:anywhere;margin:2px 0 7px}
-.fpnote{font-size:calc(12.5px*var(--fs));color:var(--muted);margin:0 0 8px;line-height:1.5}
-.fpacts{display:flex;gap:8px;flex-wrap:wrap}
-.fpacts .btn{padding:5px 12px;font-size:calc(12.5px*var(--fs));border-radius:8px;display:inline-flex;align-items:center;gap:6px}
-.fpacts .fpforget:hover{color:var(--red);border-color:var(--red)}
-.fpadd{border-top:1px solid var(--line2);padding-top:10px;margin-top:2px}
-.fpnone{font-size:calc(12.5px*var(--fs));color:var(--muted);margin:0;line-height:1.5}
 @media(prefers-reduced-motion:reduce){.hchev{transition:none}}
 @media(prefers-reduced-motion:reduce){.lgchev{transition:none}}
 .hbadge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#D2A62F;color:#221B06;font-size:calc(11.5px*var(--fs));font-weight:800;font-variant-numeric:tabular-nums}
@@ -1116,8 +1082,6 @@ html{scroll-padding-bottom:var(--lift,0px)}
 /* Read out, never seen: what a screen reader should hear after something changes out of sight. */
 .srx{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:700px){.mcard{margin:12px auto}#mbody{padding:4px 14px 16px}.ctx{padding:12px 12px 10px}}
-.lkind{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--ink)}
-.lkind svg{flex:none}
 /* Brainstorms: each hat's color, as an edge, a swatch, a tint for its notes, and a line around them. */
 .bs-blue{--bs-edge:#4F86E0;--bs-sw:#3C73CF;--bs-tint:#E8EFFB;--bs-line:#B0C9F1}
 .bs-white{--bs-edge:#A9A08A;--bs-sw:#F6F2E8;--bs-tint:#F4F3F0;--bs-line:#D8D4CA}
@@ -1496,49 +1460,39 @@ html{scroll-padding-bottom:var(--lift,0px)}
   .tkdotrow + .tkcount{display:inline}
 }
 
-/* The rounds sidebar: the app bar, then the rounds, read like an inbox. At 1280 px and wider it stays at the left
-   edge beside the round and folds down to its bar; on a smaller screen it is the drawer the Load button opens. */
-.rdrawer{left:0;right:auto;width:min(400px,100%);flex-direction:row;border-left:0;border-right:1px solid var(--line);box-shadow:18px 0 40px rgba(0,0,0,.25);transform:translateX(-105%)}
-.rdrawer.on{transform:none}
-html.rs body{padding-left:var(--rsw)}
-html.rs .rdrawer{width:var(--rsw);transform:none;visibility:visible;transition:none;box-shadow:none;z-index:40}
-html.rs #openbtn,html.rs .rclose{display:none}
-html.rsc .rpane{display:none}
-html:not(.rs) .rcol{display:none}
-.rrail{flex:none;width:60px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0 10px;background:#0A4535;color:#CFE3D8}
-.rlogo{width:40px;height:40px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
-.rlogo svg{display:block;width:30px;height:30px}
-.rrb{position:relative;width:48px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:calc(10.5px*var(--fs));font-weight:700;line-height:1.2;cursor:pointer}
-.rrb svg{display:block;width:19px;height:19px}
-.rrb:hover{background:#12634D;color:#FFFFFF}
-.rrb[aria-expanded="true"]{background:#F4EFE2;color:#0E3A2E}
-.rrb:focus-visible{outline:3px solid #E8C25A;outline-offset:1px}
-.rrb .rbadge{position:absolute;top:1px;right:1px;min-width:18px;height:18px;font-size:calc(11px*var(--fs))}
-.rdot{position:absolute;top:5px;right:10px;width:8px;height:8px;border-radius:50%;background:#FF9B8A;box-shadow:0 0 0 2px #0A4535}
-.rrb[aria-expanded="true"] .rdot{box-shadow:0 0 0 2px #F4EFE2}
-.rsp{flex:1}
-.rpane{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--card)}
-.rtop{padding:14px 14px 8px}
-.rtitle{display:flex;align-items:center;gap:6px;margin-bottom:10px}
-.rtitle h2{flex:1;min-width:0;font-family:'Bricolage Grotesque','IBM Plex Sans',sans-serif;font-size:calc(21px*var(--fs));font-weight:800;line-height:1.2}
-.rib{flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
-.rib svg{display:block}
-.rib:hover{background:var(--line2);color:var(--ink)}
-.rib:focus-visible,.rcompose:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
-.rcol{margin-left:-6px}
-.rcompose{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 10px;border:0;border-radius:12px;background:#F2C55C;color:#2A2004;font:inherit;font-size:calc(14px*var(--fs));font-weight:700;cursor:pointer;box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}
-.rcompose:hover{background:#F6D27A}
-.rsearch{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:999px;background:var(--bg);color:var(--muted)}
+/* The two panels, Rounds and Options, slide in from the right under the top bar, so the button that opened one closes
+   it too. --ptop is where the bar ends, or the top of the window once it has scrolled away. */
+.drawer,.dback{top:var(--ptop,0px)}
+html.dopen header{position:relative;z-index:52}
+html.dopen[data-topbar] header{position:sticky}
+#openbtn[aria-expanded="true"],#optsbtn[aria-expanded="true"]{background:#F4EFE2;border-color:#F4EFE2;color:#0E3A2E}
+#openbtn[aria-expanded="true"] svg{color:#0E3A2E}
+/* Rounds: its head, with the two ways in, and under it the list or one of its pages. */
+#drawer{overflow:hidden;outline:none}
+#drawer .dhead.fam{gap:8px;padding:12px 14px 12px 18px}
+#drawer .dhead.fam h2{margin-left:2px}
+#drawer > .status,#drawer > .pastebox{flex:none;margin:12px 18px 0}
+.rgold{flex:none;width:40px;height:36px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:11px;background:#F2C55C;color:#2A2004;cursor:pointer}
+.rgold:hover{background:#F8D67F}
+#pickbtn{margin-right:4px}
+.rib{flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer}
+.rib:hover{color:var(--ink);background:var(--line2)}
+.rgold:focus-visible,.rib:focus-visible,.rview button:focus-visible,.rfoot button:focus-visible,.rgo:focus-visible,.rtile:focus-visible,.cway:focus-visible,.cwait button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.rhome,.rpage{flex:1;min-height:0;display:flex;flex-direction:column}
+.rtools{display:flex;gap:8px;padding:12px 18px 6px}
+.rsearch{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:999px;background:var(--bg);color:var(--muted)}
 .rsearch:focus-within{outline:3px solid var(--focus);outline-offset:1px}
+.rsearch svg{flex:none}
 .rsearch input,.psearch input{flex:1;min-width:0;border:0;padding:0;background:transparent;color:var(--ink);font:inherit;font-size:calc(14px*var(--fs));outline:none}
 .rsearch input::placeholder,.psearch input::placeholder{color:var(--muted)}
 .rsearch input::-webkit-search-cancel-button{cursor:pointer}
-.rbody{flex:1;min-height:0;overflow:auto;padding:0 8px 20px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.rbody > .fmtnote,.rbody > .pastebox{margin:4px 6px 10px}
-.rbody > .status{margin:0 6px 8px}
-.projarea .fwarn{width:calc(100% - 12px);margin:0 6px 6px}
+.rview{flex:none;display:inline-flex;padding:3px;border-radius:12px;background:var(--bg)}
+.rview button{width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer}
+.rview button:hover{color:var(--ink)}
+.rview button[aria-pressed="true"]{background:var(--green-soft);color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.rbody{position:relative;flex:1;min-height:0;overflow:auto;padding:6px 18px 18px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 /* The project picker: one project's rounds, or all of them, and a box that finds a project by name. */
-.fbar{position:relative;display:flex;align-items:center;gap:8px;padding:2px 6px 6px}
+.fbar{position:relative;display:flex;align-items:center;gap:8px;padding:4px 18px 8px}
 .pick{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:230px;height:30px;padding:0 9px 0 11px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:calc(13px*var(--fs));font-weight:700;cursor:pointer}
 .pick:hover,.pick[aria-expanded="true"]{background:var(--line2)}
 .pick:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
@@ -1546,7 +1500,7 @@ html:not(.rs) .rcol{display:none}
 .pick svg{flex:none;color:var(--muted)}
 .pdot{flex:none;width:9px;height:9px;border-radius:3px}
 .fleft{margin-left:auto;font-size:calc(12.5px*var(--fs));font-weight:600;color:var(--muted);white-space:nowrap}
-.pmenu{position:absolute;left:6px;top:38px;z-index:6;width:min(300px,calc(100% - 12px));padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 18px 40px -10px rgba(0,0,0,.55)}
+.pmenu{position:absolute;left:18px;top:38px;z-index:6;width:min(300px,calc(100% - 36px));padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 18px 40px -10px rgba(0,0,0,.55)}
 .psearch{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;margin-bottom:4px;border-radius:9px;background:var(--bg);color:var(--muted)}
 .psearch:focus-within{box-shadow:inset 0 0 0 2px var(--focus)}
 .plist{max-height:min(320px,50vh);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -1561,72 +1515,102 @@ html:not(.rs) .rcol{display:none}
 .pnew{flex:none;width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .psep{padding:8px 9px 3px;font-size:calc(11.5px*var(--fs));font-weight:700;color:var(--muted)}
 .pnone{padding:10px 9px;color:var(--muted);font-size:calc(13px*var(--fs))}
-/* A round reads like a message: its project, its title, its tagline, how far you got, and when. */
-#liblist .lrow{position:relative;display:block;margin:0 0 1px;border:0;border-radius:12px;background:transparent;overflow:visible}
-#liblist .lrow:hover{background:var(--line2)}
-#liblist .lrow.cur{background:var(--green-soft);box-shadow:inset 0 0 0 1px var(--green)}
-#liblist .lrow.arrive{animation:rarrive 6s ease-out both}
-@keyframes rarrive{0%,12%,24%{background:color-mix(in srgb,var(--gold) 26%,transparent);box-shadow:inset 0 0 0 1.5px var(--gold)}6%,18%{background:color-mix(in srgb,var(--gold) 12%,transparent);box-shadow:inset 0 0 0 1.5px var(--gold)}100%{background:transparent;box-shadow:inset 0 0 0 0 transparent}}
-@media (prefers-reduced-motion:reduce){#liblist .lrow.arrive{animation-timing-function:steps(1,end)}}
-#liblist .lopen{display:grid;grid-template-columns:8px minmax(0,1fr) auto;grid-template-areas:"d f w" "d t t" "d s s";column-gap:10px;row-gap:1px;width:100%;padding:9px 10px 9px 8px;border-radius:12px}
-#liblist .lopen:hover{background:transparent}
-#liblist .lrow.nofrom .lopen{grid-template-areas:"d t w" "d s s"}
-.lud{grid-area:d;align-self:start;width:8px;height:8px;margin-top:6px;border-radius:50%}
-.lrow.new .lud{background:var(--gold)}
-.lfrom{grid-area:f;display:flex;align-items:center;gap:7px;min-width:0;font-size:calc(12.5px*var(--fs));font-weight:600;color:var(--muted)}
-.lfrom i{flex:none;width:8px;height:8px;border-radius:3px}
-.lfrom .lpn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lwhen{grid-area:w;align-self:center;font-size:calc(12px*var(--fs));color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-#liblist .ltitle{grid-area:t;font-weight:600;font-size:calc(14px*var(--fs))}
-#liblist .lrow.new .ltitle,#liblist .lrow.new .lfrom{font-weight:800;color:var(--ink)}
-#liblist .lrow.done .ltitle{font-weight:500;color:var(--muted)}
-.lnew{flex:none;padding:0 7px;border-radius:999px;background:var(--gold);color:#221B06;font-size:calc(10.5px*var(--fs));font-weight:800;line-height:1.6}
-.lsnip{grid-area:s;display:flex;align-items:center;gap:8px;min-width:0;font-size:calc(12.5px*var(--fs));color:var(--muted)}
-.lsn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lsn svg{vertical-align:-3px;margin-right:4px}
-.lprog{flex:none;display:inline-flex;align-items:center;gap:5px;font-weight:600;font-variant-numeric:tabular-nums}
+/* One row for both lists: the round's name, then how far you got and when. Where projects mix, the project too. */
+#liblist .lmeta{flex-wrap:nowrap;align-items:center;gap:10px;height:calc(19px*var(--fs));margin-top:2px;overflow:hidden;white-space:nowrap}
+#liblist .lmeta > span{flex:none}
+.lcnt{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--ink)}
 .lpie{display:block;width:14px;height:14px}
-.lacts{position:absolute;top:7px;right:8px;display:none;gap:2px;padding:2px;border-radius:9px;background:var(--card);box-shadow:0 4px 14px -4px rgba(0,0,0,.5)}
-#liblist .lrow:hover .lacts,#liblist .lrow:focus-within .lacts,#liblist .lrow.acts .lacts{display:flex}
-#liblist .lrow:hover .lwhen,#liblist .lrow:focus-within .lwhen,#liblist .lrow.acts .lwhen{visibility:hidden}
-#liblist .lact{width:30px;height:28px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
-#liblist .lact svg{display:block;width:16px;height:16px}
-#liblist .lact:hover{background:var(--line2);color:var(--ink)}
-#liblist .lact.ldel:hover{background:var(--red-soft);color:var(--red)}
-#liblist .lact:focus-visible{outline:3px solid var(--focus);outline-offset:-1px}
-@media(hover:none){
-  #liblist .lacts{position:static;display:flex;justify-content:flex-end;margin:-8px 6px 6px 0;padding:0;background:transparent;box-shadow:none}
-  #liblist .lrow:hover .lwhen,#liblist .lrow:focus-within .lwhen{visibility:visible}
-}
-#liblist .lempty{padding:12px 10px}
-/* Answered: one fold at the end, and in it a fold per project. */
-#liblist .afold{margin-top:8px}
-#liblist .afhead,#liblist .afold.open .afhead{border:0;border-radius:12px;padding:9px 10px}
-#liblist .afhead:hover{background:var(--line2)}
-#liblist .afbody{padding-top:2px}
-.afgs{margin:2px 0 0 18px;padding-left:4px;border-left:1px solid var(--line)}
-.afgh{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:calc(13px*var(--fs));font-weight:700;text-align:left;cursor:pointer}
-.afgh:hover{background:var(--line2)}
-.afgh:focus-visible{outline:3px solid var(--focus);outline-offset:-1px}
-.afgh i{flex:none;width:8px;height:8px;border-radius:3px}
-.afgh .afsn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.afgh .afn{margin-left:auto;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
-.afgh .lgchev{transform:rotate(-90deg)}
-.afg.open > .afgh .lgchev{transform:none}
-/* Connections and Backups open beside the bar. */
-/* Connect and Backup are panels of the sidebar: each takes the place of the rounds list until you close it or press Rounds.
-   With the sidebar folded to its rail, the panel opens beside the rail. */
-.rfly{position:absolute;top:0;bottom:0;left:60px;right:0;z-index:3;display:flex;flex-direction:column;background:var(--card);overflow:auto;animation:rflyin .16s ease-out}
-html.rsc .rfly{position:fixed;right:auto;width:340px;border-right:1px solid var(--line);box-shadow:18px 0 40px rgba(0,0,0,.25)}
-@keyframes rflyin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.rfly{animation:none}}
-.rfly[hidden]{display:none}
-.rfly .fldpop{position:static;flex:1;max-height:none;overflow:visible;padding:16px 18px 20px;border:0;border-radius:0;box-shadow:none;background:transparent}
-.rfly .fphead{min-height:38px;margin-bottom:6px}
-.rfly .fphead h4{font-size:calc(20px*var(--fs))}
-.rfly .btn{display:inline-flex;align-items:center;gap:6px}
-.rfly .btn svg{flex:none}
-.fpsub{margin:14px 0 2px;font-size:calc(12px*var(--fs));font-weight:700;color:var(--muted)}
+#liblist .lmeta .lprj{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px}
+.lprj i{flex:none;width:8px;height:8px;border-radius:3px}
+.lprj span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lbs{flex:none;display:inline-flex}
+.lnew{padding:0 7px;border-radius:999px;background:var(--gold);color:#221B06;font-size:calc(10.5px*var(--fs));font-weight:800;line-height:1.6}
+.lrow.arrive{animation:rarrive 6s ease-out}
+@keyframes rarrive{0%,12%,24%{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 26%,var(--card));box-shadow:0 0 0 1px var(--gold)}6%,18%{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card));box-shadow:0 0 0 1px var(--gold)}}
+@media (prefers-reduced-motion:reduce){.lrow.arrive{animation-timing-function:steps(1,end)}}
+/* Connections and Backup, on the panel's own pages, opened from its foot. */
+.rfoot{flex:none;display:flex;gap:2px;padding:7px 12px;border-top:1px solid var(--line);background:var(--card)}
+.rfoot button{position:relative;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 11px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:calc(13px*var(--fs));font-weight:600;cursor:pointer}
+.rfoot button:hover,.rfoot button[aria-pressed="true"]{background:var(--line2);color:var(--ink)}
+.rfoot .rsp{flex:1}
+.rneed{flex:none;width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.rpage{position:relative;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.rph{display:flex;align-items:center;gap:8px;padding:14px 18px 10px}
+.rph h3{flex:1;min-width:0;font-family:'Bricolage Grotesque','IBM Plex Sans',sans-serif;font-size:calc(18px*var(--fs));font-weight:800;line-height:1.2}
+.rgo{flex:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px 0 12px;border:0;border-radius:11px;background:#F2C55C;color:#2A2004;font:inherit;font-size:calc(14px*var(--fs));font-weight:700;cursor:pointer}
+.rgo:hover{background:#F8D67F}
+.rpt{padding:0 18px 14px;font-size:calc(14px*var(--fs));line-height:1.55;color:var(--muted)}
+.rpb{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 18px}
+/* A connected folder or relay is a tile with its name. Open, the tile and what it holds share one border, so it's
+   plain which one is open. */
+.rtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 18px 20px}
+.rtile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.rtile:hover{border-color:var(--green2);background:var(--line2)}
+.rtile b{max-width:100%;font-size:calc(14.5px*var(--fs));line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rti{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:var(--green-soft);color:var(--green)}
+.rti.relay{background:var(--gold-soft);color:var(--gold)}
+.rtw{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:6px;font-size:calc(12px*var(--fs));font-weight:700;color:var(--amber)}
+.rtile.sel{z-index:1;margin-bottom:-11px;border-color:var(--green);border-bottom:0;border-radius:14px 14px 0 0;background:var(--green-soft)}
+.rtile.sel .rti{background:var(--green);color:var(--card)}
+.rtile.sel .rti.relay{background:var(--gold);color:var(--card)}
+.rtile.sel::after{content:"";position:absolute;bottom:0;width:13px;height:13px}
+.rtile.sel.l::after{left:100%;background:radial-gradient(circle at 100% 0,transparent 11.6px,var(--green) 12.1px,var(--green) 12.9px,var(--green-soft) 13.3px)}
+.rtile.sel.r::after{right:100%;background:radial-gradient(circle at 0 0,transparent 11.6px,var(--green) 12.1px,var(--green) 12.9px,var(--green-soft) 13.3px)}
+.rdet{grid-column:1 / -1;min-width:0;padding:4px 16px 14px;border:1px solid var(--green);border-radius:14px;background:var(--green-soft)}
+.rdet.l{border-top-left-radius:0}
+.rdet.r{border-top-right-radius:0}
+.rneedp{margin:12px 0 0;padding:9px 12px;border:1px solid var(--amber);border-radius:10px;background:var(--amber-soft);font-size:calc(13px*var(--fs));line-height:1.5}
+.rset{display:flex;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid var(--line);font-size:calc(14px*var(--fs));font-weight:600}
+.rset span{flex:1;min-width:0}
+.rset input{width:190px;min-width:0;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink);font:inherit;font-size:calc(14px*var(--fs))}
+.rset input:focus-visible,.ccode input:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.rpath{display:flex;align-items:flex-start;gap:8px;margin:12px 0;padding:9px 6px 9px 11px;border-radius:10px;background:var(--bg);font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:calc(12px*var(--fs));line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.rpath span{flex:1;min-width:0}
+.rpath .cpcopy{width:26px;height:26px;padding:0;border-color:transparent;border-radius:999px;background:transparent}
+.racts{display:flex;flex-wrap:wrap;gap:8px}
+.racts .btn{padding:6px 14px;font-size:calc(13px*var(--fs))}
+.racts .bad:hover{color:var(--red);border-color:var(--red)}
+/* Connect: a folder or a relay, in one popup. */
+.mcard.cdlg{max-width:560px;margin:max(24px,calc(50vh - 200px)) auto}
+.mcard.cdlg #mbody{padding:18px 22px 22px}
+.cways{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cway{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.cway:hover,.cway[aria-expanded="true"]{border-color:var(--green)}
+.cway:disabled{cursor:not-allowed;border-color:var(--line)}
+.cway:disabled .rti,.cway:disabled b{opacity:.55}
+.cway b{font-size:calc(16px*var(--fs))}
+.cway small{font-size:calc(13.5px*var(--fs));line-height:1.5;color:var(--muted)}
+.ccode{display:flex;gap:8px;margin-top:12px}
+.ccode input{flex:1;min-width:0;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:11px;background:var(--field);color:var(--ink);font:inherit;font-size:calc(14px*var(--fs))}
+.cwait{margin-top:18px;font-size:calc(13.5px*var(--fs));color:var(--muted)}
+.cwait div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cwait button{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:1px dashed var(--muted);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:calc(13px*var(--fs));font-weight:600;cursor:pointer}
+.cwait button:hover{border-style:solid;border-color:var(--green)}
+/* The guide: one picture a page, with the companion you chose. */
+.mcard.gdlg{max-width:620px;margin:max(20px,calc(50vh - 260px)) auto}
+.mcard.gdlg .mhead{display:none}
+.mcard.gdlg #mbody{padding:0}
+.gpic{position:relative;aspect-ratio:620/262;background:#0E5B46;overflow:hidden}
+.gpic > svg{position:absolute;inset:0;width:100%;height:100%}
+.gfig{position:absolute;left:7.1%;bottom:-5.4%;width:27.7%;height:86%}
+.gfig svg,.gfig .mimg,.gfig .mstack{display:block;width:100%;height:100%}
+.gfig.hat{left:10%;bottom:7%;width:22.6%;height:53.5%}
+.gpic .rib{position:absolute;top:12px;right:12px;color:#F4EFE2;background:rgba(10,69,53,.88)}
+.gpic .rib:hover{color:#fff;background:#0A4535}
+.gpic .rib:focus-visible{outline-color:#E8C25A}
+.gtx{padding:22px 30px 8px;min-height:calc(118px*var(--fs) + 30px)}
+.gtx h3{margin-bottom:8px;font-family:'Bricolage Grotesque','IBM Plex Sans',sans-serif;font-size:calc(26px*var(--fs));font-weight:800;line-height:1.15}
+.mcard .gtx p{max-width:50ch;margin:0;font-size:calc(17px*var(--fs));line-height:1.55}
+.gnav{display:flex;align-items:center;gap:8px;padding:8px 24px 22px 30px}
+.gnav i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.gnav i.on{width:24px;border-radius:9px;background:var(--gold)}
+.gnav .rsp{flex:1}
+.gnav .btn{padding:8px 20px}
+.gturn{animation:gturn .28s ease-out}
+@keyframes gturn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gturn{animation:none}}
+@media(max-width:700px){.cways{grid-template-columns:1fr}.gtx{padding:18px 20px 6px;min-height:calc(144px*var(--fs) + 24px)}.gnav{padding:8px 16px 16px 20px}}
+.oages button{min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1637,9 +1621,9 @@ html.rsc .rfly{position:fixed;right:auto;width:340px;border-right:1px solid var(
       <h1 id="wiztitle">Decision Wizard</h1>
       <div class="head-meta" id="headmeta"></div>
     </div>
-    <button type="button" class="hbtn" id="openbtn" data-action="open-drawer" aria-haspopup="dialog" aria-label="Load a round"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="hlab">Load</span><span class="hbadge" id="loadbadge" hidden></span></button>
+    <button type="button" class="hbtn" id="openbtn" data-action="open-drawer" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer" aria-label="Rounds"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg><span class="hlab">Rounds</span><span class="hbadge" id="loadbadge" hidden></span></button>
     <button type="button" class="hbtn" id="savebtn" data-action="save" aria-label="Save round"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span class="hlab">Save</span></button>
-    <button type="button" class="icon-btn" id="optsbtn" data-action="open-options" aria-haspopup="dialog" aria-label="Options"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M19.15 10.08 L22.10 10.58 L22.10 13.42 L19.15 13.92 L18.41 15.70 L20.15 18.14 L18.14 20.15 L15.70 18.41 L13.92 19.15 L13.42 22.10 L10.58 22.10 L10.08 19.15 L8.30 18.41 L5.86 20.15 L3.85 18.14 L5.59 15.70 L4.85 13.92 L1.90 13.42 L1.90 10.58 L4.85 10.08 L5.59 8.30 L3.85 5.86 L5.86 3.85 L8.30 5.59 L10.08 4.85 L10.58 1.90 L13.42 1.90 L13.92 4.85 L15.70 5.59 L18.14 3.85 L20.15 5.86 L18.41 8.30Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button type="button" class="icon-btn" id="optsbtn" data-action="open-options" aria-haspopup="dialog" aria-expanded="false" aria-controls="optdrawer" aria-label="Options"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M19.15 10.08 L22.10 10.58 L22.10 13.42 L19.15 13.92 L18.41 15.70 L20.15 18.14 L18.14 20.15 L15.70 18.41 L13.92 19.15 L13.42 22.10 L10.58 22.10 L10.08 19.15 L8.30 18.41 L5.86 20.15 L3.85 18.14 L5.59 15.70 L4.85 13.92 L1.90 13.42 L1.90 10.58 L4.85 10.08 L5.59 8.30 L3.85 5.86 L5.86 3.85 L8.30 5.59 L10.08 4.85 L10.58 1.90 L13.42 1.90 L13.92 4.85 L15.70 5.59 L18.14 3.85 L20.15 5.86 L18.41 8.30Z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
 </header>
 
@@ -1659,7 +1643,7 @@ html.rsc .rfly{position:fixed;right:auto;width:340px;border-right:1px solid var(
               <div class="mmenu" id="mmenu" role="menu" aria-label="Companion menu" aria-describedby="mmtime">
                 <div class="mmtime" id="mmtime" role="none" hidden><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9.5 2.5h5"/></svg> <em class="mtlab">Time on this round</em></span><b></b></div>
                 <button type="button" role="menuitem" data-action="mm-options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M19.15 10.08 L22.10 10.58 L22.10 13.42 L19.15 13.92 L18.41 15.70 L20.15 18.14 L18.14 20.15 L15.70 18.41 L13.92 19.15 L13.42 22.10 L10.58 22.10 L10.08 19.15 L8.30 18.41 L5.86 20.15 L3.85 18.14 L5.59 15.70 L4.85 13.92 L1.90 13.42 L1.90 10.58 L4.85 10.08 L5.59 8.30 L3.85 5.86 L5.86 3.85 L8.30 5.59 L10.08 4.85 L10.58 1.90 L13.42 1.90 L13.92 4.85 L15.70 5.59 L18.14 3.85 L20.15 5.86 L18.41 8.30Z"/><circle cx="12" cy="12" r="3"/></svg><span>Options</span></button>
-                <button type="button" role="menuitem" data-action="mm-load"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Load a round</span></button>
+                <button type="button" role="menuitem" data-action="mm-load"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg><span>Rounds</span></button>
                 <button type="button" role="menuitem" data-action="mm-paste"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 4h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg><span>Paste JSON</span></button>
                 <button type="button" role="menuitem" data-action="mm-sleep"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h7l-7 9h7"/><path d="M13 5h5l-5 6h5"/><path d="M19 15h3l-3 4h3"/></svg><span>Sleep</span></button>
                 <button type="button" role="menuitem" data-action="mm-eta"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>Estimate time left</span></button>
@@ -1692,40 +1676,19 @@ html.rsc .rfly{position:fixed;right:auto;width:340px;border-right:1px solid var(
 </div>
 
 <div class="dback" id="drawerback" data-action="drawer-close"></div>
-<div class="drawer rdrawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawertitle" aria-hidden="true">
-  <nav class="rrail" aria-label="Wizard">
-    <span class="rlogo" id="rlogo" aria-hidden="true"></span>
-    <button type="button" class="rrb" id="rrounds" data-action="rail-rounds" aria-controls="rpane" aria-expanded="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg><span>Rounds</span><span class="hbadge rbadge" id="railbadge" hidden></span></button>
-    <button type="button" class="rrb" id="fldbtn" data-action="folders-toggle" aria-controls="rfly" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1"/></svg><span>Connect</span><span class="rdot" id="rconndot" hidden></span></button>
-    <span class="rsp"></span>
-    <button type="button" class="rrb" id="bkbtn" data-action="bk-toggle" aria-controls="rfly" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg><span>Backup</span></button>
-    <button type="button" class="rrb" id="rinstall" data-action="install-app" hidden><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Install</span></button>
-  </nav>
-  <div class="rpane" id="rpane">
-    <div class="rtop">
-      <div class="rtitle"><button type="button" class="rib rcol" id="rcollapse" data-action="rail-collapse" aria-label="Hide the rounds" title="Hide the rounds"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15.5 10 13 12l2.5 2"/></svg></button><h2 id="drawertitle">Rounds</h2><button type="button" class="oinfo" data-action="opt-info" data-note="fmtnote" aria-expanded="false" aria-controls="fmtnote" aria-label="What the files look like"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button><button type="button" class="rib" id="pastebtn" data-action="paste-clip" aria-label="Paste JSON" title="Paste JSON"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h4"/></svg></button><button type="button" class="rcompose" id="pickbtn" data-action="pick-file" title="Choose a round, a saved file, or a backup"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add round</button><button type="button" class="mclose rclose" data-action="drawer-close" aria-label="Close">&#10005;</button></div>
-      <label class="rsearch"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" id="rsearch" placeholder="Search rounds" aria-label="Search rounds" autocomplete="off" spellcheck="false"></label>
-    </div>
-    <div class="rbody">
-    <div class="fmtnote" id="fmtnote" hidden>
-      <h3 class="dsec">What the files look like</h3>
-      <div class="ldef"><b>Round.</b> Either a bare array of questions, or an object {config, questions} where config sets {title, tagline, product, project}; The rounds list names each round's project, or its product when it has none. Each question: <b>id</b>, <b>section</b>, <b>title</b>, <b>options</b> (array of strings). Ids must be unique, and so must row ids inside one batch. Optional: <b>question</b> (the question itself, shown large, with the title as a small topic line above it; the sidebar keeps the title); <b>context</b>; <b>detail</b> (array of {kind: quote, note, or code, src, text}; code keeps indentation and line breaks and shows src exactly as written, such as a file path and line); <b>links</b> (array of {label, url}); <b>extra</b> ({label, blocks:[{kind: text, text}, {kind: table, title, columns, rows}, {kind: quote, src, text}, {kind: note, text}, or {kind: code, src, text}]}, or a list of them for several buttons) for context popups; <b>customLabel</b>; <b>custom</b>: false; <b>skip</b>: false; <b>recommend</b> (the label of the recommended option) with <b>because</b> (the reason, finishing "I recommend this because"), on a question, a follow-up, or a batch row. For a batch table set <b>type</b>: "batch" and <b>items</b>: [{id, label, note}], sharing one options set per row. Every question and every row takes a note with the pen. <b>type</b>: "rank" makes a ranking of 2 to 10 options (recommend is the whole order); "number" takes <b>min</b>, <b>max</b>, <b>step</b>, and <b>unit</b> instead of options (recommend is a number); "bracket" runs 4 to 32 options in knockout pairs, in the listed order. In config, <b>needs_wizard</b> names the oldest wizard version the round is made for, and a round written into a project sets <b>project</b> (the project's name) and <b>folder</b> (the full path of the folder the round file is in).</div>
-      <div class="ldef"><b>Brainstorm.</b> An object with config.kind set to "brainstorm", a <b>topic</b> (a <b>title</b> and a <b>question</b>, and maybe context, detail, links, and extra, as a question has), and the cards of one of its two rounds. <b>Round 1</b> has <b>hold</b> (the six hats, Blue first, each with an optional <b>question</b>), <b>sparks</b> (optional: a hat with an optional <b>line</b> and up to three sparks {id, text}), <b>suggest</b> (the six hats, Blue last, each with a <b>line</b> and up to four <b>ideas</b> {id, text, why}), and an optional <b>recap</b> {line}. <b>Round 2</b> has <b>aims</b> (Blue's <b>line</b>, your <b>goals</b>, what to <b>avoid</b>, and <b>said</b>, your answers from round 1 that weren't ideas, each {hat, question, answer}), optional <b>extras</b> {line, ideas: [{id, hat, text, why, council}]}, <b>ideas</b> [{id, text, by, hat, from, council}], where by is "you", the hat that suggested it, or "merged" (then <b>merged</b> lists the cards it came from, each {text, by, hat}), and council holds up to four {hat, say} per hat, and an optional <b>order</b> {line}. Ids use letters, digits, - and _, and are unique; ids like u1 are kept for your own cards. A brainstorm saves, backs up, and works with project folders as a round does. A file made for wizard 0.8.0, with a hats list, no longer loads; one already in your list keeps its answers.</div>
-      <div class="ldef"><b>Saved file.</b> What Save writes: the answers JSON (meta and answers, the same as Copy answers JSON) with the whole round under <b>round</b>, so opening it picks up where you left off.</div>
-      <div class="ldef"><b>Answers JSON.</b> Answers on their own merge into the round with the same title, or into the open round: matching ids overwrite, and open entries are ignored unless they carry a note. A note comes back as <b>comment</b>.</div>
-      <div class="ldef"><b>Backup.</b> What Back up all rounds writes: every round in this browser with its answers, each in the saved-file form, under <b>rounds</b>. Loading a backup adds the rounds that are missing here and brings back the ones the backup has a newer copy of. When a round changed here after the backup was made, the wizard asks whether to keep it.</div>
-      <div class="ldef"><b>Project folders.</b> When a round names its folder, the wizard offers to save your answers into it. Connect the folder once, in Chrome or Edge on a computer, when a round asks or with Connect a folder, under Connect in the rounds sidebar. One folder can hold several projects' rounds; the list names each round's project, and the folder goes by its own name. From then on your answers are written into the round's file as you go, in the saved-file form, and a new round landing in that folder opens by itself, or waits in the list while you are partway through another.</div>
-      <div class="ldef"><b>The list.</b> Every round stays in this browser, with its answers, until you delete it. The list shows the rounds still to answer, newest first, each with its project. <b>Answered</b>, at its end, holds the rounds with every question answered and the ones you marked as answered, one fold per project; a mark stays in this browser and its backups, never in the round's file, and a new version of the round takes it off. The project picker above the list shows one project's rounds at a time, or all of them, and Search finds rounds by title, tagline, or project. A round whose title is already in the list replaces the saved one, and answers to questions that did not change stay.</div>
-    </div>
-    <div class="pastebox" id="pastebox" hidden><p id="pastewhy"></p><textarea id="qpaste" spellcheck="false" aria-label="Paste a round, a saved file, answers JSON, or a backup" aria-describedby="pastewhy" placeholder="A round, a saved file, answers JSON, or a backup"></textarea></div>
-      <div class="status" id="loader-status" role="status"></div>
-      <div class="projarea" id="projarea"></div>
-      <div id="liblist" aria-label="Rounds in this browser"></div>
-    </div>
+<div class="drawer" id="drawer" role="dialog" aria-labelledby="drawertitle" aria-hidden="true" tabindex="-1">
+  <div class="dhead fam"><span class="mico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg></span><h2 id="drawertitle">Rounds</h2><button type="button" class="rgold" id="pastebtn" data-action="paste-clip" title="Paste the round you copied" aria-label="Paste the round you copied"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2"/><path d="M12 9.5v7m-3-3 3 3 3-3"/></svg></button><button type="button" class="rgold" id="pickbtn" data-action="pick-file" title="Open a file" aria-label="Open a file"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/></svg></button><button type="button" class="mclose" data-action="drawer-close" aria-label="Close">&#10005;</button></div>
+  <div class="status" id="loader-status" role="status"></div>
+  <div class="pastebox" id="pastebox" hidden><p id="pastewhy"></p><textarea id="qpaste" spellcheck="false" aria-label="Paste a round, a saved file, answers JSON, or a backup" aria-describedby="pastewhy" placeholder="A round, a saved file, answers JSON, or a backup"></textarea></div>
+  <div class="rhome" id="rhome">
+    <div class="rtools"><label class="rsearch"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" id="rsearch" placeholder="Search rounds" aria-label="Search rounds" autocomplete="off" spellcheck="false"></label><span class="rview" id="rview" role="group" aria-label="How the rounds are listed"><button type="button" data-action="lib-view" data-k="new" aria-pressed="true" title="Newest first" aria-label="Newest first"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button type="button" data-action="lib-view" data-k="group" aria-pressed="false" title="Grouped by project" aria-label="Grouped by project"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8 9.5h12M4 14.5h9M8 19h12"/></svg></button></span></div>
+    <div class="projarea" id="projarea"></div>
+    <div class="rbody"><div id="liblist" aria-label="Rounds in this browser"></div></div>
   </div>
-  <div class="rfly" id="rfly" hidden></div>
+  <div class="rpage" id="rpage" role="region" aria-labelledby="rpageh" hidden></div>
+  <div class="rfoot"><button type="button" id="fldbtn" data-action="rpage" data-k="conn" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1"/></svg><span>Connections</span><span class="rneed" id="rconndot" role="img" hidden></span></button><button type="button" id="bkbtn" data-action="rpage" data-k="backup" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg><span>Backup</span></button><span class="rsp"></span><button type="button" id="guidebtn" data-action="guide-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.8v13.4c3.5-.3 6.5.2 8.5 1.8 2-1.6 5-2.1 8.5-1.8V4.8C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/></svg><span>Guide</span></button></div>
 </div>
-<div class="drawer" id="optdrawer" role="dialog" aria-modal="true" aria-labelledby="opttitle" aria-hidden="true">
+<div class="drawer" id="optdrawer" role="dialog" aria-labelledby="opttitle" aria-hidden="true">
   <div class="dhead fam"><span class="mico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></span><h2 id="opttitle">Options</h2><button type="button" class="mclose ostbtn" id="statsbtn" data-action="stats-open" aria-haspopup="dialog" aria-label="Stats" title="Stats"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 19v-7M12 19V6M18.5 19v-4.5"/></svg></button><button type="button" class="mclose" data-action="drawer-close" aria-label="Close">&#10005;</button></div>
   <div class="dbody">
     <section class="ogroup" data-sec="companion">
@@ -1761,7 +1724,7 @@ html.rsc .rfly{position:fixed;right:auto;width:340px;border-right:1px solid var(
           <button type="button" data-action="set-size" data-v="large" aria-pressed="false">Large</button>
         </div>
         <div class="osub olabw"><span>Top bar</span><button type="button" class="oinfo" data-action="opt-info" data-note="nt-topbar" aria-expanded="false" aria-controls="nt-topbar" aria-label="About the top bar"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button></div>
-        <div class="onote onote-sub" id="nt-topbar" hidden>Header stays keeps the round's name, Load, Save, and Options in view while you scroll. Header and bar keeps the progress bar under it too.</div>
+        <div class="onote onote-sub" id="nt-topbar" hidden>Header stays keeps the round's name, Rounds, Save, and Options in view while you scroll. Header and bar keeps the progress bar under it too.</div>
         <div class="seg" role="group" aria-label="Top bar">
           <button type="button" data-action="set-topbar" data-v="scroll" aria-pressed="false">Scrolls away</button>
           <button type="button" data-action="set-topbar" data-v="header" aria-pressed="false">Header stays</button>
@@ -1785,6 +1748,18 @@ html.rsc .rfly{position:fixed;right:auto;width:340px;border-right:1px solid var(
         <div class="onote" id="nt-keys" hidden>Keys 1 to 9 pick an answer while you're on the question, and 1 and 2 pick in a bracket. Shift with a number picks the answer and opens its note instead of moving on. They never pick while you type.</div>
         <div class="orow" id="row-listen" hidden><span class="olabw"><span class="olab">Claude listens for my answers</span><button type="button" class="oinfo" data-action="opt-info" data-note="nt-listen" aria-expanded="false" aria-controls="nt-listen" aria-label="About Claude listens for my answers"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button></span><button type="button" class="oswitch" role="switch" data-action="toggle-opt" data-k="listen" aria-checked="false" aria-label="Claude listens for my answers"></button></div>
         <div class="onote" id="nt-listen" hidden>For rounds sent through your relay. On, Claude carries on by itself as soon as you finish the last question. Off, it waits until you tell it you're done. This one is kept in the relay channel, so it's the same on every device you paired.</div>
+      </div>
+    </section>
+    <section class="ogroup" data-sec="rounds">
+      <h3 class="dsec"><button type="button" class="osec" data-action="sec-toggle" data-sec="rounds" aria-expanded="true" aria-controls="osb-rounds"><span class="ofold" aria-hidden="true"></span><span class="osname">Rounds list</span><span class="osval" id="osv-rounds"></span></button></h3>
+      <div class="osbody" id="osb-rounds">
+        <div class="osub" id="olderlab">Put a round under Older when I haven't touched it for</div>
+        <div class="seg oages" role="group" aria-labelledby="olderlab">
+          <button type="button" data-action="set-older" data-v="3" aria-pressed="false">3 days</button>
+          <button type="button" data-action="set-older" data-v="7" aria-pressed="false">A week</button>
+          <button type="button" data-action="set-older" data-v="14" aria-pressed="false">2 weeks</button>
+          <button type="button" data-action="set-older" data-v="0" aria-pressed="false">Never</button>
+        </div>
       </div>
     </section>
     <section class="ogroup" data-sec="time">
@@ -1838,7 +1813,7 @@ html.rsc .rfly{position:fixed;right:auto;width:340px;border-right:1px solid var(
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.4.0";
+var WIZARD_VERSION = "1.5.0";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -1985,7 +1960,7 @@ function mostRecent(){
   return best;
 }
 function saveLib(){ var ok = lsSet(LKEY, JSON.stringify(LIB)); libSoon(); return ok; }
-/* The rounds sidebar is always in view on a wide screen, so whatever changes the library redraws it, once. */
+/* Whatever changes the library redraws the Rounds panel while it's open, once. */
 var LIB_T = 0;
 function libSoon(){ if(LIB_T) return; LIB_T = setTimeout(function(){ LIB_T = 0; if(libShown()) renderLib(); }, 30); }
 /* Background clock updates touch only their own fields on one round, on top of the latest stored copy,
@@ -2155,9 +2130,9 @@ function applyConfig(){
   topbarSync();
 }
 var SETKEY = "decision-wizard-settings-v1";
-var SETTINGS = { theme: "dark", size: "normal", mascot: "quill", mascotFolder: "", hidden: [], talk: true, quips: true, sound: true, name: "", timerHover: true, timerBar: false, recs: true, keys: true, ctx: "before", topbar: "scroll", estAuto: true, estSec: 0, listen: false, listenAt: 0, secs: ["companion"] };
+var SETTINGS = { theme: "dark", size: "normal", mascot: "quill", mascotFolder: "", hidden: [], talk: true, quips: true, sound: true, name: "", timerHover: true, timerBar: false, recs: true, keys: true, ctx: "before", topbar: "scroll", estAuto: true, estSec: 0, listen: false, listenAt: 0, older: 7, secs: ["companion"] };
 /* The sections of Options, top to bottom. SETTINGS.secs lists the ones left open. */
-var OSECS = ["companion", "look", "answering", "time", "appdata"];
+var OSECS = ["companion", "look", "answering", "rounds", "time", "appdata"];
 function loadSettings(){
   var s = readJSON(SETKEY);
   if(s && typeof s === "object"){
@@ -2180,6 +2155,7 @@ function loadSettings(){
     if(typeof s.name === "string") SETTINGS.name = s.name.slice(0, 30);
     if(typeof s.listen === "boolean") SETTINGS.listen = s.listen;
     if(typeof s.listenAt === "number" && s.listenAt > 0) SETTINGS.listenAt = s.listenAt;
+    if([0, 3, 7, 14].indexOf(s.older) !== -1) SETTINGS.older = s.older;
     if(Array.isArray(s.secs)) SETTINGS.secs = s.secs.filter(function(k, i, a){ return OSECS.indexOf(k) !== -1 && a.indexOf(k) === i; });
   } else {
     var t = lsGet(TKEY);
@@ -2205,7 +2181,7 @@ function applySettings(){
   applyMascot();
   renderOptions();
 }
-var OPTKEYS = { "set-theme": "theme", "set-size": "size", "set-mascot": "mascot", "set-talk": "talk", "set-quips": "quips", "set-sound": "sound", "set-timerhover": "timerHover", "set-timerbar": "timerBar", "set-recs": "recs", "set-keys": "keys", "set-ctx": "ctx", "set-topbar": "topbar", "set-estauto": "estAuto" };
+var OPTKEYS = { "set-theme": "theme", "set-size": "size", "set-mascot": "mascot", "set-talk": "talk", "set-quips": "quips", "set-sound": "sound", "set-timerhover": "timerHover", "set-timerbar": "timerBar", "set-recs": "recs", "set-keys": "keys", "set-ctx": "ctx", "set-topbar": "topbar", "set-estauto": "estAuto", "set-older": "older" };
 function renderOptions(){
   renderCompanions();
   var bs = document.querySelectorAll('#optdrawer [data-action^="set-"]');
@@ -2214,7 +2190,7 @@ function renderOptions(){
     if(!k) continue;
     var cur = SETTINGS[k];
     if(typeof cur === "boolean") cur = cur ? "on" : "off";
-    bs[i].setAttribute("aria-pressed", cur === bs[i].getAttribute("data-v") ? "true" : "false");
+    bs[i].setAttribute("aria-pressed", String(cur) === bs[i].getAttribute("data-v") ? "true" : "false");
   }
   var sw = document.querySelectorAll("#optdrawer .oswitch");
   for(var w=0;w<sw.length;w++) sw[w].setAttribute("aria-checked", SETTINGS[sw[w].getAttribute("data-k")] ? "true" : "false");
@@ -2272,6 +2248,7 @@ function secVals(){
     companion: [comp].concat(offs).filter(Boolean).join(", "),
     look: { dark: "Dark", light: "Light", system: "System" }[SETTINGS.theme] + ", " + { compact: "Compact", normal: "Normal", large: "Large" }[SETTINGS.size] + (SETTINGS.topbar === "header" ? ", header stays" : SETTINGS.topbar === "bar" ? ", header and bar stay" : ""),
     answering: "Recommendations " + on(SETTINGS.recs) + ", keys " + on(SETTINGS.keys) + ", context " + (SETTINGS.ctx === "after" ? "last" : SETTINGS.ctx === "beside" ? "beside" : "first") + (relayRecs().length ? ", listening " + on(SETTINGS.listen) : ""),
+    rounds: SETTINGS.older ? "Older after " + OLDER_WORDS[SETTINGS.older] : "No Older fold",
     time: clock + ", " + (SETTINGS.estAuto ? "your pace" : SETTINGS.estSec + " s a question"),
     appdata: [plur(n, "round") + " saved", app].filter(Boolean).join(", ")
   };
@@ -2301,18 +2278,8 @@ function infoBtn(id, about){
 var INFO_ICO = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg>';
 /* Stats open from the small chart in the Options header, in a popup over the panel. */
 function statsOpen(){
-  var t = document.getElementById("mtitle"), b = document.getElementById("mbody"), m = document.getElementById("modal");
-  if(!t || !b || !m) return;
   var card = function(v, l){ return '<div class="ostat"><b>' + esc(String(v)) + '</b><span>' + esc(l) + '</span></div>'; };
-  t.innerHTML = '<span class="mico" aria-hidden="true">' + STATS_ICO + '</span><span>Stats</span>';
-  b.innerHTML = '<div class="ostats">' + card(STATS.decisions, "Decisions made") + card(STATS.day === todayKey() ? STATS.dayDecisions : 0, "Decisions today") + card(STATS.rounds, "Rounds finished") + card(STATS.typed, "Answers you wrote") + card(STATS.fastestMs ? fmtDuration(STATS.fastestMs) : "Not yet", "Fastest round") + '</div><p class="ostnote">Counted in this browser.</p>';
-  var c = m.querySelector(".mcard");
-  if(c) c.classList.add("narrow");
-  if(m.className.indexOf("on") === -1) mOpener = document.activeElement;
-  m.className = "mback on";
-  var d = drawerOpen && document.getElementById(drawerId);
-  if(d) d.setAttribute("inert", ""); else setInert(true);
-  setTimeout(function(){ try{ m.querySelector(".mclose").focus(); }catch(err){} }, 30);
+  popOpen("narrow", STATS_ICO, "Stats", '<div class="ostats">' + card(STATS.decisions, "Decisions made") + card(STATS.day === todayKey() ? STATS.dayDecisions : 0, "Decisions today") + card(STATS.rounds, "Rounds finished") + card(STATS.typed, "Answers you wrote") + card(STATS.fastestMs ? fmtDuration(STATS.fastestMs) : "Not yet", "Fastest round") + '</div><p class="ostnote">Counted in this browser.</p>', ".mclose");
 }
 var STATS_ICO = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 19v-7M12 19V6M18.5 19v-4.5"/></svg>';
 /* The hosted wizard installs as an app: a service worker keeps a copy for offline use, and online the newest version always loads.
@@ -2332,8 +2299,6 @@ function renderInstall(){
   else msg = "Your browser's menu may offer Install app or Add to Home Screen. Once installed, the wizard opens offline and loads the newest version whenever you're online.";
   b.hidden = !show;
   n.textContent = msg;
-  var ri = document.getElementById("rinstall");
-  if(ri) ri.hidden = !show;
   renderSecs();
 }
 function installApp(){
@@ -2363,6 +2328,7 @@ function setOption(k, v){
   else if(k === "name"){ SETTINGS.name = String(v || "").trim().slice(0, 30); }
   else if(k === "ctx"){ if(v !== "before" && v !== "after" && v !== "beside") return; SETTINGS.ctx = v; }
   else if(k === "topbar"){ if(v !== "scroll" && v !== "header" && v !== "bar") return; SETTINGS.topbar = v; }
+  else if(k === "older"){ if([0, 3, 7, 14].indexOf(+v) === -1) return; SETTINGS.older = +v; renderBadge(); }
   else if(k === "estAuto"){ SETTINGS.estAuto = (v === "on" || v === true); if(!SETTINGS.estAuto && !SETTINGS.estSec) SETTINGS.estSec = paceSuggest(); }
   else if(k === "estSec"){ var n = Math.round(parseFloat(v)); if(!(n >= 5 && n <= 600)){ renderOptions(); return; } SETTINGS.estSec = n; SETTINGS.estAuto = false; }
   else return;
@@ -2571,10 +2537,10 @@ function renderEmpty(){
   h += '<div class="sumstats">The wizard asks you a round of open decisions one question at a time, with what you need to decide each one right under it.</div>';
   h += '<ol class="fsteps">';
   h += '<li><b>Get a round.</b> A round is a file. Ask Claude to send your open decisions through the Decision Wizard, and it writes one for you.</li>';
-  h += '<li><b>Load it.</b> Press Load a round to choose the file or paste it, or drop the file anywhere on this page.</li>';
+  h += '<li><b>Load it.</b> Press Rounds, in the bar at the top, to open the file or paste what you copied. Or drop the file anywhere on this page.</li>';
   h += '<li><b>Hand it back.</b> When you finish, save the round or copy your answers, and give them to whoever sent it.</li>';
   h += '</ol>';
-  h += '<div class="crow"><button type="button" class="btn" data-action="open-drawer">Load a round</button></div>';
+  h += '<div class="crow"><button type="button" class="btn" data-action="open-drawer">Open Rounds</button></div>';
   h += '</div>';
   document.getElementById("app").innerHTML = h;
 }
@@ -2887,11 +2853,10 @@ var CTXSHUT = {};
 function ctxBefore(){ return SETTINGS.ctx !== "after"; }
 /* Beside the answers: on a wide screen the context sits to the left of the answers. Grouped rows keep it before
    them, since their rows need the width. */
-/* Wide means the room beside the rounds sidebar, not the window: the head script keeps w1440 and w1600 on <html>. */
-function roomFor(w){ return document.documentElement.classList.contains("w" + w); }
-function besideOn(){ return SETTINGS.ctx === "beside" && roomFor(1600); }
-var WIDE_BESIDE = roomFor(1600);
-window.addEventListener("dwlayout", function(){ var b = roomFor(1600); if(b === WIDE_BESIDE) return; WIDE_BESIDE = b; if(SETTINGS.ctx === "beside" && QUESTIONS.length) scrollKeep(render); });
+var WIDE_MQ = null;
+try{ WIDE_MQ = window.matchMedia("(min-width: 1600px)"); }catch(e){}
+function besideOn(){ return SETTINGS.ctx === "beside" && !!(WIDE_MQ && WIDE_MQ.matches); }
+try{ if(WIDE_MQ){ var wideNow = function(){ if(SETTINGS.ctx === "beside" && QUESTIONS.length) scrollKeep(render); }; if(WIDE_MQ.addEventListener) WIDE_MQ.addEventListener("change", wideNow); else WIDE_MQ.addListener(wideNow); } }catch(e){}
 function ctxSplit(){
   if(!besideOn()) return;
   var card = document.querySelector("#app .qcard:not(.bscard)");
@@ -3452,26 +3417,34 @@ function popTitle(label){
 }
 function extraOpen(k){
   var q = QUESTIONS[state.idx], e = extras(isHat(q) && q.topic ? q.topic : q)[k || 0];
-  var t = document.getElementById("mtitle"), b = document.getElementById("mbody"), m = document.getElementById("modal");
-  if(!e || !t || !b || !m) return;
+  if(!e) return;
   var ttl = popTitle(e.label || "More context");
-  t.innerHTML = '<span class="mico">' + xIcon(e) + '</span><span ' + dirA(ttl) + '>' + esc(ttl) + '</span>';
-  b.innerHTML = e.blocks.map(function(d){ return blockHTML(d, false); }).join("");
-  var c = m.querySelector(".mcard");
-  if(c) c.classList.remove("narrow");
-  if(m.className.indexOf("on") === -1) mOpener = document.activeElement;
+  popOpen("", xIcon(e), ttl, e.blocks.map(function(d){ return blockHTML(d, false); }).join(""), ".mclose");
+}
+/* Every popup opens in the one card: over the page, or over Rounds or Options, which stays open under it. */
+function popOpen(kind, icon, title, html, focus){
+  var t = document.getElementById("mtitle"), b = document.getElementById("mbody"), m = document.getElementById("modal"), c = m && m.querySelector(".mcard");
+  if(!t || !b || !c) return;
+  t.innerHTML = (icon ? '<span class="mico" aria-hidden="true">' + icon + '</span>' : "") + '<span ' + dirA(title) + '>' + esc(title) + '</span>';
+  b.innerHTML = html;
+  c.className = "mcard" + (kind ? " " + kind : "");
+  if(!popupOpen()) mOpener = document.activeElement;
   m.className = "mback on";
-  setInert(true);
-  setTimeout(function(){ try{ m.querySelector(".mclose").focus(); }catch(err){} }, 30);
+  m.scrollTop = 0;
+  popInert(true);
+  setTimeout(function(){ if(popupOpen()) focusQuiet(m.querySelector(focus) || m.querySelector(".mclose")); }, 30);
+}
+function popInert(on){
+  var d = drawerOpen && document.getElementById(drawerId);
+  if(!d){ setInert(on); return; }
+  [d, document.querySelector("header")].forEach(function(el){ if(!el) return; if(on) el.setAttribute("inert", ""); else el.removeAttribute("inert"); });
 }
 var mOpener = null;
 function extraClose(){
   var m = document.getElementById("modal");
   if(!m || m.className.indexOf("on") === -1) return;
   m.className = "mback";
-  /* Stats open over Options, which stays open under them. */
-  var d = drawerOpen && document.getElementById(drawerId);
-  if(d) d.removeAttribute("inert"); else setInert(false);
+  popInert(false);
   var o = mOpener;
   mOpener = null;
   if(o && document.body.contains(o)) focusQuiet(o);
@@ -4565,7 +4538,7 @@ function pasteLoad(){
   Promise.resolve(ingestText(t.value, {})).then(function(ok){ if(ok){ t.value = ""; pasteBoxClose(); } });
 }
 function pasteBox(why){
-  if(!(libShown())) openDrawer();
+  if(!libShown()) openDrawer();
   var b = document.getElementById("pastebox"), w = document.getElementById("pastewhy"), t = document.getElementById("qpaste");
   if(!b || !t) return;
   if(w) w.textContent = why;
@@ -4581,7 +4554,7 @@ function pasteClip(){
   var cb = (typeof navigator !== "undefined") ? navigator.clipboard : null;
   if(!cb || typeof cb.readText !== "function"){ pasteBox("This browser doesn't let the wizard read what you copied. Paste it here, and it loads by itself:"); return; }
   Promise.resolve().then(function(){ return cb.readText(); }).then(function(txt){
-    if(!String(txt || "").trim()){ pasteBox("Nothing is copied right now. Copy a round and press Paste JSON again, or paste it here:"); return; }
+    if(!String(txt || "").trim()){ pasteBox("Nothing is copied right now. Copy a round and try again, or paste it here:"); return; }
     pasteBoxClose();
     ingestText(String(txt), {});
   }, function(){
@@ -4638,7 +4611,7 @@ function backupBundle(){
     cfg = normConfig(r.config);
     var b = exportFor(r.questions, st.answers, cfg);
     b.round = roundOut(cfg, r.questions);
-    b.kept = { titled: !!e.titled, current: e.key === CURKEY, idx: st.idx, startedAt: e.startedAt, changed: e.changed, opened: e.opened, lastActiveAt: e.lastActiveAt, finishedAt: e.finishedAt, dwell: e.dwell, pausedMs: e.pausedMs, pausedAt: e.pausedAt, marked: e.marked ? true : undefined };
+    b.kept = { titled: !!e.titled, current: e.key === CURKEY, idx: st.idx, startedAt: e.startedAt, changed: e.changed, opened: e.opened, lastActiveAt: e.lastActiveAt, finishedAt: e.finishedAt, dwell: e.dwell, pausedMs: e.pausedMs, pausedAt: e.pausedAt, marked: e.marked ? true : undefined, past: e.past, touched: e.touched };
     rounds.push(b);
   }
   return { meta: { tool: "decision-wizard", kind: "backup", wizard_version: WIZARD_VERSION, exported_at: new Date().toISOString(), rounds: rounds.length }, rounds: rounds, room: roomOut() };
@@ -4646,10 +4619,9 @@ function backupBundle(){
 function backupText(){ return JSON.stringify(backupBundle(), null, 2); }
 function saveBackup(){
   var b = backupBundle(), name = backupName();
-  var say = function(ok, msg){ if(libShown()){ setStatus("loader-status", ok, msg); } else { toast(ok, msg); } };
-  if(!b.rounds.length){ say(false, "There are no rounds to back up yet."); return; }
-  if(downloadFile(JSON.stringify(b, null, 2), name)) say(true, "Backed up " + plural(b.rounds.length, "round", "rounds") + " to " + name + ".");
-  else say(false, "The download was blocked here, so nothing was backed up.");
+  if(!b.rounds.length){ toast(false, "There are no rounds to back up yet."); return; }
+  if(downloadFile(JSON.stringify(b, null, 2), name)) toast(true, "Backed up " + plural(b.rounds.length, "round", "rounds") + " to " + name + ".");
+  else toast(false, "The download was blocked here, so nothing was backed up.");
 }
 function findUntitled(incoming){
   var s = JSON.stringify(incoming);
@@ -4717,6 +4689,7 @@ function ingestBackup(b){
       /* A round the backup finished was counted there, and isn't counted again for finishing here. */
       if(typeof p.kept.finishedAt === "number"){ e.finishedAt = p.kept.finishedAt; e.finishedOnce = true; } else delete e.finishedAt;
       if(p.kept.dwell && typeof p.kept.dwell === "object") e.dwell = cleanDwell(p.kept.dwell); else delete e.dwell;
+      ["past", "touched"].forEach(function(k){ if(typeof p.kept[k] === "number") e[k] = p.kept[k]; else delete e[k]; });
       if(p.kept.marked === true){ e.marked = true; e.msig = qsSig(p.qarr); delete e.unseen; } else { delete e.marked; delete e.msig; }
       var frozen = !!(e.finishedAt && e.total > 0 && e.answered === e.total);
       delete e.pausedAt;
@@ -4797,10 +4770,12 @@ function canonKey(k){ return (k && own(ALIAS, k)) ? ALIAS[k] : (k || ""); }
 function folderRec(k){ k = canonKey(k); return (k && own(FOLDERS, k)) ? FOLDERS[k] : null; }
 function recOfEntry(e){ return (e && e.fkey) ? folderRec(e.fkey) : null; }
 function linkedRec(e){ var r = recOfEntry(e); return (r && r.perm === "granted") ? r : null; }
-function recName(rec){ return rec.project || projectName({ folder: rec.path }) || "this project"; }
+/* A folder or relay goes by the name you gave it, else by its own. */
+function recUsual(rec){ return rec.project || projectName({ folder: rec.path }) || "this project"; }
+function recName(rec){ return rec.name || recUsual(rec); }
 function folderList(){ return Object.keys(FOLDERS).map(function(k){ return FOLDERS[k]; }).sort(function(a, b){ return (a.addedAt || 0) - (b.addedAt || 0); }); }
 function dirPut(rec){
-  var data = { key: rec.key, keys: rec.keys, path: rec.path, project: rec.project, handle: isRelay(rec) ? { relay: rec.handle.relayDesc } : rec.handle, seen: rec.seen, addedAt: rec.addedAt };
+  var data = { key: rec.key, keys: rec.keys, path: rec.path, project: rec.project, name: rec.name || undefined, auto: rec.auto === false ? false : undefined, handle: isRelay(rec) ? { relay: rec.handle.relayDesc } : rec.handle, seen: rec.seen, addedAt: rec.addedAt };
   return idbDo("readwrite", function(st){ return st.put(data, "dir:" + rec.key); }).then(null, function(){});
 }
 function dirAll(){
@@ -4832,7 +4807,7 @@ function loadFolders(){
       var seen = (d.seen && typeof d.seen === "object") ? d.seen : {};
       for(var n in rec.seen){ if(own(rec.seen, n) && (!own(seen, n) || stampTime(rec.seen[n]) > stampTime(seen[n]))) seen[n] = rec.seen[n]; }
       rec.keys = (Array.isArray(d.keys) && d.keys.length) ? d.keys : [d.key];
-      rec.path = d.path || d.key; rec.project = d.project || ""; rec.seen = seen;
+      rec.path = d.path || d.key; rec.project = d.project || ""; rec.name = cleanStr(d.name).slice(0, 60); rec.auto = d.auto !== false; rec.seen = seen;
       rec.handle = (d.handle && d.handle.relay) ? ((isRelay(rec) && rec.handle.relayDesc.secret === d.handle.relay.secret) ? rec.handle : relayDir(d.handle.relay)) : d.handle; rec.addedAt = d.addedAt || 0;
       next[rec.key] = rec;
       rec.keys.forEach(function(k){ alias[k] = rec.key; });
@@ -5264,12 +5239,15 @@ function popupOpen(){ var m = document.getElementById("modal"); return !!(m && m
 var autoOpened = null;
 function announce(e){
   renderArrivals();
+  /* A round from a folder you told not to open rounds by itself only waits in the list, as new. */
+  var from = recOfEntry(e);
+  if(from && from.auto === false){ if(listShown()) hiliteRow(e.key); return; }
   /* A round that opened by itself and hasn't been touched yet holds its place, so two rounds landing together
      don't hide each other: the first is on screen, the next waits. */
   var holding = !!(CURKEY && CURKEY !== e.key && autoOpened === CURKEY && !hasInput(state.answers));
   var fresh = !!(CURKEY && CURKEY !== e.key && Date.now() - CUR_AT < TIMING.holdNew);
   if(!confirmOpen && !popupOpen() && !typingNow() && !partway() && !holding && !fresh){ openArrival(e.key, true); return; }
-  if(libShown()){ renderLib(); if(hiliteRow(e.key)){ srSay("A new round from " + projNameOf(e) + ' is in the rounds list: "' + (e.title || "Untitled round") + '".'); return; } }
+  if(listShown()){ renderLib(); if(hiliteRow(e.key)){ srSay("A new round from " + projNameOf(e) + ' is in the rounds list: "' + (e.title || "Untitled round") + '".'); return; } }
   addNotice({ id: "new:" + e.key, text: "A new round from " + projNameOf(e) + ' is waiting in the rounds list: "' + (e.title || "Untitled round") + '".', label: "Open it", fn: function(){ openArrival(e.key); } });
 }
 /* The row of a round that just came in glows for a few seconds, and comes into view. Redraws keep the glow where it was. */
@@ -5851,11 +5829,6 @@ function connectRelay(code){
     });
   }).then(null, function(err){ toast(false, "Could not connect to the relay at " + relayHost(desc) + ": " + ((err && err.message) || "it can't be reached") + "."); return false; });
 }
-function askRelayCode(){
-  var code = "";
-  try{ code = window.prompt("Paste the relay pairing code (it starts with dwz1.):", "") || ""; }catch(e){ code = ""; }
-  if(code.trim()) connectRelay(code.trim());
-}
 /* A pairing link: the wizard's address with #pair= and the code. The code leaves the address bar right away. */
 function relayFromAddress(){
   var m = /#(?:.*&)?pair=([A-Za-z0-9_.-]+)/.exec(String(location.hash || ""));
@@ -6012,19 +5985,11 @@ function qrSVG(text){
   return '<svg class="relqr" viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges" role="img" aria-label="QR code with the pairing link"><rect width="' + n + '" height="' + n + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
 }
 function relayQrOpen(k){
-  var rec = folderRec(k), t = document.getElementById("mtitle"), b = document.getElementById("mbody"), m = document.getElementById("modal");
-  if(!isRelay(rec) || !t || !b || !m) return;
+  var rec = folderRec(k);
+  if(!isRelay(rec)) return;
   var desc = rec.handle.relayDesc, svg;
   try{ svg = qrSVG(relayLink(desc)); }catch(e){ toast(false, "The pairing link is too long for a QR code."); return; }
-  t.innerHTML = '<span class="mico" aria-hidden="true">' + LINK_ICO + '</span><span>Pair another device</span>';
-  b.innerHTML = '<div class="relqrbox">' + svg + '<p>Scan this with the phone or tablet\'s camera. It opens the wizard from ' + esc(relayHost(desc)) + ' and asks to connect, and from then on this channel\'s rounds open there too.</p><p class="ostnote">The code reads and answers every round in this channel: show it only to your own devices.</p></div>';
-  var c = m.querySelector(".mcard");
-  if(c) c.classList.add("narrow");
-  if(m.className.indexOf("on") === -1) mOpener = document.activeElement;
-  m.className = "mback on";
-  var dr = drawerOpen && document.getElementById(drawerId);
-  if(dr) dr.setAttribute("inert", ""); else setInert(true);
-  setTimeout(function(){ try{ m.querySelector(".mclose").focus(); }catch(err){} }, 30);
+  popOpen("narrow", LINK_ICO, "Pair another device", '<div class="relqrbox">' + svg + '<p>Scan this with the phone or tablet\'s camera. It opens the wizard from ' + esc(relayHost(desc)) + ' and asks to connect, and from then on this channel\'s rounds open there too.</p><p class="ostnote">The code reads and answers every round in this channel: show it only to your own devices.</p></div>', ".mclose");
 }
 
 /* Connecting. A page can't open a folder from a written path, so the first round from a project asks you to pick
@@ -6144,7 +6109,7 @@ function askProject(key, src, kind, wrong, sub){
     });
   });
 }
-/* Connect a folder: connect a project's wizard-rounds folder from Load, with no round loaded first. The rounds in
+/* Connect a folder: connect a project's wizard-rounds folder from Connections, with no round loaded first. The rounds in
    it name their folder, so the newest of them sets it, and the folder is known by its own name. The newest round still as Claude wrote it then
    opens, as if it were chosen by hand; every other file in the folder is noted and left alone, as on any connection. */
 function openProjectFolder(){
@@ -6271,10 +6236,12 @@ function projectLoaded(key, src, msg){
 function forgetFolder(k){
   var rec = folderRec(k);
   if(!rec) return;
-  confirmBox({ title: "Forget this folder?", message: "The wizard stops saving into " + recName(rec) + "'s folder and stops opening its new rounds. The rounds in this browser stay, and so do the folder's files.", ok: "Forget", answers: 0 }).then(function(yes){
+  var rl = isRelay(rec);
+  confirmBox({ title: rl ? "Forget this relay?" : "Forget this folder?", message: "The wizard stops saving into " + recName(rec) + (rl ? "" : "'s folder") + " and stops opening its new rounds. The rounds in this browser stay, and so do the " + (rl ? "relay's" : "folder's files") + ".", ok: "Forget", answers: 0 }).then(function(yes){
     if(!yes) return;
     stopWatch(rec.key);
     delete FOLDERS[rec.key];
+    if(TILE === rec.key) TILE = null;
     for(var a in ALIAS){ if(own(ALIAS, a) && ALIAS[a] === rec.key) delete ALIAS[a]; }
     dropNotice("ok:" + rec.key);
     handleDel("dir:" + rec.key).then(function(){ tellPages("folders"); });
@@ -6289,7 +6256,7 @@ function okNotice(rec, again){
 }
 function notAllowed(rec, p){
   foldersChanged();
-  if(p === "denied") toast(false, "The browser is blocking this folder. Allow it from the icon in the address bar, or forget it under Connect, in the rounds sidebar, and connect it again.");
+  if(p === "denied") toast(false, "The browser is blocking this folder. Allow it from the icon in the address bar, or forget it under Connections, in Rounds, and connect it again.");
   else okNotice(rec, true);
 }
 function allowFolder(k){
@@ -6301,7 +6268,7 @@ function allowFolder(k){
   });
 }
 
-/* What the page shows about a round's project: a chip beside the section, a line on the summary, the folders in Load. */
+/* What the page shows about a round's project: a chip beside the section, a line on the summary, the tiles in Connections. */
 function fmtSaved(ms){
   var d = new Date(ms);
   if(sameDay(d, new Date())) return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
@@ -6313,6 +6280,8 @@ function fmtSaved(ms){
 function projNameOf(e){ return (e && (ensurePname(e) || e.project)) || "this project"; }
 function foldNameOf(e){
   var r = e && /^relay:\/\/([^\/]+)\//.exec(e.folder || "");
+  var own = recOfEntry(e);
+  if(own && own.name) return own.name;
   if(r) return "the relay at " + r[1];
   return (e && (projectName({ folder: e.folder }) || e.project)) || "";
 }
@@ -6394,70 +6363,21 @@ function projectAct(v){
   if(v === "allow"){ allowFolder(e.fkey); return; }
   getHandle(key).then(function(h){ if(CURKEY === key) askProject(key, { handle: h }); });
 }
-/* Load's folders. A working folder shows nothing; one that needs you has its own line above the project buttons,
-   always in view. Every folder, with its path, Allow, and Forget, sits behind one button at the head of the projects. */
-var FLD = { open: false };
 var LINK_ICO = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.5 19.5"/></svg>';
-var BROKEN_ICO = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7"/><path d="M15 7h2a5 5 0 0 1 3.5 8.5"/><path d="M8 12h2"/><path d="M3 3l18 18"/></svg>';
-var PLUS_ICO = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 var HCHEV = '<svg class="hchev" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
-function folderWords(rec){ if(isRelay(rec) && rec.perm === "gone") return "Can't be reached"; return rec.perm === "gone" ? "Can't be found" : rec.perm === "denied" ? "Blocked in the browser" : "Waiting for your OK"; }
-function folderNoteText(rec){
+/* What a folder or relay that isn't working right now needs, on its tile under Connections. */
+function folderNoteHTML(rec){
   if(isRelay(rec) && rec.perm === "gone") return "The wizard can't reach the relay right now. It keeps trying, and saves your answers there once it can.";
   if(rec.perm === "gone") return "The wizard can't find this folder right now. If it moved, load a round from it and pick it again.";
   if(rec.perm === "denied") return "The browser is blocking this folder. Allow it from the icon in the address bar, or forget it here and connect it again.";
-  return "In a browser tab, the browser asks for your OK again on a later visit: choose Allow on every visit there, and it stops asking. The installed app keeps access by itself.";
+  return "The browser asks for your OK again before the wizard can write here. Choose <b>Allow on every visit</b>, and it stops asking.";
 }
-function folderRoundCount(rec){
-  var n = 0;
-  LIB.rounds.forEach(function(e){ if(e.fkey && canonKey(e.fkey) === rec.key) n++; });
-  return n;
-}
-function foldersPopHTML(list){
-  var h = '<div class="fldpop" id="fldpop" role="group" aria-labelledby="fldpoph"><div class="fphead"><h4 id="fldpoph">Connections</h4><button type="button" class="fpx" data-action="folders-close" aria-label="Close Connections">&#10005;</button></div>';
-  h += '<p class="fpwhy">Where your answers save, and where new rounds open from.</p>';
-  list.forEach(function(rec){
-    var ok = rec.perm === "granted", name = recName(rec);
-    h += '<div class="fprow"><div class="fpline"><b ' + dirA(name) + '>' + esc(name) + '</b>' + (ok ? '<span class="fpn">' + plur(folderRoundCount(rec), "round") + '</span>' : '<span class="fpst">' + BROKEN_ICO + esc(folderWords(rec)) + '</span>') + '</div>';
-    h += '<div class="fppath" dir="ltr">' + esc(rec.path) + '</div>';
-    if(!ok) h += '<p class="fpnote">' + esc(folderNoteText(rec)) + '</p>';
-    h += '<div class="fpacts">' + (!ok && rec.perm !== "gone" ? '<button type="button" class="btn" data-action="folder-allow" data-key="' + esc(rec.key) + '" aria-label="Allow ' + esc(name) + '">Allow</button>' : "");
-    if(isRelay(rec) && relaySupported()) h += '<button type="button" class="btn sec" data-action="relay-qr" data-key="' + esc(rec.key) + '">Show QR</button>';
-    h += '<button type="button" class="btn sec fpforget" data-action="folder-forget" data-key="' + esc(rec.key) + '" aria-label="Forget ' + esc(name) + '">Forget</button></div></div>';
-  });
-  if(!list.length) h += '<p class="fpnone">No folder or relay yet. Connect one, and new rounds open by themselves and your answers save as you go.</p>';
-  h += connectWaitHTML();
-  h += '<div class="fpadd fpacts">' + (fsSupported() ? '<button type="button" class="btn sec" data-action="folder-open">' + PLUS_ICO + 'Connect a folder</button>' : "") + (relaySupported() ? '<button type="button" class="btn sec" data-action="relay-connect">' + PLUS_ICO + 'Connect a relay</button>' : "") + '</div>';
-  return h + '</div>';
-}
-function foldersOpen(key){
-  FLD.open = true;
-  BKO = false;
-  PICK.open = false;
-  renderLib();
-  var pop = document.getElementById("fldpop");
-  if(!pop) return;
-  var first = key ? pop.querySelector('[data-action="folder-allow"][data-key="' + cssAttr(key) + '"]') : null;
-  focusQuiet(first || pop.querySelector("button"));
-}
-function foldersClose(refocus){
-  if(!FLD.open) return;
-  var inside = document.getElementById("fldpop"), had = !!(inside && inside.contains(document.activeElement));
-  FLD.open = false;
-  renderLib();
-  if(refocus || had) focusQuiet("#fldbtn");
-}
-function foldersToggle(){ if(FLD.open) foldersClose(true); else foldersOpen(null); }
 function renderFolders(){ if(libShown()) renderLib(); }
 function renderBadge(){
-  var n = 0;
-  for(var i=0;i<LIB.rounds.length;i++){ if(LIB.rounds[i].unseen) n++; }
+  var n = freshRounds().length;
   var b = document.getElementById("loadbadge"), btn = document.getElementById("openbtn");
   if(b){ b.textContent = n ? String(n) : ""; b.hidden = !n; }
-  if(btn) btn.setAttribute("aria-label", n ? "Load a round. " + plural(n, "new round is", "new rounds are") + " waiting" : "Load a round");
-  var rb = document.getElementById("railbadge"), rr = document.getElementById("rrounds");
-  if(rb){ rb.textContent = n ? String(n) : ""; rb.hidden = !n; }
-  if(rr) rr.setAttribute("aria-label", n ? "Rounds. " + plural(n, "new round is", "new rounds are") + " waiting" : "Rounds");
+  if(btn) btn.setAttribute("aria-label", n ? "Rounds. " + plural(n, "new round is", "new rounds are") + " waiting" : "Rounds");
 }
 function renderArrivals(){
   renderBadge();
@@ -6497,7 +6417,7 @@ function foldersChanged(){ projectUI(); }
    data is gone was deleted somewhere and leaves the list; a round with data that the stored list lacks goes back
    into it (a page stored the list before it had heard of the round). */
 var followTimer = null;
-var FOLLOWED = ["unseen", "still", "file", "fsig", "fsaved", "update", "ufolder", "usig", "declined", "title", "titled", "tagline", "fkey", "folder", "project", "total", "answered", "changed", "kind", "bsround", "marked", "msig"];
+var FOLLOWED = ["unseen", "still", "file", "fsig", "fsaved", "update", "ufolder", "usig", "declined", "title", "titled", "tagline", "fkey", "folder", "project", "total", "answered", "changed", "kind", "bsround", "marked", "msig", "past", "touched"];
 function followLib(){
   var stored = readJSON(LKEY);
   if(!stored || !Array.isArray(stored.rounds)) return;
@@ -6796,7 +6716,7 @@ function setupFolders(){
     /* A changed version that was waiting for a look still is. */
     LIB.rounds.forEach(function(x){ if(x.update && holdRec(x)) updNotice(x); });
     /* Rounds that arrived in another wizard page, or before this one closed, and were never opened. */
-    LIB.rounds.filter(function(x){ return x.unseen; }).sort(function(a, b){ return (b.arrived || 0) - (a.arrived || 0); }).slice(0, 3).reverse().forEach(announce);
+    freshRounds().sort(function(a, b){ return (b.arrived || 0) - (a.arrived || 0); }).slice(0, 3).reverse().forEach(announce);
     /* Answers that never reached their file, in whichever page opens first. */
     folderList().forEach(function(rec){ if(rec.perm === "granted") syncFolder(rec); });
     var solo = function(){ if(!IS_WATCHER) becomeWatcher(); };
@@ -6891,7 +6811,7 @@ function openRef(r){
     }
     var fs = fsSupported();
     addNotice({ id: "ref", label: fs ? "Connect a folder" : undefined, fn: fs ? function(){ Promise.resolve(openProjectFolder()).then(function(ok){ if(ok) openRef(r); }); } : undefined,
-                text: '"' + title + '" isn\'t in this wizard yet.' + (file ? " Its file is " + file + ", in the wizard-rounds folder it came from." : "") + (fs ? " Connect that folder once, and it opens here." : " Load that file in Load.") });
+                text: '"' + title + '" isn\'t in this wizard yet.' + (file ? " Its file is " + file + ", in the wizard-rounds folder it came from." : "") + (fs ? " Connect that folder once, and it opens here." : " Open that file from Rounds.") });
   });
 }
 function allowThen(list, r){
@@ -6929,42 +6849,82 @@ function setupSent(){
   fromHere();
 }
 
-/* The list of rounds and the Open drawer. */
-/* Load groups rounds by project once any round has one: the newest round first inside each project, and the project
-   with the newest round first. A round whose answers save into another project's folder says so on its row.
-   A heading folds its project away; folded projects are kept in this browser, and a round arriving in one unfolds it. */
+/* The list of rounds, in the panel the Rounds button opens. Newest first is one list, each round with its project;
+   grouped gives each project a heading that folds it away. A row looks the same in both. Folded projects are kept in
+   this browser, and a round arriving in one unfolds it. */
 var LFKEY = "decision-wizard-lfold-v1";
+/* The rounds with no project fold under "*". */
+function lfoldKey(k){ return k || "*"; }
 function lfoldList(){
   var a = readJSON(LFKEY), out = [];
   if(Array.isArray(a)) a.forEach(function(x){ if(typeof x === "string"){ var k = pkey(x); if(k && out.indexOf(k) === -1) out.push(k); } });
   return out;
 }
 function lfoldOpen(name){
-  var k = pkey(name), a = lfoldList(), i = a.indexOf(k);
+  var k = lfoldKey(pkey(name)), a = lfoldList(), i = a.indexOf(k);
   if(i !== -1){ a.splice(i, 1); lsSet(LFKEY, JSON.stringify(a)); }
 }
+function lfoldToggle(g){
+  var k = lfoldKey(g), a = lfoldList(), i = a.indexOf(k);
+  if(i === -1) a.push(k); else a.splice(i, 1);
+  lsSet(LFKEY, JSON.stringify(a));
+  renderLib();
+}
+var LVKEY = "decision-wizard-lview-v1";
+function lviewGet(){ return lsGet(LVKEY) === "group" ? "group" : "new"; }
+function lviewSet(v){ lsSet(LVKEY, v === "group" ? "group" : "new"); renderLib(); }
+/* Where a round sits: "" among the rounds to answer, "done" under Answered, "old" under Older. The open round is
+   always among the rounds to answer. A round goes under Answered once it's answered or marked, and also when a later
+   round of the same name comes in, as Round 2 of a name takes the place of its Round 1. It goes under Older when it
+   hasn't been touched for as long as Options say. Back to answer brings it back from both: e.past is the round that
+   had taken its place, and e.touched when you brought it back. Nothing of this reaches the round's file. */
+var ROUND_N = /^(.*?\S)[\s,:;.(\[-]*\bround\s+(\d{1,3})\s*[)\]]?$/i;
+function seriesOf(e){
+  var m = e.titled ? ROUND_N.exec(cleanStr(e.title)) : null, b = m && pkey(m[1]);
+  return b ? { k: pkey(ensurePname(e)) + "|" + (e.kind || "") + "|" + b, n: +m[2] } : null;
+}
+function placer(){
+  var all = Object.create(null), now = Date.now();
+  LIB.rounds.forEach(function(e){
+    var x = seriesOf(e);
+    if(x) (all[x.k] = all[x.k] || []).push({ n: x.n, at: e.startedAt || 0 });
+  });
+  var later = function(e){
+    var x = seriesOf(e), top = 0;
+    if(x && all[x.k]) all[x.k].forEach(function(y){ if(y.n > x.n && y.n > top && y.at >= (e.startedAt || 0)) top = y.n; });
+    return top;
+  };
+  return { later: later, at: function(e){
+    if(e.key === CURKEY) return "";
+    if(roundDone(e) || later(e) > (e.past || 0)) return "done";
+    if(SETTINGS.older && now - Math.max(e.changed || 0, e.touched || 0, e.arrived || 0) > SETTINGS.older * 86400000) return "old";
+    return "";
+  } };
+}
+/* The new rounds that wait among the rounds to answer: what the badge and the companion count. */
+function freshRounds(){
+  var P = placer();
+  return LIB.rounds.filter(function(e){ return e.unseen && e.key !== CURKEY && P.at(e) === ""; });
+}
 var LG_CHEV = '<svg class="lgchev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
-var CHECK_ICO = '<svg class="lcheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="All answered"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 var BIN_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>';
 var OK_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-function libRowHTML(e, from){
-  var isCur = e.key === CURKEY, title = e.title || "Untitled round", done = allAnswered(e), marked = !!e.marked && !done;
-  var a = e.answered || 0, t = e.total || 0, pn = ensurePname(e) || "Other rounds", bs = e.kind === "brainstorm";
-  var nw = e.unseen ? '<span class="lnew">New</span>' : "";
-  var h = '<div class="lrow' + (isCur ? " cur" : "") + (e.unseen ? " new" : "") + (roundDone(e) ? " done" : "") + (from ? "" : " nofrom") + '" role="listitem">';
+function libRowHTML(e, from, away){
+  var isCur = e.key === CURKEY, title = e.title || "Untitled round", all = allAnswered(e), a = e.answered || 0, t = e.total || 0;
+  var pn = ensurePname(e) || "Other rounds", bs = e.kind === "brainstorm", what = a + " of " + t + (bs ? " cards seen" : " answered");
+  var kind = bs ? (e.bsround ? "Brainstorm, round " + e.bsround : "Older brainstorm") : "";
+  var h = '<div class="lrow' + (isCur ? " cur" : "") + '" role="listitem">';
   h += '<button type="button" class="lopen" data-action="lib-open" data-key="' + esc(e.key) + '"' + (isCur ? ' aria-current="true"' : "") + (e.tagline ? ' title="' + esc(e.tagline) + '"' : "") + '>';
-  h += '<span class="lud" aria-hidden="true"></span>';
-  if(from) h += '<span class="lfrom"><i style="background:' + pcolor(pkey(ensurePname(e))) + '" aria-hidden="true"></i><span class="lpn" ' + dirA(pn) + '>' + esc(pn) + '</span>' + nw + '</span>';
-  h += '<span class="lwhen">' + esc(fmtShort(e.changed)) + '</span>';
-  h += '<span class="ltitle"><span class="ltt" ' + dirA(title) + '>' + esc(title) + '</span>' + (from ? "" : nw) + '</span>';
-  var snip = bs ? BS_MARK + esc(e.bsround ? "Brainstorm, round " + e.bsround : "Older brainstorm") : esc(e.tagline || "");
-  h += '<span class="lsnip"><span class="lsn" ' + dirA(e.tagline || "") + '>' + snip + '</span>' + (marked ? '<span class="lmk">Marked</span>' : "");
-  h += '<span class="lprog" title="' + esc(a + " of " + t + (bs ? " cards seen" : " answered")) + '">' + (done ? "" : a + "/" + t) + pieSVG(a, t) + '</span></span>';
-  h += '</button><span class="lacts">';
-  if(marked) h += '<button type="button" class="lact lmark back" data-action="lib-unmark" data-key="' + esc(e.key) + '" title="Back to answer" aria-label="Back to answer: ' + esc(title) + '">' + UNDO_ICO + '</button>';
-  else if(!done) h += '<button type="button" class="lact lmark" data-action="lib-mark" data-key="' + esc(e.key) + '" title="Mark as answered" aria-label="Mark as answered: ' + esc(title) + '">' + OK_ICO + '</button>';
-  h += '<button type="button" class="lact ldel" data-action="lib-delete" data-key="' + esc(e.key) + '" title="Delete" aria-label="Delete ' + esc(title) + '">' + BIN_ICO + '</button>';
-  return h + '</span></div>';
+  h += '<span class="ltitle">' + (bs ? '<span class="lbs" role="img" aria-label="' + esc(kind) + '" title="' + esc(kind) + '">' + BS_MARK + '</span>' : "") + '<span class="ltt" ' + dirA(title) + '>' + esc(title) + '</span></span>';
+  h += '<span class="lmeta">' + (e.unseen && !away ? '<span class="lnew">New</span>' : "");
+  h += '<span class="lcnt" title="' + esc(what) + '">' + pieSVG(a, t) + '<span aria-hidden="true">' + a + "/" + t + '</span><span class="srx">' + esc(what) + '</span></span>';
+  h += '<span>' + esc(fmtShort(e.changed)) + '</span>';
+  if(from) h += '<span class="lprj"><i style="background:' + pcolor(pkey(ensurePname(e))) + '" aria-hidden="true"></i><span ' + dirA(pn) + '>' + esc(pn) + '</span></span>';
+  h += (isCur ? '<span class="lnow">Open now</span>' : "") + '</span></button>';
+  if(!all && (away || e.marked)) h += '<button type="button" class="lmark back" data-action="lib-unmark" data-key="' + esc(e.key) + '" title="Back to answer" aria-label="Back to answer: ' + esc(title) + '">' + UNDO_ICO + '</button>';
+  else if(!all) h += '<button type="button" class="lmark" data-action="lib-mark" data-key="' + esc(e.key) + '" title="Mark as answered" aria-label="Mark as answered: ' + esc(title) + '">' + OK_ICO + '</button>';
+  h += '<button type="button" class="ldel" data-action="lib-delete" data-key="' + esc(e.key) + '" title="Delete" aria-label="Delete ' + esc(title) + '">' + BIN_ICO + '</button>';
+  return h + '</div>';
 }
 var UNDO_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>';
 /* How far a round got, drawn as a filling circle; a full one is a green check. */
@@ -6990,86 +6950,202 @@ function fmtShort(ms){
   return d.getDate() + " " + MONTHS[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? " " + d.getFullYear() : "");
 }
 
-/* The rounds sidebar. At 1280 px and wider it stays at the left edge beside the round, and its list folds away to the
-   bar; on a smaller screen it is the drawer the Load button opens. The list is the rounds still to answer, newest
-   first, each with its project; Answered, at its end, holds the rest, one fold per project. */
-var RC_KEY = "decision-wizard-rcollapse-v1", LQ = "", PICK = { open: false, q: "" }, AFG = {}, BKO = false, LIB_HTML = "", PA_HTML = "";
-function railOn(){ var d = document.documentElement.classList; return d.contains("rs") && !d.contains("rsc"); }
-function libShown(){ return (drawerOpen && drawerId === "drawer") || railOn(); }
-function railSync(){
-  var d = document.getElementById("drawer"), rs = document.documentElement.classList.contains("rs");
-  if(!d) return;
-  if(rs){
-    if(drawerOpen && drawerId === "drawer") closeDrawer();
-    d.setAttribute("role", "region");
-    d.setAttribute("aria-label", "Rounds");
-    d.removeAttribute("aria-labelledby");
-    d.removeAttribute("aria-modal");
-    d.removeAttribute("aria-hidden");
-  } else {
-    d.setAttribute("role", "dialog");
-    d.removeAttribute("aria-label");
-    d.setAttribute("aria-labelledby", "drawertitle");
-    d.setAttribute("aria-modal", "true");
-    d.setAttribute("aria-hidden", drawerOpen && drawerId === "drawer" ? "false" : "true");
+/* The rounds panel. It slides in from the right under the top bar, over the page, as Options does: the page never moves
+   for it, and a click outside it or a second press on Rounds closes it. It shows the list, or one of its two pages,
+   Connections and Backup, from the buttons at its foot. */
+var LQ = "", PICK = { open: false, q: "" }, AFG = {}, OLD_OPEN = false, PAGE = "list", TILE = null, LIB_HTML = "", PA_HTML = "", PG_HTML = "";
+function libShown(){ return drawerOpen && drawerId === "drawer"; }
+function listShown(){ return libShown() && PAGE === "list"; }
+function ico(p, s, w){ return '<svg viewBox="0 0 24 24" width="' + (s || 18) + '" height="' + (s || 18) + '" fill="none" stroke="currentColor" stroke-width="' + (w || 1.9) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
+var RICO = {
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  relay: '<circle cx="12" cy="12" r="2.2"/><path d="M8 16a5.7 5.7 0 0 1 0-8M16 8a5.7 5.7 0 0 1 0 8M5 19A9.9 9.9 0 0 1 5 5M19 5a9.9 9.9 0 0 1 0 14"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+  ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>'
+};
+function pageSet(k){
+  var was = PAGE;
+  PAGE = k;
+  TILE = null;
+  PICK.open = false;
+  renderLib();
+  focusQuiet(k !== "list" ? "#rpage .rib" : was === "backup" ? "#bkbtn" : "#fldbtn");
+}
+function pageHead(title, more){
+  return '<div class="rph"><button type="button" class="rib" data-action="rpage" data-k="list" title="Back to the rounds" aria-label="Back to the rounds">' + ico(RICO.back, 18, 2.2) + '</button><h3 id="rpageh">' + title + '</h3>' + (more || "") + '</div>';
+}
+function pageHTML(){ return PAGE === "conn" ? connHTML() : PAGE === "backup" ? backupHTML() : ""; }
+function backupHTML(){
+  return pageHead("Backup") + '<p class="rpt">Every round and its answers in one file, with what your companions remember about you. Open that file in any copy of the wizard to bring them back.</p>'
+    + '<div class="rpb"><button type="button" class="btn" data-action="backup-all">Back up all rounds</button><button type="button" class="btn sec" data-action="pick-file">Restore</button></div>';
+}
+/* Connections: every folder and relay is a tile with its name, and one that needs you says so. A click opens it in
+   place, under its own row, with its name, whether its new rounds open by themselves, where it is, and Forget. */
+function connHTML(){
+  var list = folderList(), at = -1;
+  var h = pageHead("Connections", '<button type="button" class="rgo" data-action="connect-open" aria-haspopup="dialog">' + ico(RICO.plus, 16, 2.4) + 'Connect</button>');
+  if(!list.length) return h + '<p class="rpt">No folder or relay yet. Connect one, and new rounds open by themselves and your answers save as you go.</p>';
+  list.forEach(function(rec, i){ if(rec.key === TILE) at = i; });
+  var after = at === -1 ? -1 : Math.min(list.length - 1, at - at % 2 + 1);
+  h += '<div class="rtiles">';
+  list.forEach(function(rec, i){
+    var name = recName(rec), rl = isRelay(rec);
+    h += '<button type="button" class="rtile' + (i === at ? (i % 2 ? " sel r" : " sel l") : "") + '" data-action="tile" data-key="' + esc(rec.key) + '" aria-expanded="' + (i === at) + '"' + (i === at ? ' aria-controls="rdet"' : "") + '><span class="rti' + (rl ? " relay" : "") + '">' + ico(rl ? RICO.relay : RICO.folder, 21) + '</span>';
+    if(rec.perm !== "granted") h += '<span class="rtw"><span class="rneed"></span>' + (rl && rec.perm === "gone" ? "Offline" : "Needs you") + '</span>';
+    h += '<b ' + dirA(name) + '>' + esc(name) + '</b></button>';
+    if(i === after) h += tileHTML(list[at], at % 2 ? "r" : "l");
+  });
+  return h + '</div>';
+}
+function tileHTML(rec, side){
+  var key = ' data-key="' + esc(rec.key) + '"', rl = isRelay(rec), ok = rec.perm === "granted";
+  var h = '<div class="rdet ' + side + '" id="rdet" role="group" aria-label="' + esc(recName(rec)) + '">';
+  if(!ok) h += '<p class="rneedp">' + folderNoteHTML(rec) + '</p>';
+  h += '<label class="rset"><span>Name</span><input type="text" id="recname"' + key + ' maxlength="60" autocomplete="off" spellcheck="false" value="' + esc(recName(rec)) + '"></label>';
+  h += '<div class="rset"><span id="rautolab">New rounds open by themselves</span><button type="button" class="oswitch" role="switch" data-action="folder-auto"' + key + ' aria-checked="' + (rec.auto !== false) + '" aria-labelledby="rautolab"></button></div>';
+  h += '<div class="rpath"><span dir="ltr">' + esc(rl ? rec.handle.relayDesc.relay : rec.path) + '</span><button type="button" class="cpcopy" data-action="path-copy" title="' + (rl ? "Copy the address" : "Copy the path") + '" aria-label="' + (rl ? "Copy the address" : "Copy the path") + '"><span class="cpc">' + ico(RICO.copy, 15) + '</span><span class="cpk">' + ico(RICO.ok, 15, 2.6) + '</span></button></div>';
+  h += '<div class="racts">' + (!ok && rec.perm !== "gone" ? '<button type="button" class="btn" data-action="folder-allow"' + key + '>Allow</button>' : "");
+  if(rl && relaySupported()) h += '<button type="button" class="btn sec" data-action="relay-qr"' + key + '>Show QR</button>';
+  return h + '<button type="button" class="btn sec bad" data-action="folder-forget"' + key + '>Forget</button></div></div>';
+}
+function tileToggle(key){
+  TILE = TILE === key ? null : key;
+  renderLib();
+  var d = TILE && document.getElementById("rdet");
+  if(d) d.scrollIntoView({ block: "nearest" });
+}
+/* Opens a folder's tile, on its Allow when the browser wants an OK. */
+function foldersOpen(key){
+  PAGE = "conn";
+  TILE = key;
+  PICK.open = false;
+  renderLib();
+  focusQuiet(document.querySelector('#rdet [data-action="folder-allow"]') || document.querySelector(".rtile.sel"));
+}
+/* A name of your own for a folder or a relay. An empty box brings the usual name back. The change is stored on the way
+   to the next press, so it's shown in place: a redraw there would take the button from under the pointer. */
+function recRename(box){
+  var rec = folderRec(box.getAttribute("data-key"));
+  if(!rec) return;
+  var was = rec.name || "", v = cleanStr(box.value).replace(/\s+/g, " ").slice(0, 60);
+  rec.name = v === recUsual(rec) ? "" : v;
+  box.value = recName(rec);
+  recNameShow(recName(rec));
+  if(rec.name === was) return;
+  dirPut(rec).then(function(){ tellPages("folders"); });
+  var d = document.getElementById("rdet");
+  if(d) d.setAttribute("aria-label", recName(rec));
+  if(PG_HTML) PG_HTML = pageHTML();
+  projectUI();
+}
+function recNameShow(name){
+  var b = document.querySelector(".rtile.sel b");
+  if(b) b.textContent = name;
+}
+/* Off, the folder's new rounds wait in the list as new and never take the screen. */
+function folderAuto(key){
+  var rec = folderRec(key);
+  if(!rec) return;
+  rec.auto = rec.auto === false;
+  dirPut(rec).then(function(){ tellPages("folders"); });
+  renderLib();
+}
+function pageRender(){
+  var pg = document.getElementById("rpage"), ls = document.getElementById("rhome"), h = pageHTML();
+  if(!pg || !ls) return;
+  if(h !== PG_HTML){
+    var box = document.getElementById("recname"), typed = box && box === document.activeElement ? { key: box.getAttribute("data-key"), v: box.value, at: box.selectionStart } : null;
+    pg.innerHTML = h;
+    PG_HTML = h;
+    box = typed && document.getElementById("recname");
+    if(box && box.getAttribute("data-key") === typed.key){ box.value = typed.v; focusQuiet(box); try{ box.setSelectionRange(typed.at, typed.at); }catch(e){} }
   }
-  var rr = document.getElementById("rrounds");
-  if(rr) rr.setAttribute("aria-expanded", libShown() && !FLD.open && !BKO ? "true" : "false");
+  ls.hidden = !!h;
+  pg.hidden = !h;
+  [["fldbtn", "conn"], ["bkbtn", "backup"]].forEach(function(x){ var b = document.getElementById(x[0]); if(b) b.setAttribute("aria-pressed", PAGE === x[1] ? "true" : "false"); });
+  var bad = folderList().filter(function(r){ return r.perm !== "granted"; }), dot = document.getElementById("rconndot");
+  if(dot){ dot.hidden = !bad.length; dot.title = bad.length ? (bad.every(function(r){ return isRelay(r) && r.perm === "gone"; }) ? "A relay can't be reached" : "A connection needs you") : ""; dot.setAttribute("aria-label", dot.title); }
 }
-function railCollapse(on){
-  lsSet(RC_KEY, on ? "1" : "0");
-  if(on){ FLD.open = false; BKO = false; PICK.open = false; flyRender(); }
-  if(window.dwLayout) window.dwLayout();
-  railSync();
-  if(!on) renderLib();
-  focusQuiet(on ? "#rrounds" : "#rsearch");
-}
-function railRounds(){
-  FLD.open = false; BKO = false; flyRender();
-  if(document.documentElement.classList.contains("rs") && !railOn()){ railCollapse(false); return; }
-  focusQuiet("#rsearch");
-}
-/* Connections and Backups are sidebar panels, one at a time, in place of the rounds list. */
-function flyRender(){
-  var f = document.getElementById("rfly");
-  if(!f) return;
-  var h = FLD.open ? foldersPopHTML(folderList()) : BKO ? backupPopHTML() : "";
-  if(f.innerHTML !== h) f.innerHTML = h;
-  f.hidden = !h;
-  var cb = document.getElementById("fldbtn"), bb = document.getElementById("bkbtn");
-  if(cb) cb.setAttribute("aria-expanded", FLD.open ? "true" : "false");
-  if(bb) bb.setAttribute("aria-expanded", BKO ? "true" : "false");
-  var rr = document.getElementById("rrounds");
-  if(rr) rr.setAttribute("aria-expanded", !h && libShown() ? "true" : "false");
-}
-/* Outside clicks close a panel only while it floats beside the folded rail; in the open sidebar it stays, like the list. */
-function flyFloats(){ return document.documentElement.classList.contains("rsc"); }
-function backupPopHTML(){
-  return '<div class="fldpop" id="bkpop" role="group" aria-labelledby="bkpoph"><div class="fphead"><h4 id="bkpoph">Backups</h4><button type="button" class="fpx" data-action="bk-toggle" aria-label="Close Backups">&#10005;</button></div>'
-    + '<p class="fpwhy">Every round and its answers in one file, with what your companions remember about you. Load that file in any copy of the wizard to bring the rounds back.</p>'
-    + '<div class="fpadd fpacts"><button type="button" class="btn" data-action="backup-all">Back up all rounds</button><button type="button" class="btn sec" data-action="pick-file">Restore from a backup</button></div></div>';
-}
-function bkToggle(){
-  BKO = !BKO;
-  if(BKO){ FLD.open = false; PICK.open = false; }
-  flyRender();
-  focusQuiet(BKO ? '#bkpop [data-action="backup-all"]' : "#bkbtn");
-}
-/* Projects whose rounds name a folder the wizard doesn't have yet, each with Connect folder. */
-function connectWaitHTML(){
-  var V = libView(), h = "";
+/* Connect, in one popup: a folder on this computer, or a relay by its pairing code. Projects whose rounds name a folder
+   the wizard doesn't have yet wait under them. */
+function connectOpen(){
+  var fs = fsSupported(), rs = relaySupported(), V = libView(), wait = "", n = 0;
   V.order.forEach(function(k){
     var G = V.groups[k], ck = connectKey(G), label = G.name || "Other rounds";
-    if(ck) h += '<div class="fprow"><div class="fpline"><i class="pdot" style="background:' + pcolor(G.k) + '" aria-hidden="true"></i><b ' + dirA(label) + '>' + esc(label) + '</b><button type="button" class="btn sec" style="margin-left:auto" data-action="proj-connect" data-key="' + esc(ck) + '" aria-label="Connect the folder of ' + esc(label) + '">' + LINK_ICO + 'Connect folder</button></div></div>';
+    if(!ck) return;
+    n++;
+    wait += '<button type="button" data-action="proj-connect" data-key="' + esc(ck) + '"><i class="pdot" style="background:' + pcolor(G.k) + '" aria-hidden="true"></i><span ' + dirA(label) + '>' + esc(label) + '</span></button>';
   });
-  return h ? '<div class="fpsub">Not connected yet</div>' + h : "";
+  popOpen("cdlg", LINK_ICO, "Connect", '<div class="cways">'
+    + '<button type="button" class="cway" data-action="folder-open"' + (fs ? "" : " disabled") + '><span class="rti">' + ico(RICO.folder, 21) + '</span><b>A folder</b><small>' + (fs ? "Claude Code is on this computer. Pick the project's wizard-rounds folder." : "This browser can't open folders. Chrome and Edge on a computer can.") + '</small></button>'
+    + '<button type="button" class="cway" id="relayway" data-action="relay-connect" aria-expanded="false" aria-controls="relayform"' + (rs ? "" : " disabled") + '><span class="rti relay">' + ico(RICO.relay, 21) + '</span><b>A relay</b><small>' + (rs ? "Claude is on another machine, or you want to answer on your phone." : "This page can't encrypt here. Open the wizard over https.") + '</small></button></div>'
+    + '<div class="ccode" id="relayform" hidden><input type="text" id="relcode" autocomplete="off" spellcheck="false" placeholder="Paste the pairing code, it starts with dwz1." aria-label="Pairing code"><button type="button" class="btn" data-action="relay-go">Connect</button></div>'
+    + (wait ? '<div class="cwait">' + (n === 1 ? "This project's rounds name" : "These projects' rounds name") + ' a folder you haven\'t connected:<div>' + wait + '</div></div>' : ""), ".cway:not(:disabled)");
+}
+function relayAsk(){
+  var f = document.getElementById("relayform"), w = document.getElementById("relayway");
+  if(!f || !w) return;
+  f.hidden = false;
+  w.setAttribute("aria-expanded", "true");
+  focusQuiet("#relcode");
+}
+var relayBusy = false;
+function relayGo(){
+  var b = document.getElementById("relcode"), v = b ? b.value.trim() : "";
+  if(!b || relayBusy) return;
+  if(!v){ focusQuiet(b); return; }
+  relayBusy = true;
+  connectRelay(v).then(function(ok){
+    relayBusy = false;
+    if(document.getElementById("relcode") !== b || !popupOpen()) return;
+    if(ok) extraClose(); else { focusQuiet(b); b.select(); }
+  });
+}
+/* The guide: what the wizard is for, in four pictures, with the companion you chose. It opens only from its button. */
+var GUIDE = 0;
+var GUIDE_PAGES = (function(){
+  var card = 'fill="#FDFBF4" stroke="#0A4535" stroke-width="3"', line = 'stroke="#C9BFA6" stroke-width="6" stroke-linecap="round"', gold = 'fill="none" stroke="#F2C55C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"', tick = 'fill="none" stroke="#0E5B46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"';
+  var ask = function(x, y, w, h, fs){ return '<g transform="translate(' + x + ' ' + y + ')"><path d="M14 0h' + (w - 28) + 'a14 14 0 0 1 14 14v' + (h - 28) + 'a14 14 0 0 1-14 14H40l-16 14v-14H14a14 14 0 0 1-14-14V14A14 14 0 0 1 14 0z" fill="#FDFBF4"/><text x="' + w / 2 + '" y="' + (h / 2 + fs * 0.36) + '" text-anchor="middle" font-family="\'Bricolage Grotesque\',\'IBM Plex Sans\',sans-serif" font-weight="800" font-size="' + fs + '" fill="#0E5B46">?</text></g>'; };
+  return [
+    { t: "Claude asks", p: "When a chat fills up with open questions, say \u201cd-wizard this\u201d. Claude turns them into one file, called a round.", pose: "greet",
+      s: ask(262, 30, 84, 58, 34) + ask(366, 62, 70, 50, 28) + ask(276, 112, 66, 48, 26) + '<path d="M448 130h34m-14-14 14 14-14 14" ' + gold + '/><g transform="translate(500 66) rotate(5)"><rect x="8" y="10" width="86" height="118" rx="12" fill="#CFE3D8"/><rect width="86" height="118" rx="12" ' + card + '/><path d="M18 30h50M18 50h38M18 70h50M18 90h30" ' + line + '/></g>' },
+    { t: "The round comes in", p: "From a connected folder, it opens by itself. Or drop its file anywhere on this page, or copy it and press the clipboard.", pose: "idle",
+      s: '<g transform="translate(300 104)"><path d="M0 16a12 12 0 0 1 12-12h42l16 18h84a12 12 0 0 1 12 12v84a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12z" fill="#D2A62F"/><g transform="translate(46 -66) rotate(-6)"><rect width="78" height="102" rx="11" ' + card + '/><path d="M16 26h44M16 44h32M16 62h44" ' + line + '/></g><path d="M-6 52h178l-14 72a10 10 0 0 1-10 8H18a10 10 0 0 1-10-8z" fill="#F2C55C"/></g><g transform="translate(506 78) rotate(6)"><rect y="8" width="78" height="104" rx="12" ' + card + '/><rect x="20" y="-3" width="38" height="20" rx="7" fill="#D2A62F"/><path d="M39 38v40m-16-16 16 16 16-16" fill="none" stroke="#0E5B46" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>' },
+    { t: "You decide", p: "One question at a time, with what you need to judge it beside it. Not sure? Skip it, and it goes back as open.", pose: "pick",
+      s: '<g transform="translate(284 34)"><rect width="286" height="180" rx="18" ' + card + '/><path d="M24 34h168" stroke="#221F17" stroke-width="8" stroke-linecap="round"/><g fill="none" stroke="#E3DAC4" stroke-width="3"><rect x="22" y="58" width="242" height="30" rx="10"/><rect x="22" y="134" width="242" height="30" rx="10"/></g><rect x="22" y="96" width="242" height="30" rx="10" fill="#E4EFE8" stroke="#0E5B46" stroke-width="3"/><path d="M42 73h90M42 149h120" ' + line + '/><path d="M42 111h110" stroke="#0E5B46" stroke-width="6" stroke-linecap="round"/><path d="m228 111 7 7 14-15" ' + tick + '/></g>' },
+    { t: "Claude gets to work", p: "With a folder connected, your answers are already saved: tell Claude you\u2019re done. Without one, copy them from the last screen into the chat.", pose: "finish",
+      s: '<g transform="translate(284 46) rotate(-4)"><rect width="104" height="136" rx="13" ' + card + '/><path d="m18 34 7 7 13-14M18 68l7 7 13-14M18 102l7 7 13-14" ' + tick + '/><path d="M54 36h32M54 70h32M54 104h22" ' + line + '/></g><path d="M408 122h40m-15-15 15 15-15 15" ' + gold + '/><g transform="translate(470 58)"><path d="M16 0h100a16 16 0 0 1 16 16v68a16 16 0 0 1-16 16H52l-26 24v-24H16A16 16 0 0 1 0 84V16A16 16 0 0 1 16 0z" fill="#FDFBF4"/><path d="M24 34h70M24 58h46" ' + line + '/></g>' }
+  ];
+})();
+function guideHTML(turn){
+  var g = GUIDE_PAGES[GUIDE], on = mascotOn(), art = on ? (ART[mascotKey()][g.pose] || ART[mascotKey()].idle) : ROAD_HAT, mv = turn ? " gturn" : "";
+  return '<div class="gpic"><svg viewBox="0 0 620 262" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="620" height="262" fill="#0E5B46"/><circle cx="470" cy="150" r="190" fill="#177457"/><ellipse cx="310" cy="272" rx="420" ry="46" fill="#0A4535"/><g class="' + mv + '">' + g.s + '</g></svg>'
+    + '<div class="gfig' + (on ? "" : " hat") + '" aria-hidden="true">' + art + '</div><button type="button" class="rib" data-action="modal-close" aria-label="Close">' + ico(RICO.x, 17, 2.2) + '</button></div>'
+    + '<div class="gtx' + mv + '"><h3>' + g.t + '</h3><p>' + g.p + '</p></div>'
+    + '<div class="gnav" role="group" aria-label="Page ' + (GUIDE + 1) + ' of ' + GUIDE_PAGES.length + '">' + GUIDE_PAGES.map(function(x, i){ return '<i' + (i === GUIDE ? ' class="on"' : "") + '></i>'; }).join("") + '<span class="rsp"></span>'
+    + (GUIDE ? '<button type="button" class="btn sec" data-action="guide-back">Back</button>' : "") + '<button type="button" class="btn" data-action="guide-next">' + (GUIDE === GUIDE_PAGES.length - 1 ? "Got it" : "Next") + '</button></div>';
+}
+function guideOn(){ var c = document.querySelector("#modal .mcard"); return popupOpen() && !!c && c.classList.contains("gdlg"); }
+function guideOpen(){
+  GUIDE = 0;
+  popOpen("gdlg", "", "Guide", guideHTML(false), '[data-action="guide-next"]');
+}
+function guideGo(d){
+  if(!guideOn() || GUIDE + d < 0) return;
+  if(GUIDE + d >= GUIDE_PAGES.length){ extraClose(); return; }
+  GUIDE += d;
+  document.getElementById("mbody").innerHTML = guideHTML(true);
+  focusQuiet((d < 0 && document.querySelector('#modal [data-action="guide-back"]')) || document.querySelector('#modal [data-action="guide-next"]'));
+  srSay(GUIDE_PAGES[GUIDE].t + ". " + GUIDE_PAGES[GUIDE].p);
 }
 /* The project picker over the list. */
 function pickToggle(){
   if(PICK.open){ pickClose(true); return; }
   PICK.open = true;
   PICK.q = "";
-  FLD.open = false; BKO = false; flyRender();
   renderLib();
   focusQuiet("#pq");
 }
@@ -7081,7 +7157,7 @@ function pickClose(refocus){
 }
 function pickRowsHTML(V){
   var filt = V.filt, q = PICK.q.trim().toLowerCase(), all = 0, h = "";
-  V.order.forEach(function(k){ all += V.groups[k].left.length; });
+  V.order.forEach(function(k){ all += V.groups[k].open; });
   var row = function(k, dot, name, n, nw){
     var on = filt === k;
     return '<button type="button" class="po" role="option" aria-selected="' + (on ? "true" : "false") + '" data-action="lib-filter" data-k="' + esc(k) + '">' + dot + '<span class="pn" ' + dirA(name) + '>' + esc(name) + '</span>' + (nw ? '<span class="pnew" role="img" aria-label="' + plur(nw, "new round") + '"></span>' : "") + '<span class="pc">' + (n || "") + '</span>' + (on ? OK_ICO.replace('<svg ', '<svg class="pk" ') : '<span class="pk"></span>') + '</button>';
@@ -7092,79 +7168,81 @@ function pickRowsHTML(V){
     var G = V.groups[k], name = G.name || "Other rounds";
     if(q && name.toLowerCase().indexOf(q) === -1) return;
     hit++;
-    h += row(k, '<i class="pdot" style="background:' + pcolor(k) + '" aria-hidden="true"></i>', name, G.left.length, G.lfresh);
+    h += row(k, '<i class="pdot" style="background:' + pcolor(k) + '" aria-hidden="true"></i>', name, G.open, G.lfresh);
   });
   if(!hit) h += '<div class="pnone">No project matches.</div>';
   return h;
 }
 var FOLDER_ICO = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
 function projAreaHTML(V){
-  var h = "";
-  folderList().forEach(function(rec){
-    if(rec.perm === "granted") return;
-    var name = recName(rec);
-    h += '<button type="button" class="fwarn" data-action="folders-open" data-key="' + esc(rec.key) + '"><span class="fwi">' + BROKEN_ICO + '</span><span class="fwn" ' + dirA(name) + '>' + esc(name) + '</span><span class="fwst">' + esc(folderWords(rec)) + '</span></button>';
-  });
-  if(!V.showBtns) return h;
-  var G = V.filt === "*" ? null : V.groups[V.filt], left = 0;
-  (G ? [G] : V.order.map(function(k){ return V.groups[k]; })).forEach(function(x){ left += x.left.length; });
+  if(!V.showBtns) return "";
+  var h = "", G = V.filt === "*" ? null : V.groups[V.filt], n = 0;
+  (G ? [G] : V.order.map(function(k){ return V.groups[k]; })).forEach(function(x){ n += x.open; });
   var name = G ? (G.name || "Other rounds") : "All projects";
-  h += '<div class="fbar"><button type="button" class="pick" id="pickp" data-action="pick-proj" aria-haspopup="listbox" aria-expanded="' + (PICK.open ? "true" : "false") + '" aria-label="Show the rounds of: ' + esc(name) + '">' + (G ? '<i class="pdot" style="background:' + pcolor(G.k) + '" aria-hidden="true"></i>' : FOLDER_ICO) + '<span class="pkn" ' + dirA(name) + '>' + esc(name) + '</span>' + LG_CHEV + '</button><span class="fleft">' + (left ? left + " to answer" : "All answered") + '</span>';
+  h += '<div class="fbar"><button type="button" class="pick" id="pickp" data-action="pick-proj" aria-haspopup="listbox" aria-expanded="' + (PICK.open ? "true" : "false") + '" aria-label="Show the rounds of: ' + esc(name) + '">' + (G ? '<i class="pdot" style="background:' + pcolor(G.k) + '" aria-hidden="true"></i>' : FOLDER_ICO) + '<span class="pkn" ' + dirA(name) + '>' + esc(name) + '</span>' + LG_CHEV + '</button><span class="fleft">' + (n ? n + " to answer" : "All answered") + '</span>';
   if(PICK.open) h += '<div class="pmenu" id="pmenu"><label class="psearch">' + SEARCH_ICO + '<input type="text" id="pq" placeholder="Find a project" aria-label="Find a project" autocomplete="off" spellcheck="false" value="' + esc(PICK.q) + '"></label><div class="plist" id="plist" role="listbox" aria-label="Show the rounds of">' + pickRowsHTML(V) + '</div></div>';
   return h + '</div>';
 }
 var SEARCH_ICO = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>';
-/* Answered: one fold at the end of the list, and in it a fold per project, each closed until opened. A search opens
-   them all, to show what it found. */
+/* Older and Answered: two folds at the end of the list, closed until opened. A search opens them, to show what it
+   found. Answered keeps a fold per project when it holds more than one project's rounds. */
+function foldHTML(id, act, name, n, open, body){
+  return '<div class="afold' + (open ? " open" : "") + '"><button type="button" class="afhead" id="' + id + '" data-action="' + act + '" aria-expanded="' + open + '" aria-controls="' + id + 'b">' + LG_CHEV + name + '<span class="afn">' + n + '</span></button><div class="afbody" id="' + id + 'b"' + (open ? "" : " hidden") + '>' + (open ? body() : "") + '</div></div>';
+}
+function rowsHTML(list, label, from, away, id){
+  return '<div role="list" aria-label="' + esc(label) + '"' + (id ? ' id="' + id + '" class="lgbody"' : "") + '>' + list.map(function(e){ return libRowHTML(e, from, away); }).join("") + '</div>';
+}
+var OLDER_WORDS = { "3": "3 days", "7": "a week", "14": "2 weeks" };
+function olderHTML(rows, from){
+  if(!rows.length) return "";
+  return foldHTML("ofhead", "lib-ofold", '<span>Older <small>not touched for ' + (OLDER_WORDS[SETTINGS.older] || SETTINGS.older + " days") + '</small></span>', rows.length, OLD_OPEN || !!LQ.trim(), function(){ return rowsHTML(rows, "Older rounds", from, false); });
+}
 function answeredHTML(groups, flat){
-  var n = 0, q = !!LQ.trim(), h = "";
+  var n = 0, q = !!LQ.trim();
   groups.forEach(function(G){ n += G.done.length; });
   if(!n) return "";
-  var open = AF_OPEN || q;
-  h += '<div class="afold' + (open ? " open" : "") + '"><button type="button" class="afhead' + (AF_PULSE ? " pulse" : "") + '" id="afhead" data-action="lib-afold" aria-expanded="' + (open ? "true" : "false") + '" aria-controls="afbody">' + LG_CHEV + '<span class="afok">' + OK_ICO + '</span><span>Answered</span><span class="afn">' + n + '</span></button>';
-  h += '<div class="afbody" id="afbody"' + (open ? "" : " hidden") + '>';
-  if(flat){
-    h += '<div role="list" aria-label="Answered">';
-    groups.forEach(function(G){ G.done.forEach(function(e){ h += libRowHTML(e, false); }); });
-    h += '</div>';
-  } else {
-    h += '<div class="afgs">';
-    groups.forEach(function(G, g){
-      if(!G.done.length) return;
-      var label = G.name || "Other rounds", go = !!AFG[G.k] || q, bid = "afg-" + g;
-      h += '<div class="afg' + (go ? " open" : "") + '"><button type="button" class="afgh" data-action="lib-afg" data-k="' + esc(G.k) + '" aria-expanded="' + (go ? "true" : "false") + '" aria-controls="' + bid + '">' + LG_CHEV + '<i style="background:' + pcolor(G.k) + '" aria-hidden="true"></i><span class="afsn" ' + dirA(label) + '>' + esc(label) + '</span><span class="afn">' + G.done.length + '</span></button>';
-      h += '<div id="' + bid + '" role="list" aria-label="' + esc(label + ", answered") + '"' + (go ? "" : " hidden") + '>';
-      G.done.forEach(function(e){ h += libRowHTML(e, false); });
-      h += '</div></div>';
-    });
-    h += '</div>';
-  }
-  return h + '</div></div>';
+  return foldHTML("afhead", "lib-afold", '<span class="afok">' + OK_ICO + '</span><span>Answered</span>', n, AF_OPEN || q, function(){
+    if(flat) return groups.map(function(G){ return rowsHTML(G.done, "Answered", false, true); }).join("");
+    return '<div class="afgs">' + groups.map(function(G, g){
+      var label = G.name || "Other rounds", on = !!AFG[G.k] || q, bid = "afg-" + g;
+      return '<div class="afg' + (on ? " open" : "") + '"><button type="button" class="afgh" data-action="lib-afg" data-k="' + esc(G.k) + '" aria-expanded="' + on + '" aria-controls="' + bid + '">' + LG_CHEV + '<i style="background:' + pcolor(G.k) + '" aria-hidden="true"></i><span class="afsn" ' + dirA(label) + '>' + esc(label) + '</span><span class="afn">' + G.done.length + '</span></button>'
+        + '<div id="' + bid + '"' + (on ? "" : " hidden") + '>' + (on ? rowsHTML(G.done, label + ", answered", false, true) : "") + '</div></div>';
+    }).join("") + '</div>';
+  });
 }
 function afToggle(){ AF_OPEN = !AF_OPEN; renderLib(); }
+function ofToggle(){ OLD_OPEN = !OLD_OPEN; renderLib(); }
 function afgToggle(k){ AFG[k] = !AFG[k]; renderLib(); }
 function listHTML(V){
-  if(!V.total) return '<div class="lempty">Every round you load is listed here, with its answers, until you delete it. Press Add round, or drop a round, a saved file, or a backup anywhere on the page.</div>';
+  if(!V.total) return '<div class="lempty">Every round you load stays here with its answers until you delete it. Bring one in with the two buttons above: paste what you copied, or open its file. You can also drop a round, a saved file, or a backup anywhere on the page.</div>';
   var q = LQ.trim().toLowerCase(), h = "";
   var hit = function(e){ return !q || ((e.title || "") + " \n" + (e.tagline || "") + " \n" + (ensurePname(e) || "")).toLowerCase().indexOf(q) !== -1; };
-  var groups = V.filt === "*" ? V.order.map(function(k){ return V.groups[k]; }) : [V.groups[V.filt]];
-  var one = groups.length === 1, left = [], done = [];
+  var newest = function(a, b){ return (b.changed || 0) - (a.changed || 0); };
+  var all = V.filt === "*", groups = all ? V.order.map(function(k){ return V.groups[k]; }) : [V.groups[V.filt]], many = groups.length > 1;
+  var live = [], old = [], done = [], nd = 0;
   groups.forEach(function(G){
-    G.left.forEach(function(e){ if(hit(e)) left.push(e); });
-    done.push({ k: G.k, name: G.name, done: G.done.filter(hit) });
+    G.left.forEach(function(e){ if(hit(e)) live.push(e); });
+    G.old.forEach(function(e){ if(hit(e)) old.push(e); });
+    var d = G.done.filter(hit);
+    if(d.length){ done.push({ k: G.k, name: G.name, done: d }); nd += d.length; }
   });
-  left.sort(function(a, b){ return (b.changed || 0) - (a.changed || 0); });
-  var nd = 0;
-  done.forEach(function(G){ nd += G.done.length; });
-  if(q && !left.length && !nd) return '<div class="lempty">No rounds match "' + esc(LQ.trim()) + '".</div>';
-  if(left.length){
-    h += '<div role="list" aria-label="Rounds to answer">';
-    left.forEach(function(e){ h += libRowHTML(e, !one); });
-    h += '</div>';
-  } else if(!q){
-    h += '<div class="lempty">Nothing left to answer' + (one && V.filt !== "*" ? " in " + esc(groups[0].name || "Other rounds") : "") + '.</div>';
-  }
-  return h + answeredHTML(done.filter(function(G){ return G.done.length; }), one);
+  live.sort(newest);
+  old.sort(newest);
+  if(q && !live.length && !old.length && !nd) return '<div class="lempty">No rounds match "' + esc(LQ.trim()) + '".</div>';
+  if(!live.length){
+    if(!q) h += '<div class="lempty">' + (old.length ? "Only older rounds are left to answer" : "Nothing left to answer") + (all ? "" : " in " + esc(groups[0].name || "Other rounds")) + '.</div>';
+  } else if(V.showBtns && lviewGet() === "group"){
+    var folded = lfoldList();
+    groups.forEach(function(G, g){
+      var rows = G.left.filter(hit), label = G.name || "Other rounds", bid = "lgb-" + g, n = 0, fresh = 0;
+      if(!rows.length) return;
+      rows.forEach(function(e){ if(!roundDone(e)) n++; if(e.unseen) fresh++; });
+      var shut = !q && folded.indexOf(lfoldKey(G.k)) !== -1;
+      h += '<section class="lgroup' + (G.k ? "" : " none") + (shut ? " shut" : "") + '"><h3 class="lghead"><button type="button" class="lgbtn" data-action="lib-fold" data-k="' + esc(G.k) + '" aria-expanded="' + !shut + '" aria-controls="' + bid + '">' + LG_CHEV + '<span class="lgname" ' + dirA(label) + '>' + esc(label) + '</span>' + (n ? '<span class="lgcount">' + n + ' to answer</span>' : "") + (fresh ? '<span class="lgnew">' + fresh + ' new</span>' : "") + '</button></h3>';
+      h += '<div class="lglast" ' + dirA(rows[0].title || "") + '>Newest: ' + esc(rows[0].title || "Untitled round") + '</div>' + rowsHTML(rows, label, false, false, bid) + '</section>';
+    });
+  } else h += rowsHTML(live, "Rounds to answer", many, false);
+  return h + olderHTML(old, many) + answeredHTML(done, !many);
 }
 function renderLib(){
   var el = document.getElementById("liblist"), pa = document.getElementById("projarea");
@@ -7174,46 +7252,59 @@ function renderLib(){
   /* Nothing redraws what didn't change, so a click is never lost to a redraw under the pointer. */
   if(pa && P !== PA_HTML){ pa.innerHTML = P; PA_HTML = P; }
   if(L !== LIB_HTML){ el.innerHTML = L; LIB_HTML = L; }
+  var vw = document.getElementById("rview"), v = lviewGet();
+  if(vw){
+    vw.hidden = !V.showBtns;
+    [].forEach.call(vw.querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-k") === v ? "true" : "false"); });
+  }
   hiliteApply();
-  flyRender();
-  var bad = folderList().some(function(r){ return r.perm !== "granted"; }), dot = document.getElementById("rconndot");
-  if(dot){ dot.hidden = !bad; dot.parentNode.setAttribute("aria-label", bad ? "Connect. A folder needs you" : "Connect"); }
-  AF_PULSE = false;
+  if(AF_PULSE){
+    AF_PULSE = false;
+    var af = document.getElementById("afhead");
+    if(af){ af.classList.add("pulse"); af.addEventListener("animationend", function(){ af.classList.remove("pulse"); }, { once: true }); }
+  }
+  pageRender();
   if(typing){ var n = document.getElementById("pq"); if(n && n !== pq){ n.focus(); try{ n.setSelectionRange(caret, caret); }catch(e){} } }
   else lpFocusBack(f);
 }
 /* Marking a round as answered, from its row in the list or from Answers so far, and taking the mark back. A marked
-   round leaves the list for Answered, except while it is the open round, and loses its New. */
+   round leaves the list for Answered, except while it is the open round, and loses its New. Back to answer also brings
+   back a round that a later one of its name had moved there. */
 var AF_OPEN = false, AF_PULSE = false;
 function markRound(key, on){
   var e = libEntry(key);
-  if(!e || !!e.marked === !!on) return;
+  if(!e || (on && e.marked)) return;
   if(on){
     var r = key === CURKEY ? { questions: QUESTIONS } : readJSON(RPFX + key);
-    patchEntry(e, { marked: true, msig: qsSig(r && r.questions), unseen: undefined });
+    patchEntry(e, { marked: true, msig: qsSig(r && r.questions), unseen: undefined, past: undefined, touched: undefined });
     dropNotice("new:" + key);
     AF_PULSE = key !== CURKEY;
   } else {
-    patchEntry(e, { marked: undefined, msig: undefined });
+    patchEntry(e, { marked: undefined, msig: undefined, past: placer().later(e) || undefined, touched: Date.now() });
   }
   renderLib();
   renderBadge();
   if(key === CURKEY && !bsOn() && state.idx >= QUESTIONS.length) render();
 }
 function libMark(key, on){
-  var e = libEntry(key), title = e ? (e.title || "Untitled round") : "";
-  markRound(key, on);
+  var e = libEntry(key), title = e ? (e.title || "Untitled round") : "", was = rowKeys().indexOf(key);
   if(!e) return;
-  setStatus("loader-status", true, on ? (key === CURKEY ? 'Marked "' + title + '" as answered. It stays in view while it is open.' : '"' + title + '" is under Answered now.') : '"' + title + '" is back with the rounds to answer.');
+  markRound(key, on);
+  toast(true, on ? (key === CURKEY ? 'Marked "' + title + '" as answered. It stays in view while it is open.' : '"' + title + '" is under Answered now.') : '"' + title + '" is back with the rounds to answer.');
   var a = document.activeElement;
-  if(!libShown() || (a && a !== document.body && document.getElementById("drawer").contains(a))) return;
-  var k = '[data-key="' + cssAttr(key) + '"]';
-  var to = !on ? document.querySelector("#liblist .lopen" + k) : key === CURKEY ? document.querySelector('#liblist [data-action="lib-unmark"]' + k) : document.getElementById("afhead");
-  /* A row's buttons show on hover, which the redrawn row doesn't have yet, so its Back to answer is shown to take the keyboard. */
-  var row = to && to.classList.contains("lmark") ? to.closest(".lrow") : null;
-  if(row){ row.classList.add("acts"); row.addEventListener("focusout", function(){ row.classList.remove("acts"); }, { once: true }); }
-  focusQuiet(to);
+  if(!listShown() || (a && a !== document.body && a.id !== "drawer" && document.getElementById("drawer").contains(a))) return;
+  /* The keyboard goes on from the row that took this one's place. */
+  if(on && key === CURKEY){
+    /* A row's buttons show on hover, which the redrawn row doesn't have yet, so its Back to answer is shown to take the keyboard. */
+    var to = document.querySelector('#liblist [data-action="lib-unmark"][data-key="' + cssAttr(key) + '"]'), row = to && to.closest(".lrow");
+    if(row){ row.classList.add("acts"); row.addEventListener("focusout", function(){ row.classList.remove("acts"); }, { once: true }); }
+    focusQuiet(to);
+    return;
+  }
+  var ks = rowKeys();
+  focusQuiet(rowOpenBtn(on ? ks[Math.min(Math.max(was, 0), ks.length - 1)] : key) || document.getElementById("afhead"));
 }
+function rowKeys(){ return [].map.call(document.querySelectorAll("#liblist .lopen"), function(b){ return b.getAttribute("data-key"); }); }
 function sumMark(on){
   if(!CURKEY) return;
   markRound(CURKEY, on);
@@ -7237,26 +7328,26 @@ function lfilterSet(k){
 }
 function libView(){
   var rows = LIB.rounds.slice().sort(function(a, b){ return (b.changed || 0) - (a.changed || 0); });
-  var groups = {}, order = [];
+  var groups = {}, order = [], P = placer();
   for(var i=0;i<rows.length;i++){
     var n = ensurePname(rows[i]), k = pkey(n);
-    if(!own(groups, k)){ groups[k] = { k: k, name: n, rows: [], left: [], done: [], latest: rows[i].changed || 0, fresh: 0, lfresh: 0 }; order.push(k); }
+    if(!own(groups, k)){ groups[k] = { k: k, name: n, rows: [], left: [], old: [], done: [], latest: rows[i].changed || 0, open: 0, lfresh: 0 }; order.push(k); }
     else if(!/[A-Z\s]/.test(groups[k].name) && /[A-Z\s]/.test(n)) groups[k].name = n;
     groups[k].rows.push(rows[i]);
-    if(rows[i].unseen) groups[k].fresh++;
-    /* The list shows the rounds still to answer, and the open round whatever its state; Answered holds the rest. */
-    if(roundDone(rows[i]) && rows[i].key !== CURKEY) groups[k].done.push(rows[i]);
-    else { groups[k].left.push(rows[i]); if(rows[i].unseen) groups[k].lfresh++; }
+    var at = P.at(rows[i]), G = groups[k];
+    (at === "done" ? G.done : at === "old" ? G.old : G.left).push(rows[i]);
+    if(at !== "done" && !roundDone(rows[i])) G.open++;
+    if(at === "" && rows[i].unseen) G.lfresh++;
   }
   if(PNAME_DIRTY){ PNAME_DIRTY = false; saveLib(); }
   /* The project with the newest round first, and the rounds with no project last. A project with nothing left to
      answer follows the ones that have rounds to answer. */
-  order.sort(function(a, b){ return (a === "") - (b === "") || (!groups[a].left.length) - (!groups[b].left.length) || groups[b].latest - groups[a].latest; });
+  order.sort(function(a, b){ return (a === "") - (b === "") || (!groups[a].left.length) - (!groups[b].left.length) || (!groups[a].open) - (!groups[b].open) || groups[b].latest - groups[a].latest; });
   var showBtns = order.length > 1, filt = showBtns ? lfilterGet() : "*";
   if(filt !== "*" && !own(groups, filt)) filt = "*";
   return { rows: rows, groups: groups, order: order, total: rows.length, filt: filt, showBtns: showBtns };
 }
-/* A project whose rounds name a folder the wizard doesn't have offers Connect folder, under Connect. */
+/* A project whose rounds name a folder the wizard doesn't have yet waits in the Connect popup. */
 function connectKey(G){
   if(!fsSupported()) return null;
   for(var i=0;i<G.rows.length;i++){ var e = G.rows[i]; if(e.fkey && !recOfEntry(e)) return e.key; }
@@ -7273,6 +7364,7 @@ function lpFocusBack(f){
   if(!f) return;
   var sel = '#drawer [data-action="' + cssAttr(f.act) + '"]' + (f.key !== null ? '[data-key="' + cssAttr(f.key) + '"]' : "") + (f.k !== null ? '[data-k="' + cssAttr(f.k) + '"]' : "");
   var el = document.querySelector(sel);
+  if(!el && f.act.indexOf("folder-") === 0) el = document.querySelector(".rtile.sel") || document.getElementById("fldbtn");
   if(el && el !== document.activeElement) focusQuiet(el);
 }
 function projConnect(key){
@@ -7320,18 +7412,29 @@ function deleteRound(key){
   }
   renderLib();
   renderBadge();
-  setStatus("loader-status", true, 'Deleted "' + title + '".');
+  toast(true, 'Deleted "' + title + '".');
   if(libShown() && (!document.activeElement || document.activeElement === document.body)) focusQuiet(document.querySelector("#liblist .lopen") || document.getElementById("pickbtn"));
   });
 }
+/* What waits while a panel or a popup is open. Under a panel only the page does: the bar over it stays live, so the
+   button that opened the panel closes it. Under a popup, and in the companion builder, the bar waits too. */
 function setInert(on, id){
-  var els = [document.querySelector("header"), document.querySelector(".wrap"), document.querySelector(".skip")];
-  /* Options over the page: the sidebar beside the round waits too. */
-  if(!on || id !== "drawer") els.push(document.getElementById("drawer"));
-  for(var i=0;i<els.length;i++){
-    if(!els[i]) continue;
-    if(on){ els[i].setAttribute("inert", ""); } else { els[i].removeAttribute("inert"); }
-  }
+  var head = document.querySelector("header");
+  [document.querySelector(".wrap"), document.querySelector(".skip"), head].forEach(function(el){
+    if(!el) return;
+    if(on && !(id && el === head)) el.setAttribute("inert", ""); else el.removeAttribute("inert");
+  });
+}
+/* Where the top bar ends: the panels start there, or at the top of the window once the bar has scrolled away. */
+function topSync(){
+  var h = document.querySelector("header");
+  if(h) document.documentElement.style.setProperty("--ptop", Math.max(0, Math.round(h.getBoundingClientRect().bottom)) + "px");
+}
+function drawerSync(){
+  var a = document.getElementById("openbtn"), b = document.getElementById("optsbtn");
+  document.documentElement.classList.toggle("dopen", !!drawerOpen);
+  if(a) a.setAttribute("aria-expanded", libShown() ? "true" : "false");
+  if(b) b.setAttribute("aria-expanded", drawerOpen && drawerId === "optdrawer" ? "true" : "false");
 }
 function showDrawer(id, focusEl){
   var d = document.getElementById(id), b = document.getElementById("drawerback");
@@ -7339,13 +7442,16 @@ function showDrawer(id, focusEl){
   var tt = document.getElementById("toast");
   if(tt){ tt.className = "toast"; }
   if(drawerOpen && drawerId !== id){ hideDrawerOnly(); }
-  if(!drawerOpen){ lastFocus = document.activeElement; }
+  var af = document.activeElement;
+  if(!drawerOpen || (af && af.closest && af.closest("header"))){ lastFocus = af; }
+  topSync();
   d.classList.add("on");
   d.setAttribute("aria-hidden", "false");
   if(b){ b.className = "dback on"; }
   setInert(true, id);
   drawerOpen = true;
   drawerId = id;
+  drawerSync();
   setTimeout(function(){ try{ if(focusEl && drawerOpen && drawerId === id) focusEl.focus(); }catch(e){} }, 60);
 }
 function hideDrawerOnly(){
@@ -7354,21 +7460,19 @@ function hideDrawerOnly(){
   if(d){ d.classList.remove("on"); d.setAttribute("aria-hidden", "true"); }
   var s = document.getElementById("loader-status");
   if(s){ s.className = "status"; s.textContent = ""; }
-  if(drawerId === "drawer"){ pasteBoxClose(); FLD.open = false; BKO = false; PICK.open = false; flyRender(); }
+  if(drawerId === "drawer") pasteBoxClose();
 }
+/* Rounds opens on its list, with nothing searched or unfolded over it. */
 function openDrawer(){
-  FLD.open = false;
-  BKO = false;
-  PICK.open = false;
-  if(document.documentElement.classList.contains("rs")){
-    /* Beside the round, Load only unfolds the list and goes to Add round. */
-    if(!railOn()) railCollapse(false);
-    renderLib();
-    focusQuiet("#pickbtn");
-    return;
+  if(!libShown()){
+    var s = document.getElementById("rsearch");
+    PAGE = "list";
+    TILE = null;
+    PICK.open = false;
+    LQ = "";
+    if(s) s.value = "";
+    showDrawer("drawer", document.getElementById("drawer"));
   }
-  showDrawer("drawer", document.getElementById("pickbtn"));
-  railSync();
   renderLib();
 }
 function openOptions(){
@@ -7386,8 +7490,8 @@ function closeDrawer(){
   setInert(false);
   drawerOpen = false;
   drawerId = null;
-  railSync();
-  try{ if(lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus(); }catch(e){}
+  drawerSync();
+  if(lastFocus && document.body.contains(lastFocus)) focusQuiet(lastFocus);
 }
 function wipeAll(){
   var n = LIB.rounds.length, a = 0;
@@ -7433,6 +7537,7 @@ function wipeAll(){
   SETTINGS.topbar = "scroll";
   SETTINGS.estAuto = true;
   SETTINGS.estSec = 0;
+  SETTINGS.older = 7;
   SETTINGS.secs = ["companion"];
   SETTINGS.name = "";
   STATS = JSON.parse(JSON.stringify(STATS_DEFAULT));
@@ -8759,18 +8864,18 @@ function estWord(e, mine){
   var r = MS.roundMs / (e.estSecs * 1000), k = r > 1.2 ? "est_long" : r < 0.8 ? "est_short" : "est_close";
   if(roomTalks(k)) react("stat", { key: k, when: mine });
 }
-/* Once a sitting, when the wizard opens on a round: how many other rounds are still to answer, with a button that
-   opens the oldest of them. A companion still being read from its folder is waited for. */
+/* Once a sitting, when the wizard opens on a round: how many new rounds are waiting, with a button that opens the
+   oldest of them. A companion still being read from its folder is waited for. */
 var waitingSaid = false, waitingHeld = false;
 function sayWaiting(){
   if(waitingSaid) return;
   if(!CMP.ready && cmpWaiting()){ waitingHeld = true; return; }
   waitingSaid = true;
   if(!CURKEY || !roomTalks("waiting")) return;
-  var left = LIB.rounds.filter(function(e){ return e.key !== CURKEY && !roundDone(e); });
+  var left = freshRounds();
   if(!left.length) return;
   var old = left.reduce(function(a, b){ return (b.startedAt || 0) < (a.startedAt || 0) ? b : a; }), key = CURKEY;
-  react("opener", { key: "waiting", waiting: tok("waiting", plur(left.length, "round")), when: function(){ return CURKEY === key; },
+  react("opener", { key: "waiting", waiting: tok("waiting", plur(left.length, "new round")), when: function(){ return CURKEY === key; },
     action: { label: left.length === 1 ? "Open it" : "Open the oldest", fn: function(){ if(libEntry(old.key)) openFromLib(old.key); } } });
 }
 function fmtDuration(ms){
@@ -10050,7 +10155,7 @@ var BMOM = [
     ["other", "Someone else had you", "the day's first round, when another companion was with you last time", "greet"],
     ["apart", "You and me again", "a round opens 30 of your rounds after your last one together", "greet"],
     ["year", "A year", "the first round a year after your first one, said once", "greet"],
-    ["waiting", "What's waiting", "the wizard opens and other rounds are still to answer, with a button to the oldest", "greet"]]],
+    ["waiting", "What's waiting", "the wizard opens and new rounds are waiting, with a button to the oldest", "greet"]]],
   ["While you answer", [["pick", "Pick", "an answer after some thought", "pick"], ["skip", "Skip", "a question skipped", "skip"],
     ["speed", "Speed", "an answer the moment the question showed", "skip"], ["second", "Second thoughts", "the same answer changed a third time", "error"],
     ["nudge", "Nudge", "a question sitting a while with no answer", "skip"], ["batch", "Batch", "a card of rows to answer one by one", "milestone"],
@@ -10195,7 +10300,7 @@ function bSample(){
   return { count: 7, answers: 3, minutes: tok("minutes", "3 min"), cname: nm ? ", " + tok("name", nm) : "", name: tok("name", nm || "Sam"), other: MSHORT[others[0]] || "Quill",
     Picked: 5, typedPart: " and " + tok("wrote", "1 written by you"), timePart: ", in " + tok("took", "4 min"), ids: tok("open", "B2 and C1"), id: tok("open", "B2"),
     r: tok("rounds", "12 rounds"), t: tok("wrote", "8 answers"), td: tok("today", "5 decisions"), option: tok("out", "Cards"),
-    away: tok("away", "3 days"), apart: tok("apart", "34 rounds"), waiting: tok("waiting", "2 rounds") };
+    away: tok("away", "3 days"), apart: tok("apart", "34 rounds"), waiting: tok("waiting", "2 new rounds") };
 }
 
 /* ---------------------------------------------------------------- drawing */
@@ -11197,7 +11302,7 @@ function optReact(key, frame){
 
 var menuOpen = false, menuBy = null, menuCloseTimer = null, lastPointer = "mouse";
 var MENU_ORDER = ["mm-options", "mm-load", "mm-paste", "mm-sleep", "mm-eta", "mm-save", "mm-copy"];
-function wideMode(){ return roomFor(1440); }
+function wideMode(){ try{ return window.matchMedia("(min-width: 1440px)").matches; }catch(e){ return false; } }
 /* Where the companion stands: beside the cards on a wide screen, under the question list while the list is a
    column beside the cards, and beside the progress bar below that. Only the list's column needs the companion
    moved; the other two are CSS. */
@@ -11527,10 +11632,12 @@ function confirmNext(){
 /* The copy button beside a folder's path: a browser can't open its folder picker at a path, so the path goes to the
    clipboard, ready for the picker's address bar. */
 function copyPath(text, btn, box){
+  var was = btn.getAttribute("data-was") || btn.title;
+  btn.setAttribute("data-was", was);
   var ok = function(){
-    btn.classList.add("done"); btn.setAttribute("aria-label", "Path copied"); btn.title = "Path copied";
-    srSay("Path copied.");
-    setTimeout(function(){ btn.classList.remove("done"); btn.setAttribute("aria-label", "Copy the path"); btn.title = "Copy the path"; }, 1800);
+    btn.classList.add("done"); btn.setAttribute("aria-label", "Copied"); btn.title = "Copied";
+    srSay("Copied.");
+    setTimeout(function(){ btn.classList.remove("done"); btn.setAttribute("aria-label", was); btn.title = was; }, 1800);
   };
   var fallback = function(){
     var done = false;
@@ -11781,7 +11888,7 @@ var CRUMPLE = (function(){
    extras, and every idea with the council's comments on it, then your order. Inside the wizard each card is one
    entry of the round's questions (type "hat", with a role), so the list of rounds, saving, folders, backups, and
    the other windows all work as they do for rounds; files going out are written back in the brainstorm's own form.
-   Brainstorms made by 0.8.0 (a "hats" list) no longer open; ones already kept in this browser stay in Load, with
+   Brainstorms made by 0.8.0 (a "hats" list) no longer open; ones already kept in this browser stay in the list, with
    their answers still there to copy.
    0.10.0: on the council a hat can say up to four things on one idea, Claude can merge cards into one idea (by
    "merged", with the cards it came from under merged), and you can take a comment as a new idea or as a change to
@@ -13749,8 +13856,8 @@ document.addEventListener("click", function(ev){
     var fw = document.querySelector(".wrap"), ft = ev.target;
     if(fw && ft && fw.contains(ft) && ft.tagName !== "TEXTAREA" && ft.tagName !== "INPUT" && !(ft.closest && ft.closest("#notices"))){ followCatchUp(true); return; }
   }
-  if(FLD.open && flyFloats() && !confirmOpen && ev.target && ev.target.closest && !ev.target.closest("#fldpop, #fldbtn, .fwarn")) foldersClose(false);
-  if(BKO && flyFloats() && !confirmOpen && ev.target && ev.target.closest && !ev.target.closest("#bkpop, #bkbtn")){ BKO = false; flyRender(); }
+  /* A press in the top bar beside the button of the open panel closes the panel, as a press on the page does, and still does its own work. */
+  if(drawerOpen && !confirmOpen && ev.target && ev.target.closest && ev.target.closest("header") && !ev.target.closest("#openbtn, #optsbtn")) closeDrawer();
   if(PICK.open && ev.target && ev.target.closest && !ev.target.closest("#pmenu, #pickp")) pickClose(false);
   if(OMENU && ev.target && ev.target.closest && (!ev.target.closest(".omwrap") || ev.target.closest(".omi"))) omSet(null);
   var el = ev.target;
@@ -13789,30 +13896,35 @@ document.addEventListener("click", function(ev){
   else if(act === "save"){ saveRound(); }
   else if(act === "first-open"){ firstOpen(); }
   else if(act === "reset"){ resetAll(); }
-  else if(act === "open-drawer"){ openDrawer(); }
+  else if(act === "open-drawer"){ if(el.id === "openbtn" && libShown()) closeDrawer(); else openDrawer(); }
   else if(act === "drawer-close"){ closeDrawer(); }
   else if(act === "pick-file"){ pickFile(); }
   else if(act === "paste-load"){ pasteLoad(); }
   else if(act === "paste-clip"){ pasteClip(); }
   else if(act === "lib-filter"){ lfilterSet(el.getAttribute("data-k")); }
-  else if(act === "folders-toggle"){ foldersToggle(); }
-  else if(act === "folders-open"){ foldersOpen(el.getAttribute("data-key")); }
-  else if(act === "folders-close"){ foldersClose(true); }
-  else if(act === "proj-connect"){ projConnect(el.getAttribute("data-key")); }
-  else if(act === "bk-toggle"){ bkToggle(); }
+  else if(act === "lib-view"){ lviewSet(el.getAttribute("data-k")); }
+  else if(act === "lib-fold"){ lfoldToggle(el.getAttribute("data-k")); }
+  else if(act === "rpage"){ var pk = el.getAttribute("data-k"); pageSet(PAGE === pk ? "list" : pk); }
+  else if(act === "tile"){ tileToggle(el.getAttribute("data-key")); }
+  else if(act === "folder-auto"){ folderAuto(el.getAttribute("data-key")); }
+  else if(act === "path-copy"){ var pt = el.parentNode.querySelector("span"); copyPath(pt.textContent, el, pt); }
+  else if(act === "connect-open"){ connectOpen(); }
+  else if(act === "guide-open"){ guideOpen(); }
+  else if(act === "guide-next"){ guideGo(1); }
+  else if(act === "guide-back"){ guideGo(-1); }
+  else if(act === "proj-connect"){ extraClose(); projConnect(el.getAttribute("data-key")); }
   else if(act === "lib-open"){ openFromLib(el.getAttribute("data-key")); }
   else if(act === "ans-jump"){ ansJump(); }
   else if(act === "lib-delete"){ deleteRound(el.getAttribute("data-key")); }
   else if(act === "lib-mark"){ libMark(el.getAttribute("data-key"), true); }
   else if(act === "lib-unmark"){ libMark(el.getAttribute("data-key"), false); }
   else if(act === "lib-afold"){ afToggle(); }
+  else if(act === "lib-ofold"){ ofToggle(); }
   else if(act === "lib-afg"){ afgToggle(el.getAttribute("data-k")); }
   else if(act === "pick-proj"){ pickToggle(); }
-  else if(act === "rail-rounds"){ railRounds(); }
-  else if(act === "rail-collapse"){ railCollapse(true); }
   else if(act === "sum-mark"){ sumMark(true); }
   else if(act === "sum-unmark"){ sumMark(false); }
-  else if(act === "open-options"){ openOptions(); }
+  else if(act === "open-options"){ if(drawerOpen && drawerId === "optdrawer") closeDrawer(); else openOptions(); }
   else if(act === "timer-reset"){ resetTimer(); }
   else if(act === "mm-sleep"){ closeMenu(true); goSleep(Date.now()); }
   else if(act === "mm-eta"){ closeMenu(true); wakeUp(); sayTimeLeft(); }
@@ -13858,8 +13970,9 @@ document.addEventListener("click", function(ev){
   else if(act === "project-act"){ projectAct(el.getAttribute("data-v")); }
   else if(act === "folder-allow"){ allowFolder(el.getAttribute("data-key")); }
   else if(act === "folder-forget"){ forgetFolder(el.getAttribute("data-key")); }
-  else if(act === "folder-open"){ openProjectFolder(); }
-  else if(act === "relay-connect"){ askRelayCode(); }
+  else if(act === "folder-open"){ extraClose(); openProjectFolder(); }
+  else if(act === "relay-connect"){ relayAsk(); }
+  else if(act === "relay-go"){ relayGo(); }
   else if(act === "relay-qr"){ relayQrOpen(el.getAttribute("data-key")); }
   else if(act === "notice-act"){ noticeAct(el.getAttribute("data-id")); }
   else if(act === "notice-close"){ noticeClose(el.getAttribute("data-id")); }
@@ -13946,10 +14059,26 @@ document.addEventListener("keydown", function(ev){
   if(confirmOpen){ if(ev.key === "Escape" && confirmDone){ confirmDone(null); } return; }
   if(bldOpen()){ if(ev.key === "Escape"){ ev.preventDefault(); builderClose(); } return; }
   var mo = document.getElementById("modal");
-  if(mo && mo.className.indexOf("on") !== -1){ if(ev.key === "Escape") extraClose(); return; }
+  if(mo && mo.className.indexOf("on") !== -1){
+    if(ev.key === "Escape") extraClose();
+    else if(ev.key === "Enter" && ev.target && ev.target.id === "relcode"){ ev.preventDefault(); relayGo(); }
+    else if(guideOn() && (ev.key === "ArrowRight" || ev.key === "ArrowLeft") && !ev.altKey && !ev.ctrlKey && !ev.metaKey) guideGo(ev.key === "ArrowRight" ? (GUIDE < GUIDE_PAGES.length - 1 ? 1 : 0) : -1);
+    return;
+  }
   if(menuOpen && menuKeys(ev)) return;
   if(bsBinOpen()){ bsKey(ev); return; }
   if(ev.target && ev.target.id === "optname" && ev.key === "Enter"){ ev.preventDefault(); setOption("name", ev.target.value); return; }
+  /* In a folder's name, Enter keeps what you typed and Escape takes it back; with nothing typed, Escape leaves as usual. */
+  if(ev.target && ev.target.id === "recname" && (ev.key === "Enter" || ev.key === "Escape")){
+    var nmr = recName(folderRec(ev.target.getAttribute("data-key")) || {});
+    if(ev.key === "Enter" || ev.target.value !== nmr){
+      ev.preventDefault();
+      if(ev.key === "Escape") ev.target.value = nmr;
+      recRename(ev.target);
+      return;
+    }
+  }
+  if(ev.target && ev.target.id === "rsearch" && ev.key === "Escape" && LQ){ ev.preventDefault(); ev.target.value = ""; LQ = ""; renderLib(); return; }
   if(ev.key === "Escape" && OMENU){
     var ob = document.querySelector('[data-action="om-toggle"][data-m="' + OMENU + '"]');
     omSet(null);
@@ -13960,8 +14089,7 @@ document.addEventListener("keydown", function(ev){
     var m = document.getElementById("modal");
     if(m && m.className.indexOf("on") !== -1){ extraClose(); return; }
     if(PICK.open){ pickClose(true); return; }
-    if(FLD.open){ foldersClose(true); return; }
-    if(BKO){ bkToggle(); return; }
+    if(libShown() && PAGE !== "list"){ pageSet("list"); return; }
     if(drawerOpen){ closeDrawer(); return; }
   }
   if(drawerOpen) return;
@@ -14056,6 +14184,7 @@ document.addEventListener("input", function(ev){
   var t = ev.target;
   if(!t || !t.id) return;
   if(t.id === "rsearch"){ LQ = t.value; renderLib(); }
+  else if(t.id === "recname"){ recNameShow(cleanStr(t.value) || recUsual(folderRec(t.getAttribute("data-key")) || {})); }
   else if(t.id === "pq"){ PICK.q = t.value; var l = document.getElementById("plist"); if(l) l.innerHTML = pickRowsHTML(libView()); }
 });
 document.addEventListener("keydown", function(ev){
@@ -14066,12 +14195,12 @@ document.addEventListener("keydown", function(ev){
   else if(ev.key === "ArrowDown"){ ev.preventDefault(); if(opts.length) opts[Math.min(i + 1, opts.length - 1)].focus(); }
   else if(ev.key === "ArrowUp"){ ev.preventDefault(); if(i <= 0) focusQuiet("#pq"); else opts[i - 1].focus(); }
 });
-(function(){ var l = document.getElementById("rlogo"); if(l) l.innerHTML = ROAD_HAT; })();
-railSync();
+document.addEventListener("paste", function(ev){ if(ev.target && ev.target.id === "relcode") setTimeout(relayGo, 0); });
+["scroll", "resize"].forEach(function(tp){ window.addEventListener(tp, function(){ if(drawerOpen) topSync(); }, { passive: true }); });
+(function(){ var h = document.querySelector("header"); if(h && window.ResizeObserver) new ResizeObserver(function(){ if(drawerOpen) topSync(); }).observe(h); })();
 renderLib();
 placeCompanion();
-window.addEventListener("dwlayout", function(){ placeCompanion(); railSync(); renderLib(); });
-["(min-width: 881px)"].forEach(function(q){
+["(min-width: 1440px)", "(min-width: 881px)"].forEach(function(q){
   try{ var mq = window.matchMedia(q); if(mq.addEventListener){ mq.addEventListener("change", placeCompanion); } else if(mq.addListener){ mq.addListener(placeCompanion); } }catch(e){}
 });
 document.addEventListener("visibilitychange", function(){ if(document.hidden) noteSeen(); });
@@ -14157,6 +14286,7 @@ document.addEventListener("input", function(ev){
 document.addEventListener("change", function(ev){
   var t = ev.target;
   if(t && t.id === "optname"){ setOption("name", t.value); return; }
+  if(t && t.id === "recname"){ recRename(t); return; }
   if(t && t.id === "optest"){ setOption("estSec", t.value); return; }
   if(t && t.id === "numin"){ numCommitBox(); return; }
   if(!t || t.id !== "fileinput" || !t.files || !t.files[0]) return;
