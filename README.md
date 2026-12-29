@@ -74,6 +74,8 @@ A round Claude Code writes names the `wizard-rounds/` folder it's in. The first 
 
 This works in Chrome and Edge on a computer, while the wizard is open. In a browser tab, the browser asks for your OK again on a later visit: choose **Allow on every visit** there, and it stops asking. The installed app keeps access by itself.
 
+Claude Code leaves the wizard alone when a round lands in a folder you've connected. For a round in a folder the wizard doesn't have yet, or in no folder, it opens the installed app, and opens the browser only when it's sure there's no app, which it can tell on Windows.
+
 **Connections** shows every folder and relay as a tile with its name. Click a tile to open it: give it a name of your own, copy its path, or **Forget** it. **New rounds open by themselves** is a switch for each one; off, its new rounds wait in the list as new and never take the screen. A tile that says **Needs you** waits for your OK, is blocked, or can't be found, and opening it says what to do. A dot on **Connections** means one of them does.
 
 ## Relay channels, from any machine to any device
@@ -173,12 +175,12 @@ Complete examples are in [d-wizard/references](d-wizard/references).
 
 - `index.html`: the wizard, and this site's homepage.
 - `manifest.webmanifest`, `sw.js`, and `icons/`: what makes the hosted wizard installable as an app, with its icons. The service worker keeps a copy for offline use and loads the newest version whenever you're online.
-- `d-wizard/`: the skill. This folder is its source; `references/example-round.json` is a complete worked round, `references/brainstorms.md` is how Claude writes a brainstorm's two rounds and reads their answers, with `references/example-brainstorm.json` and `references/example-brainstorm-round2.json` as complete ones, and `references/companions.md` is how Claude makes a companion. `scripts/validate_round.py` checks a round before Claude sends it, and `scripts/read_answers.py` prints a round's answers one line per id.
+- `d-wizard/`: the skill. This folder is its source; `references/example-round.json` is a complete worked round, `references/brainstorms.md` is how Claude writes a brainstorm's two rounds and reads their answers, with `references/example-brainstorm.json` and `references/example-brainstorm-round2.json` as complete ones, and `references/companions.md` is how Claude makes a companion. `scripts/validate_round.py` checks a round before Claude sends it, `scripts/open_app.py` opens the installed app on a round the wizard can't know about, and `scripts/read_answers.py` prints a round's answers one line per id.
 - `.nojekyll`: tells GitHub Pages to serve every file exactly as uploaded.
 
 ## Versions
 
 - **Wizard: 1.5.0.** It's shown at the bottom of the wizard's Options panel.
-- **Skill: 1.3.0.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, 1.1.0 for a companion's lines in the moments that come from what the companions remember, 1.2.0 for relay channels, and 1.3.0 for the switch that lets Claude listen for answers.
+- **Skill: 1.3.1.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, 1.1.0 for a companion's lines in the moments that come from what the companions remember, 1.2.0 for relay channels, and 1.3.0 for the switch that lets Claude listen for answers.
 
 A minor update bumps the last number (0.2.2). A major update bumps the middle number (0.3.0). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).

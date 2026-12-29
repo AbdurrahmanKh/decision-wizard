@@ -2,6 +2,21 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Skill 1.3.1, 30 December 2026
+
+Claude stops opening the wizard in the browser.
+
+### Changed
+
+- Skill: a round in a folder your wizard already has opens nothing. Claude only says it's ready, and it reaches the app by itself. Before, Claude opened the wizard's web page in your browser after the first round of a session.
+- Skill: a round the wizard can't know about, in a folder you never connected or in no folder, opens the installed app. With a folder, the app names the round and offers to connect it.
+- Skill: the browser opens only when no app is installed, which Claude can tell on Windows. When it can't tell, nothing opens, and Claude gives the link in the chat.
+
+### Added
+
+- Skill: `open_app.py` makes that choice, so it comes out the same every time.
+- README: when Claude Code opens the app, and when the browser.
+
 ## Wizard 1.5.0, 28 December 2026
 
 Your rounds open from the top bar, in a panel like Options.
