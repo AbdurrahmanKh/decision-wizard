@@ -122,6 +122,8 @@ Quill and Swoop speak from it. They welcome you back after 2 days or more away, 
 
 Rounds and answers are kept in your own browser, and files go only where you save them. With a project folder connected, your answers are also written into that folder's round files, and nowhere else. Nothing you answer is sent anywhere; the page only loads its fonts from Google Fonts.
 
+The wizard keeps them in the browser's large storage, where there is room for years of rounds, and asks the browser not to clear it when the disk runs low. Rounds an older wizard kept in the browser's small storage, which fills at 5 MB, move there by themselves the first time this one opens, in every open window of it. Only the options stay in the small storage.
+
 Each copy of the wizard keeps its own list of rounds, and clearing a browser's site data erases that list. **Back up all rounds**, under **Backup** at the foot of the Rounds panel and next to Clear everything in Options, writes every round and its answers to one file, with what your companions remember about you. **Restore**, beside it, opens that file in any copy of the wizard and brings the rounds back: it adds what's missing, updates what the backup has a newer copy of, and asks before touching a round that changed after the backup was made. What the companions remember is added to what that copy remembers, and nothing is taken away.
 
 ## What the files look like
@@ -180,7 +182,7 @@ Complete examples are in [d-wizard/references](d-wizard/references).
 
 ## Versions
 
-- **Wizard: 1.5.0.** It's shown at the bottom of the wizard's Options panel.
+- **Wizard: 1.5.1.** It's shown at the bottom of the wizard's Options panel.
 - **Skill: 1.3.1.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, 1.1.0 for a companion's lines in the moments that come from what the companions remember, 1.2.0 for relay channels, and 1.3.0 for the switch that lets Claude listen for answers.
 
 A minor update bumps the last number (0.2.2). A major update bumps the middle number (0.3.0). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).

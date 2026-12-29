@@ -2,6 +2,24 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.5.1, 30 December 2026
+
+Your rounds and answers live in the browser's large storage.
+
+### Changed
+
+- Wizard: rounds, their answers and the list of rounds are kept in the browser's large storage (IndexedDB), where there is room for years of them. The small storage, which filled at 5 MB on 25 December, keeps only the options, the stats and what your companions remember.
+- Wizard: what an older wizard kept moves there by itself the first time this one opens, and leaves the small storage only once it's safely written. A window still on the older wizard starts again on this one.
+- Wizard: two windows follow each other as before: a round loaded, answered or deleted in one shows in the other, and Clear everything empties both. Two changes made in the same moment end the same in every window and on disk.
+- Wizard: a change made just before closing is kept. Its write starts at once, and one still on its way as the page closes waits in the small storage for the next opening.
+- README: **Your answers stay with you** says where rounds are kept, and that they move by themselves.
+
+### Added
+
+- Wizard: a change that can't be saved is said, and tried again every 15 seconds.
+- Wizard: when the browser can't open the storage your rounds are in, the page says so, with Reload, and never starts an empty wizard over them. A browser without that storage keeps everything where it was.
+- Wizard: asks the browser to keep its storage when the disk runs low.
+
 ## Skill 1.3.1, 30 December 2026
 
 Claude stops opening the wizard in the browser.

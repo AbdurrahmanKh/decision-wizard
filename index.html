@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <script>
-(function(){try{var s=JSON.parse(localStorage.getItem("decision-wizard-settings-v1")||"null")||{};var t=s.theme;if(!t){var o=localStorage.getItem("decision-wizard-theme");t=(o==="light"||o==="dark")?o:"dark";}if(t==="system"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");if(s.size==="compact"||s.size==="large"){document.documentElement.setAttribute("data-size",s.size);}}catch(e){}})();
+(function(){document.documentElement.classList.add("booting");try{var s=JSON.parse(localStorage.getItem("decision-wizard-settings-v1")||"null")||{};var t=s.theme;if(!t){var o=localStorage.getItem("decision-wizard-theme");t=(o==="light"||o==="dark")?o:"dark";}if(t==="system"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");if(s.size==="compact"||s.size==="large"){document.documentElement.setAttribute("data-size",s.size);}}catch(e){}})();
 </script>
 <style>
 :root{
@@ -45,6 +45,10 @@ html[data-size="compact"]{--fs:.9}
 html[data-size="large"]{--fs:1.15}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
+html.booting body{visibility:hidden}
+.shut{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--bg);color:var(--ink)}
+.shut h1{font-size:1.4em;margin:0;color:inherit}
+.shut p{max-width:520px;margin:0}
 body{font-family:'IBM Plex Sans','IBM Plex Sans Arabic',system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:calc(17px*var(--fs))}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px 60px}
 
@@ -1813,7 +1817,7 @@ html.dopen[data-topbar] header{position:sticky}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.5.0";
+var WIZARD_VERSION = "1.5.1";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -1839,9 +1843,291 @@ var lastFocus = null;
 var toastTimer = null;
 var lastFullWarn = 0;
 
-function lsGet(k){ try{ return (typeof localStorage !== "undefined") ? localStorage.getItem(k) : null; }catch(e){ return null; } }
-function lsSet(k, v){ try{ if(typeof localStorage === "undefined") return false; localStorage.setItem(k, v); return true; }catch(e){ return false; } }
-function lsDel(k){ try{ if(typeof localStorage !== "undefined") localStorage.removeItem(k); }catch(e){} }
+/* Where the wizard keeps things. The small settings live in localStorage, a box of 5 MB that every page of the same
+   address shares. The rounds, their answers and the list of them filled that box (25 December 2026), so they live in
+   IndexedDB, where a browser allows gigabytes. They move there by themselves when the page opens, and leave the box
+   only once they are safely written.
+   Every open page holds all of them in memory (BIG), so reading stays immediate, as it was in the box. A change is
+   written to IndexedDB at once and told to the other open pages, which take it into their own memory: what the box's
+   "storage" event did. When two pages change the same thing in the same moment, every page keeps the later change.
+   A browser without IndexedDB, or with no way to tell its other pages, keeps everything in the box, as before. */
+function boxGet(k){ try{ return (typeof localStorage !== "undefined") ? localStorage.getItem(k) : null; }catch(e){ return null; } }
+function boxSet(k, v){ try{ if(typeof localStorage === "undefined") return false; localStorage.setItem(k, v); return true; }catch(e){ return false; } }
+function boxDel(k){ try{ if(typeof localStorage !== "undefined") localStorage.removeItem(k); }catch(e){} }
+function boxKeys(test){
+  var out = [];
+  try{ for(var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if(k && test(k)) out.push(k); } }catch(e){}
+  return out;
+}
+var HOMEKEY = "decision-wizard-home";          /* "db" once the rounds live in IndexedDB */
+var LEFTPFX = "decision-wizard-leaving-";      /* what a page was still writing as it closed */
+var BIG = null;                                /* key: { v: text, at: when it changed }. null: everything is in the box */
+var BIG_SHUT = false;                          /* the rounds live in IndexedDB and it cannot be opened */
+var BOOTED = false;
+var bigDb = null, bigOpening = null, bigChan = null, bigLast = 0, bigGone = Object.create(null);
+var bigBusy = Object.create(null), bigBad = Object.create(null), bigAgain = 0, bigHome = false;
+var bigLeaving = false, bigLeft = false, bigIdle = [], bigWarned = 0, bigMine = Object.create(null);
+var PAGE_ID = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function isBig(k){ return k === LKEY || k.indexOf(RPFX) === 0 || k.indexOf(APFX) === 0; }
+function lsGet(k){
+  if(BIG && isBig(k)){ var r = BIG[k]; return r ? r.v : null; }
+  return boxGet(k);
+}
+function lsSet(k, v){
+  if(isBig(k)){
+    if(BIG_SHUT) return false;
+    if(BIG){ bigPut(k, String(v)); return true; }
+  }
+  return boxSet(k, v);
+}
+function lsDel(k){
+  if(BIG && isBig(k)){ if(BIG[k]) bigPut(k, null); return; }
+  boxDel(k);
+}
+function bigStamp(){ bigLast = Math.max(Date.now(), bigLast + 1); return bigLast; }
+/* Whether a change is later than what this page holds: by its time, and at the very same time the same way in
+   every page, so that two pages never each keep the other's. A delete goes over a write; of two writes, the text
+   that sorts last. */
+function bigNewer(k, v, at){
+  var cur = BIG[k], cat = cur ? cur.at : (bigGone[k] || 0);
+  if(at !== cat) return at > cat;
+  return !!cur && (v === null || v > cur.v);
+}
+function bigTake(k, v, at){
+  if(at > bigLast) bigLast = at;
+  if(v === null){ delete BIG[k]; bigGone[k] = at; }
+  else { BIG[k] = { v: v, at: at }; delete bigGone[k]; }
+}
+function bigTell(m){ try{ if(bigChan) bigChan.postMessage(m); }catch(e){} }
+function bigPut(k, v){
+  var at = bigStamp();
+  bigTake(k, v, at);
+  bigMine[k] = 1;
+  bigWrite(k);
+  bigTell({ k: k, v: v, at: at });
+  if(bigLeaving) bigLeave();
+}
+function bigOpen(){
+  if(!bigOpening){
+    bigOpening = new Promise(function(res, rej){
+      var no = function(e){ bigOpening = null; rej(e || new Error("No IndexedDB")); };
+      try{
+        var r = indexedDB.open("decision-wizard-rounds", 1);
+        r.onupgradeneeded = function(){ try{ r.result.createObjectStore("kv"); }catch(e){} };
+        r.onsuccess = function(){
+          var d = r.result, gone = function(){ if(bigDb === d){ bigDb = null; bigOpening = null; } };
+          bigDb = d;
+          /* Closed by the browser, or let go for another page: opened again when next needed. */
+          d.onversionchange = function(){ try{ d.close(); }catch(e){} gone(); };
+          d.onclose = gone;
+          res(d);
+        };
+        r.onerror = function(){ no(r.error); };
+      }catch(e){ no(e); }
+    });
+  }
+  return bigOpening;
+}
+/* Writes what this page now holds for a key. The write starts at once and is handed over whole, so a change made
+   as the page closes is on its way before the page goes. One that fails is tried again every 15 seconds. */
+function bigWrite(k){
+  var rec = BIG[k] || null, fin = false;
+  bigBusy[k] = (bigBusy[k] || 0) + 1;
+  var done = function(ok, err){
+    if(fin) return;
+    fin = true;
+    if(--bigBusy[k] <= 0) delete bigBusy[k];
+    if(ok){
+      delete bigBad[k];
+      if(!bigHome) bigHome = boxGet(HOMEKEY) === "db" || boxSet(HOMEKEY, "db");
+    } else { bigFail(k, err); }
+    bigSettle();
+  };
+  var go = function(db){
+    var tx = db.transaction("kv", "readwrite"), st = tx.objectStore("kv"), why = null;
+    if(rec) st.put(rec, k); else st.delete(k);
+    tx.oncomplete = function(){ done(true); };
+    tx.onerror = function(ev){ why = (ev && ev.target && ev.target.error) || why; };
+    tx.onabort = function(){ done(false, tx.error || why); };
+    try{ if(tx.commit) tx.commit(); }catch(e){}
+  };
+  if(bigDb){
+    try{ go(bigDb); return; }catch(e){ bigDb = null; bigOpening = null; }
+  }
+  bigOpen().then(go).then(null, function(e){ done(false, e); });
+}
+function bigFail(k, err){
+  bigBad[k] = 1;
+  if(err && err.name === "QuotaExceededError"){ warnFull(); }
+  else if(Date.now() - bigWarned > 60000){ bigWarned = Date.now(); toast(false, "Your last change could not be saved in this browser yet. The wizard keeps trying."); }
+  if(!bigAgain) bigAgain = setTimeout(function(){ bigAgain = 0; if(BIG) Object.keys(bigBad).forEach(bigWrite); }, 15000);
+}
+function bigPending(){ for(var a in bigBusy){ return true; } for(var b in bigBad){ return true; } return false; }
+function bigSettle(){
+  if(bigPending()) return;
+  if(bigLeft){ boxDel(LEFTPFX + PAGE_ID); bigLeft = false; }
+  var w = bigIdle;
+  bigIdle = [];
+  w.forEach(function(f){ f(); });
+}
+/* Resolves once every change made so far is on disk. */
+function bigSettled(){ return new Promise(function(res){ if(!BIG || !bigPending()) res(); else bigIdle.push(res); }); }
+/* The page closes: a change still being written may not finish, so it goes into the box too, with its time. The
+   next page to open takes it when it is the later one. */
+function bigLeave(){
+  if(!BIG) return;
+  var out = {}, n = 0;
+  [bigBusy, bigBad].forEach(function(m){
+    for(var k in m){
+      if(own(out, k)) continue;
+      out[k] = BIG[k] ? { v: BIG[k].v, at: BIG[k].at } : { v: null, at: bigGone[k] || bigLast };
+      n++;
+    }
+  });
+  if(n && boxSet(LEFTPFX + PAGE_ID, JSON.stringify(out))) bigLeft = true;
+}
+function bigBack(){
+  boxKeys(function(k){ return k.indexOf(LEFTPFX) === 0; }).forEach(function(bk){
+    var o = null;
+    try{ o = JSON.parse(boxGet(bk)); }catch(e){}
+    boxDel(bk);
+    if(!o || typeof o !== "object") return;
+    for(var k in o){
+      var r = o[k];
+      if(!own(o, k) || !isBig(k) || !r || typeof r.at !== "number") continue;
+      var v = typeof r.v === "string" ? r.v : null;
+      if(!bigNewer(k, v, r.at)) continue;
+      bigTake(k, v, r.at);
+      bigWrite(k);
+      bigTell({ k: k, v: v, at: r.at });
+    }
+  });
+}
+/* Puts what this page holds for a key back on disk, but only over something older: never over a later change
+   that is already there. */
+function bigMend(k){
+  bigOpen().then(function(db){
+    var tx = db.transaction("kv", "readwrite"), st = tx.objectStore("kv"), g = st.get(k);
+    g.onsuccess = function(){
+      var rec = BIG ? BIG[k] : null, on = g.result, onAt = (on && typeof on.at === "number") ? on.at : 0;
+      if(rec){ if(!on || onAt < rec.at || (onAt === rec.at && on.v < rec.v)) st.put(rec, k); }
+      else if(on && onAt <= (bigGone[k] || 0)) st.delete(k);
+    };
+  }).then(null, function(){});
+}
+/* What another page changed. When it and this page changed the same thing in the same moment, the two were
+   written to disk in either order, so the later one is put back there: by the page it came from, and by the page
+   whose own change it replaces, whose write may still be on its way. Every page and the disk then keep the same. */
+function bigHear(d){
+  if(!BIG || !d || typeof d.at !== "number") return;
+  if(d.clear === true){
+    for(var x in BIG){ if(BIG[x].at <= d.at){ delete BIG[x]; bigGone[x] = d.at; } }
+    if(d.at > bigLast) bigLast = d.at;
+    return;
+  }
+  if(typeof d.k !== "string" || !isBig(d.k)) return;
+  var k = d.k, v = typeof d.v === "string" ? d.v : null, cur = BIG[k];
+  if(!bigNewer(k, v, d.at)){
+    if(d.at !== (cur ? cur.at : bigGone[k]) || v !== (cur ? cur.v : null)) bigMend(k);
+    return;
+  }
+  bigTake(k, v, d.at);
+  if(bigMine[k]){ delete bigMine[k]; bigMend(k); }
+  if(BOOTED) storeTold(k);
+}
+/* Clear everything: every round, its answers and the list leave IndexedDB, here and in the other open pages. */
+function bigClear(){
+  if(!BIG) return;
+  var at = bigStamp();
+  for(var k in BIG){ bigGone[k] = at; }
+  BIG = Object.create(null);
+  bigBad = Object.create(null);
+  bigMine = Object.create(null);
+  bigTell({ clear: true, at: at });
+  /* Started at once, as a write is: whatever is stored after this is written after it. */
+  var go = function(db){
+    var tx = db.transaction("kv", "readwrite");
+    tx.objectStore("kv").clear();
+    try{ if(tx.commit) tx.commit(); }catch(e){}
+  };
+  if(bigDb){
+    try{ go(bigDb); return; }catch(e){ bigDb = null; bigOpening = null; }
+  }
+  bigOpen().then(go).then(null, function(){});
+}
+/* Rounds still in the box move to IndexedDB: all of them the first time, and later any that a page still running
+   an older wizard wrote there. A round changed since it was moved keeps its newer self. The box lets go of them
+   only once IndexedDB holds them, and pages on an older wizard start again on this one. */
+function bigFromBox(db){
+  var moved = [], drop = [];
+  boxKeys(isBig).forEach(function(k){
+    var v = boxGet(k), rec = BIG[k];
+    if(v === null) return;
+    drop.push([k, v]);
+    if(rec && (!rec.m || rec.v === v)) return;
+    BIG[k] = { v: v, at: bigStamp(), m: 1 };
+    delete bigGone[k];
+    moved.push(k);
+  });
+  if(!drop.length) return Promise.resolve();
+  return new Promise(function(res, rej){
+    var tx = db.transaction("kv", "readwrite"), st = tx.objectStore("kv");
+    moved.forEach(function(k){ st.put(BIG[k], k); });
+    tx.oncomplete = function(){ res(); };
+    tx.onabort = tx.onerror = function(){ rej(tx.error || new Error("Not moved")); };
+  }).then(function(){
+    drop.forEach(function(p){ if(boxGet(p[0]) === p[1]) boxDel(p[0]); });
+    bigHome = boxSet(HOMEKEY, "db");
+    moved.forEach(function(k){ bigTell({ k: k, v: BIG[k].v, at: BIG[k].at }); });
+    try{ var c = new BroadcastChannel("decision-wizard"); c.postMessage({ t: "wiped", moved: true }); c.close(); }catch(e){}
+  });
+}
+function bigReadAll(db){
+  return new Promise(function(res, rej){
+    var tx = db.transaction("kv", "readonly"), st = tx.objectStore("kv"), ks = st.getAllKeys(), vs = st.getAll();
+    tx.oncomplete = function(){
+      var mem = Object.create(null), keys = ks.result || [], vals = vs.result || [];
+      for(var i=0;i<keys.length;i++){
+        var r = vals[i];
+        if(typeof keys[i] !== "string" || !r || typeof r.v !== "string") continue;
+        mem[keys[i]] = r.m ? { v: r.v, at: Number(r.at) || 0, m: 1 } : { v: r.v, at: Number(r.at) || 0 };
+        if(mem[keys[i]].at > bigLast) bigLast = mem[keys[i]].at;
+      }
+      res(mem);
+    };
+    tx.onabort = tx.onerror = function(){ rej(tx.error || new Error("Not read")); };
+  });
+}
+/* Opens the rounds before anything reads them. With no IndexedDB the box is used, as before. But once the rounds
+   live in IndexedDB, a browser that cannot open it never starts an empty wizard over them: the page says so. */
+function storeOpen(){
+  var can = false, heard = [], db = null;
+  try{ can = typeof indexedDB !== "undefined" && !!indexedDB && typeof BroadcastChannel === "function"; }catch(e){}
+  var inBox = function(){
+    BIG = null;
+    try{ if(bigChan) bigChan.close(); }catch(e){}
+    bigChan = null;
+    if(boxGet(HOMEKEY) === "db") BIG_SHUT = true;
+  };
+  if(can){ try{ bigChan = new BroadcastChannel("decision-wizard-rounds"); }catch(e){ bigChan = null; } }
+  if(!bigChan){ inBox(); return Promise.resolve(); }
+  bigChan.onmessage = function(ev){ if(heard) heard.push(ev.data); else bigHear(ev.data); };
+  var slow = new Promise(function(res, rej){ setTimeout(function(){ rej(new Error("IndexedDB did not open")); }, 10000); });
+  return Promise.race([bigOpen(), slow]).then(function(d){ db = d; return bigReadAll(d); }).then(function(mem){
+    BIG = mem;
+    return bigFromBox(db).then(null, function(){
+      /* No room there either. The first time, everything stays in the box; later, what is still in the box waits. */
+      if(boxGet(HOMEKEY) !== "db") throw new Error("Not moved");
+    });
+  }).then(function(){
+    bigBack();
+    var h = heard;
+    heard = null;
+    h.forEach(bigHear);
+    /* Asks the browser not to clear the wizard when the disk runs low. Chrome, Edge and Safari decide without asking you. */
+    try{ if(navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().then(null, function(){}); }catch(e){}
+  }).then(null, inBox);
+}
 function readJSON(k){ var raw = lsGet(k); if(!raw) return null; try{ return JSON.parse(raw); }catch(e){ return null; } }
 function validState(s){ return (s && typeof s.idx === "number" && s.answers && typeof s.answers === "object") ? s : { idx: 0, answers: {} }; }
 function hasTitle(c){ return !!(c && typeof c === "object" && typeof c.title === "string" && c.title.trim()); }
@@ -6662,6 +6948,11 @@ function dropRound(key){
   if(st && Array.isArray(st.rounds) && st.rounds.some(function(x){ return x && x.key === key; })) saveLib();
   renderArrivals();
 }
+/* Another page stored the list of rounds, or the round open here. */
+function storeTold(k){
+  if(k === LKEY){ followLib(); }
+  else if(CURKEY && (k === RPFX + CURKEY || k === APFX + CURKEY)){ followRound(); }
+}
 function tellPages(t, key){ try{ if(BC) BC.postMessage({ t: t, key: key }); }catch(e){} }
 function reloadFolders(){ return loadFolders().then(function(){ if(IS_WATCHER) scanAll(); projectUI(); }); }
 function wakeFolders(){
@@ -6693,16 +6984,17 @@ function setupFolders(){
         if(d.t === "scan"){ if(IS_WATCHER) scanAll(); }
         else if(d.t === "folders"){ reloadFolders(); }
         else if(d.t === "cdir"){ if(fsSupported()) reloadCdir(); }
-        else if(d.t === "deleted" && typeof d.key === "string"){ if(lsGet(RPFX + d.key) === null) dropRound(d.key); }
-        else if(d.t === "wiped"){ try{ location.reload(); }catch(e){} }
+        /* With the rounds in IndexedDB, a deleted round leaves when the list that no longer names it arrives. */
+        else if(d.t === "deleted" && typeof d.key === "string"){ if(!BIG && lsGet(RPFX + d.key) === null) dropRound(d.key); }
+        /* Everything was cleared in another page. (moved: only pages on an older wizard start again.) */
+        else if(d.t === "wiped" && !d.moved){ try{ location.reload(); }catch(e){} }
       };
     }
   }catch(e){ BC = null; }
   window.addEventListener("storage", function(ev){
-    if(ev.key === LKEY){ followLib(); }
     /* Another tab counted something, or the room noted you: this tab goes on from there instead of writing over it. */
-    else if(ev.key === STKEY){ loadStats(); }
-    else if(CURKEY && (ev.key === RPFX + CURKEY || ev.key === APFX + CURKEY)){ followRound(); }
+    if(ev.key === STKEY){ loadStats(); }
+    else if(!BIG && typeof ev.key === "string"){ storeTold(ev.key); }
   });
   document.addEventListener("visibilitychange", function(){ if(document.hidden) flushSaves(); else { wakeFolders(); followCatchUp(); } });
   window.addEventListener("focus", function(){ wakeFolders(); followCatchUp(); backNotices(); });
@@ -7504,6 +7796,8 @@ function wipeAll(){
     for(var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if(k && k.indexOf("decision-wizard-") === 0) keys.push(k); }
     for(var j=0;j<keys.length;j++){ lsDel(keys[j]); }
   }catch(e){}
+  bigClear();
+  bigHome = false;
   for(var wk in WATCH){ if(own(WATCH, wk)) stopWatch(wk); }
   for(var tk in saveTimers){ if(own(saveTimers, tk)) clearTimeout(saveTimers[tk]); }
   FOLDERS = {}; ALIAS = {}; SAVE = {}; saveTimers = {}; NOTICES = [];
@@ -14140,6 +14434,8 @@ document.addEventListener("keydown", function(ev){
   }
 });
 
+/* Everything that reads the rounds waits for them: storeOpen, below, runs this once they are in memory. */
+function bootWizard(){
 loadStats();
 loadSettings();
 applySettings();
@@ -14216,6 +14512,28 @@ renderBadge();
 setupFolders();
 setupSent();
 setupCompanions();
+BOOTED = true;
+/* Last of the page's goodbyes, so it sees what the others changed. */
+window.addEventListener("pagehide", function(){ bigLeaving = true; bigLeave(); });
+window.addEventListener("pageshow", function(ev){ if(ev.persisted) bigLeaving = false; });
+}
+/* The rounds live in IndexedDB and it did not open: the page says so, and saves nothing over them. */
+function storeShut(){
+  var kids = document.body.children, box = document.createElement("div");
+  for(var i=0;i<kids.length;i++){ kids[i].setAttribute("inert", ""); }
+  box.className = "shut";
+  box.setAttribute("role", "alert");
+  box.innerHTML = '<h1>The wizard couldn\'t open your rounds</h1><p>Your rounds are kept in this browser, and the place they are kept in didn\'t open this time. Nothing is lost, and nothing was changed. Reload to try again.</p><button type="button" class="btn">Reload</button>';
+  box.querySelector("button").addEventListener("click", function(){ try{ location.reload(); }catch(e){} });
+  document.body.appendChild(box);
+  try{ document.title = "Decision Wizard"; box.querySelector("button").focus(); }catch(e){}
+}
+/* Nothing is drawn, and nothing can be pressed, until the rounds are there. */
+var READY = storeOpen().then(function(){
+  if(BIG_SHUT) storeShut(); else bootWizard();
+}).then(null, function(e){ try{ console.error(e); }catch(x){} }).then(function(){
+  try{ document.documentElement.classList.remove("booting"); }catch(e){}
+});
 (function(){
   var box = document.getElementById("ctiles");
   if(!box) return;
@@ -14400,6 +14718,9 @@ if(typeof window !== "undefined"){
     get notices(){ return NOTICES; },
     get isWatcher(){ return IS_WATCHER; },
     get foldersReady(){ return foldersReady; },
+    get ready(){ return READY; },
+    get inBox(){ return !BIG; },
+    storeSettled: bigSettled,
     get saves(){ return SAVE; },
     savesPending: function(){ for(var k in saveTimers){ if(own(saveTimers, k)) return true; } for(var b in SAVE){ if(own(SAVE, b) && SAVE[b].busy) return true; } return false; },
     scanAll: scanAll,
