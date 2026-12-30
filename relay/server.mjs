@@ -7,11 +7,14 @@
 //
 // API (all under /v1/c/:cid, Authorization: Bearer <token>):
 //   PUT    /v1/c/:cid               register the channel (first call stores the token hash; later calls must match)
-//   GET    /v1/c/:cid/files         list: [{ id, meta, ver, mtime, size }]; ?since=<seq>&wait=<s> long-polls
+//   GET    /v1/c/:cid/files         list: [{ id, meta, ver, mtime, size }]; ?since=<seq>&wait=<s> long-polls;
+//                                   with &brief=1 a channel that has not changed since <seq> answers { seq, same: true }
 //   GET    /v1/c/:cid/f/:fid        file body (ETag = ver, X-Mtime, X-Meta); If-None-Match -> 304
 //   PUT    /v1/c/:cid/f/:fid        write body (X-Meta = encrypted name; If-Match = ver for a conditional write)
 //   DELETE /v1/c/:cid/f/:fid        remove a file
-// Without a path under /v1/, files from PUBLIC_DIR are served (the wizard itself, when hosted here).
+// Without a path under /v1/, files from PUBLIC_DIR are served (the wizard itself, when hosted here). With no
+// PUBLIC_DIR the address itself shows one small page that says what this is. /healthz says which of the two it is
+// (wizard: true or false), so a pairing link can point at a wizard that exists.
 //
 // Zero dependencies. Node 20 or later.
 
@@ -32,6 +35,8 @@ const MAX_CHANNELS = parseInt(process.env.MAX_CHANNELS || "1000", 10);
 const MAX_TOTAL = parseInt(process.env.MAX_TOTAL_BYTES || String(1024 * 1024 * 1024), 10);      // every channel together
 const MAX_CHANNEL_BYTES = parseInt(process.env.MAX_CHANNEL_BYTES || String(100 * 1024 * 1024), 10); // one channel
 const MAX_WAIT = 30;
+// The public wizard, for the page a relay shows when it serves no wizard of its own.
+const WIZARD_URL = (process.env.WIZARD_URL || "https://abdurrahmankh.github.io/decision-wizard/").replace(/\/+$/, "") + "/";
 
 const ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const META_RE = /^[A-Za-z0-9_-]{1,4096}$/;
@@ -165,7 +170,9 @@ async function api(req, res, parts, url) {
       ch = channels.get(cid);
       if (ch) return authed(req, ch) ? send(res, 200, { ok: true, seq: ch.seq }) : err(res, 403, "channel taken");
       if (channels.size >= MAX_CHANNELS) return err(res, 507, "relay full");
-      ch = { tokenHash: sha(t), seq: 1, files: {}, touched: Date.now() };
+      // The count starts at the time, so a channel that was dropped and made again never repeats a count a client
+      // still holds from its earlier life: that client is given the whole list, not "nothing changed".
+      ch = { tokenHash: sha(t), seq: Date.now(), files: {}, touched: Date.now() };
       channels.set(cid, ch);
       await saveChannel(cid, ch);
       send(res, 201, { ok: true, seq: ch.seq });
@@ -178,7 +185,7 @@ async function api(req, res, parts, url) {
     if (req.method !== "GET") return err(res, 405, "method");
     const since = parseInt(url.searchParams.get("since") || "0", 10);
     const wait = Math.min(MAX_WAIT, Math.max(0, parseInt(url.searchParams.get("wait") || "0", 10)));
-    if (wait && since && since >= ch.seq) {
+    if (wait && since && since === ch.seq) {
       await new Promise((resolve) => {
         const set = waiters.get(cid) || new Set();
         waiters.set(cid, set);
@@ -190,6 +197,7 @@ async function api(req, res, parts, url) {
       ch = channels.get(cid);
       if (!ch) return err(res, 404, "no such channel");
     }
+    if (since && since === ch.seq && url.searchParams.get("brief") === "1") return send(res, 200, { seq: ch.seq, same: true }, { "X-Seq": String(ch.seq) });
     return send(res, 200, { seq: ch.seq, files: listOf(ch) }, { "X-Seq": String(ch.seq) });
   }
 
@@ -258,7 +266,21 @@ async function api(req, res, parts, url) {
 }
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".md": "text/markdown; charset=utf-8", ".zip": "application/zip" };
+// What the relay's own address shows when no wizard is served here. A pairing link made for this address (#pair=...)
+// is offered again on the public wizard, so a QR code from an older wizard or script still gets somewhere.
+const ABOUT = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Decision Wizard relay</title>
+<style>body{margin:0;padding:32px 22px;background:#12160F;color:#EFE9D6;font:16px/1.55 system-ui,sans-serif}main{max-width:460px;margin:0 auto}
+h1{font-size:22px;margin:0 0 10px}p{margin:0 0 12px;color:#C9C1AD}a{display:inline-block;margin-top:6px;padding:11px 18px;border-radius:11px;background:#F2C55C;color:#2A2004;font-weight:700;text-decoration:none}</style></head>
+<body><main><h1>A Decision Wizard relay</h1><p>It carries rounds between Claude and your devices, locked so that it cannot read them.</p>
+<p id="how">To use it, open your wizard, press Connect, choose A relay, and give it this page's address.</p>
+<script>if(/[#&]pair=dwz1\./.test(location.hash)){document.getElementById("how").textContent="This relay holds your rounds, and the wizard itself lives elsewhere. Open it to finish pairing:";var a=document.createElement("a");a.href=${JSON.stringify(WIZARD_URL)}+location.hash;a.textContent="Open the wizard";a.rel="noreferrer";document.querySelector("main").appendChild(a);}</script>
+</main></body></html>`;
 async function serveStatic(req, res, url) {
+  if (!PUBLIC && (req.method === "GET" || req.method === "HEAD") && url.pathname === "/") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" });
+    return res.end(req.method === "HEAD" ? undefined : ABOUT);
+  }
   if (!PUBLIC || (req.method !== "GET" && req.method !== "HEAD")) return err(res, 404, "not found");
   let rel = decodeURIComponent(url.pathname);
   if (rel.endsWith("/")) rel += "index.html";
@@ -284,7 +306,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "OPTIONS") {
       return send(res, 204, undefined, req.headers["access-control-request-private-network"] ? { "Access-Control-Allow-Private-Network": "true" } : {});
     }
-    if (url.pathname === "/healthz") return send(res, 200, { ok: true, channels: channels.size, bytes: totalBytes, maxBytes: MAX_TOTAL });
+    if (url.pathname === "/healthz") return send(res, 200, { ok: true, wizard: !!PUBLIC, channels: channels.size, bytes: totalBytes, maxBytes: MAX_TOTAL });
     const parts = url.pathname.split("/").filter(Boolean);
     if (parts[0] === "v1" && parts[1] === "c") return await api(req, res, parts.slice(2), url);
     if (parts[0] === "v1") return err(res, 404, "not found");

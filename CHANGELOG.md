@@ -2,6 +2,37 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.6.0 and skill 1.4.0, 30 December 2026
+
+A relay is set up in the wizard, in three steps.
+
+### Added
+
+- Relay: a second version, for Cloudflare (`relay/cloudflare/`, a Worker with a D1 database). It speaks the same API, runs on the free plan, is always on, and deploys with one button, from the wizard or the README. The Docker relay stays as it is.
+- Wizard: **Connect**, then **A relay**, opens three steps in the same window: **Your relay**, **Claude** and **Your other devices**. Each has one picture, two lines and one button. The wizard makes your private space on the relay itself, and no terminal is needed.
+- Wizard: step 1 checks the relay's address in place, and a name box names the space here and on the devices that pair with it. A code from another device can be pasted instead. With no relay yet, **Deploy one, free** is the Deploy button.
+- Wizard: step 2 gives one line to paste to Claude Code, "Join my Decision Wizard relay: ...", and ticks by itself when Claude joins.
+- Wizard: step 3 shows a QR code for a phone or tablet and a link for another computer, and ticks when a device joins. The link opens the public wizard when the relay serves none, so it always opens a wizard that exists.
+- Wizard: a device that opens a pairing link is asked first, by the space's name, and the code leaves its address bar.
+- Wizard: a relay's tile lists what is paired with it: Claude on its computer, this browser and your other devices. **Add a device** shows the QR code, the link and Claude's line again, and takes the place of **Show QR**.
+- Wizard: **Use it on this device**, on the tile, turns a relay off without forgetting it. While it's off, no round arrives from it, and the rounds you already have can still be answered. Turned on again, the rounds sent meanwhile arrive in the list as new, without opening.
+- Wizard: **Invite someone**, on the tile, gives a link to the wizard that carries only your relay's address. Their setup opens with it filled in and makes a space of their own.
+- Wizard: a round that came through a relay says which computer sent it, as in "from WORK-PC": on the notice when it arrives, on the line that says where your answers save, and in its row's tooltip.
+- Wizard: a phone is offered the Home Screen once, after it pairs.
+- Skill: Claude joins a relay from the line you paste, and says what the wizard calls its computer. It takes the pairing code only from you, and never writes it into a repository, a commit or a round.
+- Skill: `relay.mjs join` keeps a device name given with `--device`, `push` stamps a round with the computer it came from, and `status` lists what is paired.
+
+### Changed
+
+- Wizard: **Claude listens for my answers** moved from Options to each relay's tile, one switch for each relay. A relay connected before takes the old option's setting.
+- Wizard: it asks a relay less. A quiet space costs one small request a look, at the pace the relay asks for, and slower while the page is hidden.
+- README: the relay section is written around the Deploy button and the three steps, and **Your answers stay with you** says answers also go to your relay, locked on your device first. `relay/README.md` covers the Cloudflare version, its limits and pairing.
+
+### Fixed
+
+- Relay: a space the relay dropped after a quiet month comes back by itself. The wizard and `relay.mjs` register it again, and both relays number a new space so a returning device never takes it for unchanged.
+- Wizard: on a phone, the saving line under a round's title keeps the project's name whole on its own row, and the companion's bubble moves up to stay clear of it.
+
 ## Wizard 1.5.1, 30 December 2026
 
 Your rounds and answers live in the browser's large storage.

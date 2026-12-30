@@ -7,10 +7,13 @@
 //
 //   node relay.mjs pair --relay https://wizard.example.com   make a new channel; prints the pairing code, link and QR code
 //                                                             (refuses when this machine has a channel: --new replaces it)
-//   node relay.mjs join <code>                                use an existing channel on this machine
+//   node relay.mjs join <code>                                use an existing channel on this machine: the code the
+//                                                             wizard hands over ("Join my Decision Wizard relay: ...")
 //   node relay.mjs qr                                        the pairing link as a QR code, for a phone's camera
-//   node relay.mjs status                                     the channel this machine uses, and whether it answers
-//   node relay.mjs push <round.json> [--name <file name>]     send a round (sets config.folder to the channel)
+//   node relay.mjs status                                     the channel this machine uses, whether it answers, and
+//                                                             the devices paired with it
+//   node relay.mjs push <round.json> [--name <file name>]     send a round (sets config.folder to the channel, and
+//                                                             config.from to this computer's name)
 //   node relay.mjs ls                                         files in the channel, newest first
 //   node relay.mjs pull <name> [--out <path>]                 a file as it is now (answers once the wizard saved)
 //   node relay.mjs wait <name> [--timeout <s>] [--out <path>] until every question has an answer (exit 2 on timeout);
@@ -19,6 +22,10 @@
 //
 // The channel is read from DWIZ_RELAY_CODE (a pairing code) when set, otherwise from the config file:
 // DWIZ_RELAY_CONFIG, or ~/.config/d-wizard/relay.json.
+//
+// This computer goes by its own name in the wizard ("Claude on WORK-PC", and "from WORK-PC" on its rounds):
+// DWIZ_DEVICE or --device <name> gives it another. A pairing link opens the wizard the relay serves, or the public
+// wizard when the relay serves none: --wizard <address> names another.
 
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -215,7 +222,19 @@ function qrTerminal(text) {
   }
   return out;
 }
-const pairLink = (relay, secret) => relay + "/#pair=" + encodeCode(relay, secret);
+// A pairing link is a wizard's address with the code after it. A relay that serves the wizard is that address; one
+// that says it serves none (/healthz: wizard false) leaves the public wizard. An older relay says neither: its own
+// address is kept, as before.
+const PUBLIC_WIZARD = "https://abdurrahmankh.github.io/decision-wizard";
+async function wizardBase(relay, given) {
+  if (typeof given === "string" && /^https?:\/\//.test(given)) return given.replace(/[#?].*$/, "").replace(/\/+$/, "");
+  try {
+    const j = await (await fetch(relay + "/healthz", { signal: AbortSignal.timeout(6000) })).json();
+    if (j && j.wizard === false) return PUBLIC_WIZARD;
+  } catch {}
+  return relay;
+}
+const pairLink = (base, relay, secret) => base + "/#pair=" + encodeCode(relay, secret);
 
 // ---- Config ------------------------------------------------------------------------------------------------------
 const CONFIG = process.env.DWIZ_RELAY_CONFIG || path.join(os.homedir(), ".config", "d-wizard", "relay.json");
@@ -226,14 +245,32 @@ function loadChannel() {
   if (!c || !c.relay || !c.secret) die(`No relay channel on this machine. Run: node relay.mjs join <code>  (or set DWIZ_RELAY_CODE)`, 3);
   return c;
 }
-function saveChannel(c) {
+// A name given with --device when pairing or joining is kept with the channel, so every later command uses it.
+function savedDevice() {
+  if (process.env.DWIZ_RELAY_CODE) return "";
+  try { const c = JSON.parse(fs.readFileSync(CONFIG, "utf8")); return typeof c.device === "string" ? c.device : ""; } catch { return ""; }
+}
+function saveChannel(c, device) {
+  const keep = { relay: c.relay, secret: c.secret };
+  if (device) keep.device = device;
   fs.mkdirSync(path.dirname(CONFIG), { recursive: true });
-  fs.writeFileSync(CONFIG, JSON.stringify({ relay: c.relay, secret: c.secret }, null, 2) + "\n", { mode: 0o600 });
+  fs.writeFileSync(CONFIG, JSON.stringify(keep, null, 2) + "\n", { mode: 0o600 });
 }
 
 // ---- HTTP --------------------------------------------------------------------------------------------------------
-async function call(ch, k, method, p, { body, headers = {}, ok = [200, 201] } = {}) {
+async function call(ch, k, method, p, { body, headers = {}, ok = [200, 201] } = {}, again = true) {
   const res = await fetch(ch.relay + "/v1/c/" + k.cid + p, { method, body, headers: { Authorization: "Bearer " + k.token, ...headers } });
+  if (res.status === 404 && p && again) {
+    // A relay drops a channel nobody wrote to for a month. The code still holds, so the channel is made again, empty,
+    // and the call goes on: a quiet month never undoes a pairing.
+    let msg = "";
+    try { msg = (await res.clone().json()).error || ""; } catch {}
+    if (msg === "no such channel") {
+      await call(ch, k, "PUT", "", {}, false);
+      console.error("The relay had dropped this channel after a long quiet. It is back, empty: paired devices pick it up again by themselves.");
+      return call(ch, k, method, p, { body, headers, ok }, false);
+    }
+  }
   if (!ok.includes(res.status)) {
     let msg = res.statusText;
     try { msg = (await res.json()).error || msg; } catch {}
@@ -243,9 +280,10 @@ async function call(ch, k, method, p, { body, headers = {}, ok = [200, 201] } = 
   }
   return res;
 }
-async function list(ch, k, since, wait) {
-  const q = since ? `?since=${since}&wait=${wait || 0}` : "";
+async function list(ch, k, since, wait, brief) {
+  const q = since ? `?since=${since}&wait=${wait || 0}${brief ? "&brief=1" : ""}` : "";
   const j = await (await call(ch, k, "GET", "/files" + q)).json();
+  if (j.same) return j; // nothing changed since: a relay that knows brief sends no list
   j.files = j.files.map((f) => {
     let name = null;
     try { name = open(k.enc, unb64u(f.meta), "name:" + f.id).toString("utf8"); } catch {}
@@ -258,7 +296,7 @@ async function getText(ch, k, name) {
   const res = await call(ch, k, "GET", "/f/" + id, { ok: [200, 404] });
   if (res.status === 404) return null;
   const blob = Buffer.from(await res.arrayBuffer());
-  return { text: open(k.enc, blob, "file:" + id).toString("utf8"), ver: (res.headers.get("etag") || "").replace(/"/g, "") };
+  return { text: open(k.enc, blob, "file:" + id).toString("utf8"), ver: (res.headers.get("etag") || "").replace(/"/g, ""), mtime: parseInt(res.headers.get("x-mtime"), 10) || 0 };
 }
 async function putText(ch, k, name, text, ifMatch) {
   const id = fileId(k, name);
@@ -277,14 +315,44 @@ function describe(text) {
   return { kind: "other" };
 }
 
-// ---- Listening: the user's switch in the wizard's Options, kept in the channel. Off unless they turned it on ------
+// ---- Listening: the user's switch on the relay's tile in the wizard, kept in the channel. Off unless they turned it on ------
 const OPTIONS_FILE = "wizard-options";
 async function listening(ch, k) {
   const got = await getText(ch, k, OPTIONS_FILE);
   if (!got) return false;
   try { const o = JSON.parse(got.text); return o.tool === "decision-wizard-options" && o.listen === true; } catch { return false; }
 }
-const LISTEN_OFF = "Listening is off in the wizard's Options: don't wait for the answers. The user says when they are done; then use pull.";
+const LISTEN_OFF = "Listening is off on the relay's tile in the wizard: don't wait for the answers. The user says when they are done; then use pull.";
+
+// ---- Devices: everything paired with a channel leaves a small file there, so the wizard can show what is paired ----
+// Named without .json, so no wizard takes one for a round. The relay drops a file nobody wrote for a month, so each
+// is written again once a week by the device it is about: a device that stopped using the channel leaves the list.
+const DEVICE_PREFIX = "wizard-device-";
+const hiddenFile = (name) => name === OPTIONS_FILE || name.startsWith(DEVICE_PREFIX);
+function deviceHost(a) {
+  const n = String((a && typeof a.device === "string" && a.device) || process.env.DWIZ_DEVICE || savedDevice() || os.hostname() || "this computer");
+  return n.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60) || "this computer";
+}
+const deviceFile = (k, host) => DEVICE_PREFIX + fileId(k, "device:claude:" + host).slice(0, 16);
+async function announceDevice(ch, k, host, always) {
+  const name = deviceFile(k, host);
+  if (!always) {
+    const got = await getText(ch, k, name);
+    if (got && Date.now() - got.mtime < 7 * 86400e3) return;
+  }
+  await putText(ch, k, name, JSON.stringify({ tool: "decision-wizard-device", kind: "claude", name: host, at: Date.now() }) + "\n");
+}
+async function devices(ch, k, files) {
+  const out = [];
+  for (const f of files.filter((x) => x.name.startsWith(DEVICE_PREFIX))) {
+    const got = await getText(ch, k, f.name).catch(() => null);
+    let d = null;
+    try { d = got && JSON.parse(got.text); } catch {}
+    if (d && d.tool === "decision-wizard-device" && typeof d.name === "string") out.push({ kind: d.kind === "claude" ? "claude" : "wizard", name: d.name.slice(0, 60), seen: f.mtime });
+  }
+  return out.sort((x, y) => x.name.localeCompare(y.name));
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- Commands ----------------------------------------------------------------------------------------------------
 function die(msg, code = 1) { console.error(msg); process.exit(code); }
@@ -324,13 +392,14 @@ async function main() {
     }
     const ch = { relay, secret: b64u(crypto.randomBytes(32)) }, k = keys(ch.secret);
     await call(ch, k, "PUT", "");
-    if (!a["no-save"]) saveChannel(ch);
-    const code = encodeCode(relay, ch.secret);
+    if (!a["no-save"]) saveChannel(ch, typeof a.device === "string" ? deviceHost(a) : "");
+    await announceDevice(ch, k, deviceHost(a), true).catch(() => {});
+    const code = encodeCode(relay, ch.secret), link = pairLink(await wizardBase(relay, a.wizard), relay, ch.secret);
     console.log("channel  " + folderPath(relay, k.cid));
     console.log("code     " + code);
-    console.log("link     " + pairLink(relay, ch.secret) + "   (pairs a wizard served from this relay)");
+    console.log("link     " + link + "   (open it in the wizard's browser, or scan it below)");
     if (!a["no-save"]) console.log("saved    " + CONFIG);
-    if (!a["no-qr"]) console.log("\nScan with your phone's camera to pair it:\n\n" + qrTerminal(pairLink(relay, ch.secret)));
+    if (!a["no-qr"]) console.log("\nScan with your phone's camera to pair it:\n\n" + qrTerminal(link));
     console.log("Keep the code private: anyone with it can read and answer this channel's rounds.");
     return;
   }
@@ -343,8 +412,10 @@ async function main() {
       die(`This machine already uses another channel: ${folderPath(cur.relay, keys(cur.secret).cid)}\nAdd --new to switch to ${folderPath(ch.relay, k.cid)}.`, 5);
     }
     await call(ch, k, "PUT", "");
-    saveChannel(ch);
-    console.log("joined " + folderPath(ch.relay, k.cid) + "\nsaved  " + CONFIG);
+    saveChannel(ch, typeof a.device === "string" ? deviceHost(a) : (cur && cur.secret === ch.secret && typeof cur.device === "string" ? cur.device : ""));
+    // The wizard that handed the code over is waiting to see this computer join.
+    await announceDevice(ch, k, deviceHost(a), true);
+    console.log("joined " + folderPath(ch.relay, k.cid) + "\nsaved  " + CONFIG + "\nThe wizard shows this computer as: Claude on " + deviceHost(a));
     return;
   }
 
@@ -354,12 +425,15 @@ async function main() {
   if (cmd === "status") {
     const j = await list(ch, k);
     const on = await listening(ch, k);
-    console.log(`relay   ${ch.relay}\nfolder  ${folder}\nfiles   ${j.files.filter((f) => f.name !== OPTIONS_FILE).length}\nlisten  ${on ? "on" : "off"}\nconfig  ${process.env.DWIZ_RELAY_CODE ? "DWIZ_RELAY_CODE" : CONFIG}`);
+    await announceDevice(ch, k, deviceHost(a)).catch(() => {});
+    const ds = await devices(ch, k, (await list(ch, k)).files);
+    console.log(`relay   ${ch.relay}\nfolder  ${folder}\nfiles   ${j.files.filter((f) => !hiddenFile(f.name)).length}\nlisten  ${on ? "on" : "off"}\nconfig  ${process.env.DWIZ_RELAY_CODE ? "DWIZ_RELAY_CODE" : CONFIG}`);
+    console.log("paired  " + (ds.map((d) => (d.kind === "claude" ? "Claude on " : "") + d.name).join(", ") || "nothing yet"));
     return;
   }
   if (cmd === "folder") { console.log(folder); return; }
   if (cmd === "code") { console.log(encodeCode(ch.relay, ch.secret)); return; }
-  if (cmd === "qr") { console.log(pairLink(ch.relay, ch.secret) + "\n\n" + qrTerminal(pairLink(ch.relay, ch.secret))); return; }
+  if (cmd === "qr") { const link = pairLink(await wizardBase(ch.relay, a.wizard), ch.relay, ch.secret); console.log(link + "\n\n" + qrTerminal(link)); return; }
 
   if (cmd === "push") {
     const file = a._[1];
@@ -369,17 +443,19 @@ async function main() {
     const cfg = p.config || p.round?.config;
     if (!cfg || typeof cfg !== "object") die("The file has no config: is it a round?");
     cfg.folder = folder; // the channel is the round's folder, so paired wizards save its answers here
+    cfg.from = deviceHost(a); // the wizard shows it on the round: "from WORK-PC"
     const name = a.name || path.basename(file);
     const r = await putText(ch, k, name, JSON.stringify(p, null, 2) + "\n");
     console.log(`pushed ${name} to ${folder} (version ${r.ver})`);
     // The round is sent either way: a relay that fails here must not look like a failed push.
+    await announceDevice(ch, k, deviceHost(a)).catch(() => {});
     const on = await listening(ch, k).catch(() => false);
-    console.log(on ? "Listening is on in the wizard's Options: wait for the answers." : LISTEN_OFF);
+    console.log(on ? "Listening is on, on the relay's tile in the wizard: wait for the answers." : LISTEN_OFF);
     return;
   }
   if (cmd === "ls") {
     const j = await list(ch, k);
-    const rows = await Promise.all(j.files.filter((f) => f.name !== OPTIONS_FILE).sort((x, y) => y.mtime - x.mtime).map(async (f) => {
+    const rows = await Promise.all(j.files.filter((f) => !hiddenFile(f.name)).sort((x, y) => y.mtime - x.mtime).map(async (f) => {
       const got = await getText(ch, k, f.name).catch(() => null);
       const d = got ? describe(got.text) : { kind: "unreadable" };
       const state = d.kind === "answers" ? `answers ${d.answered}/${d.total}${d.open ? `, ${d.open} open` : ""}` : d.kind;
@@ -419,7 +495,16 @@ async function main() {
       }
       const j = await list(ch, k, seq || -1, 0);
       seq = j.seq;
-      await list(ch, k, seq, Math.min(25, Math.ceil(left / 1000))); // returns as soon as anything in the channel changes
+      // Until anything in the channel changes. A relay that holds the request answers the moment it does. One that
+      // never holds answers at once and says how long to leave it ("poll"): this waits that long and asks again.
+      for (;;) {
+        const rest = until - Date.now();
+        if (rest <= 0) break;
+        const t0 = Date.now();
+        const r = await list(ch, k, seq, Math.min(25, Math.ceil(rest / 1000)), true);
+        if (r.seq !== seq) break;
+        if (Date.now() - t0 < 1500) await sleep(Math.min(rest, Math.max(2, r.poll || 3) * 1000));
+      }
     }
   }
   if (cmd === "rm") {

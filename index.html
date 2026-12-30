@@ -629,7 +629,14 @@ body:not(.nomascot) .sidecol.withcomp{max-height:calc(100vh - 94px)}
   .stage #mascot{position:absolute;top:0;left:0;right:0;z-index:6;pointer-events:none}
   .stage .mstick{height:64px}
   .stage .mbtn,.stage .mmenu,.stage .mbubble.act{pointer-events:auto}
-  .stage .mbubble{position:absolute;left:61px;right:0;top:50%;translate:0 -50%}
+  .stage .mbubble{position:absolute;left:61px;right:0;top:50%;translate:0 calc(-50% - var(--blift,0px))}
+  /* Beside the companion there is room for the progress row only. The line that says where the answers save gets
+     the full width under the two, and wraps before it cuts the project's name. */
+  body:not(.nomascot) .ptop{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(64px,auto);min-height:0}
+  body:not(.nomascot) .ptop>.progress{align-self:start}
+  body:not(.nomascot) .ptop>.chiprow{margin-left:-61px}
+  .pchip{flex-wrap:wrap;row-gap:0;border-radius:14px;padding:3px 11px}
+  .pchip b,.pchip .pfold{max-width:100%}
 }
 .mpick{display:flex;align-items:center;gap:12px}
 .mpick .seg{flex:1}
@@ -1590,6 +1597,85 @@ html.dopen[data-topbar] header{position:sticky}
 .cwait div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .cwait button{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:1px dashed var(--muted);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:calc(13px*var(--fs));font-weight:600;cursor:pointer}
 .cwait button:hover{border-style:solid;border-color:var(--green)}
+/* A relay's setup: three steps in the Connect popup, each with one picture, two lines and one button. */
+.mcard.rsdlg #mbody{padding:0}
+.rsbk{margin:0 -4px 0 -8px}
+.rsteps{list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:16px 24px 12px;font-size:calc(13px*var(--fs));font-weight:600;color:var(--muted)}
+.rsteps li{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.rsteps li+li::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--line);margin-right:1px}
+.rsteps i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);font-style:normal;font-size:calc(12px*var(--fs));font-weight:700}
+.rsteps .on{color:var(--ink)}
+.rsteps .on i{border-color:var(--green);background:var(--green);color:var(--card)}
+.rsteps .done{color:var(--green)}
+.rsteps .done i{border-color:var(--green);color:var(--green)}
+.rpic{display:flex;align-items:flex-start;justify-content:center;gap:6px;margin:0 24px;padding:16px 10px 12px;border-radius:14px;background:var(--bg)}
+.nd{display:flex;flex-direction:column;align-items:center;gap:6px;width:74px;font-size:calc(11.5px*var(--fs));font-weight:600;line-height:1.25;text-align:center;color:var(--muted)}
+.nd i{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--muted)}
+.nd.hot{color:var(--ink)}
+.nd.hot i{border-color:var(--gold);background:var(--gold-soft);color:var(--amber)}
+.nd.ok i{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.rdots{flex:none;width:26px;height:0;margin-top:19px;border-top:2px dotted var(--muted)}
+.rtx{padding:14px 24px 0}
+.rtx h4,.rqr h4{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:calc(17px*var(--fs));font-weight:800;line-height:1.25}
+.mcard .rtx p,.mcard .rqr p{margin:5px 0 0;font-size:calc(14px*var(--fs));line-height:1.5;color:var(--muted)}
+.rfield{display:flex;gap:8px;padding:14px 24px 0}
+.rfield input,.rname input{flex:1;min-width:0;height:40px;padding:0 13px;border:1px solid var(--line);border-radius:11px;background:var(--field);color:var(--ink);font:inherit;font-size:calc(14px*var(--fs))}
+.rfield input:focus-visible,.rname input:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.rname{display:flex;align-items:center;gap:10px;padding:10px 24px 0;font-size:calc(13.5px*var(--fs));font-weight:600;color:var(--muted)}
+.rname span{flex:none}
+.rname input{height:36px}
+.ralt{padding:10px 24px 0;font-size:calc(13px*var(--fs));color:var(--muted)}
+.rlnk{padding:0;border:0;background:none;color:var(--green);font:inherit;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+.rlnk:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.rnone{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 24px 0;font-size:calc(13.5px*var(--fs));color:var(--muted)}
+.rnone .btn{padding:7px 13px}
+.rnone .sub{flex:1 1 100%;font-size:calc(12.5px*var(--fs));line-height:1.45}
+.rnone .sub a{color:var(--green);font-weight:600}
+.mcard .rserr{margin:10px 24px 0;font-size:calc(13.5px*var(--fs));line-height:1.45;font-weight:600;color:var(--red)}
+.rline{display:flex;align-items:center;gap:8px;margin:14px 24px 0;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:calc(12.5px*var(--fs));line-height:1.5;color:var(--ink)}
+.rline>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rline .cpcopy{width:30px;height:30px;padding:0;border-color:transparent;border-radius:999px;background:transparent;color:var(--ink)}
+.rstat{display:flex;align-items:center;gap:8px;padding:12px 24px 0;font-size:calc(13.5px*var(--fs));font-weight:600;color:var(--muted)}
+.rstat.ok{color:var(--green)}
+.rstat svg{flex:none}
+.rstat i{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--muted);border-right-color:transparent;animation:rspin 1s linear infinite}
+@keyframes rspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.rstat i{animation:none}}
+.rqr{display:flex;gap:16px;align-items:flex-start;padding:14px 24px 0}
+.rqr>div:last-child{flex:1;min-width:0}
+.rqr .q{flex:none;width:132px;height:132px;padding:8px;border-radius:10px;background:#fff}
+.rqr .q .relqr{width:100%;height:100%;margin:0;border-radius:0}
+.rqr .rstat{padding:10px 0 0}
+.mcard .rsafe{margin:10px 24px 0;font-size:calc(12.5px*var(--fs));line-height:1.45;color:var(--muted)}
+.rsfoot{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:16px 24px 20px}
+.rsend{height:20px}
+@media(max-width:560px){
+  .rsteps{gap:6px;padding:14px 16px 10px}
+  .rsteps li+li::before{width:10px}
+  .rpic{margin:0 16px;gap:2px}
+  .nd{width:66px}
+  .rdots{width:12px}
+  .rtx,.rfield,.rname,.ralt,.rnone,.rqr{padding-left:16px;padding-right:16px}
+  .rline,.mcard .rserr,.mcard .rsafe{margin-left:16px;margin-right:16px}
+  .rsfoot{padding:14px 16px 16px}
+  .rqr{flex-direction:column;align-items:center;text-align:center}
+  .rqr .q{width:180px;height:180px}
+  .rqr .rstat{justify-content:center}
+}
+/* A relay's tile: its two switches, and what is paired with it. */
+.rset span small{display:block;margin-top:1px;font-size:calc(12.5px*var(--fs));font-weight:400;line-height:1.4;color:var(--muted)}
+.rset.two{padding:8px 0}
+.rtw.off{color:var(--muted)}
+.rdet .roff{margin:10px 0 0;font-size:calc(13px*var(--fs));line-height:1.5;color:var(--muted)}
+.rpair{padding:11px 0 4px;border-bottom:1px solid var(--line)}
+.rpair h4{margin:0;font-size:calc(14px*var(--fs));font-weight:600}
+.rpair ul{list-style:none;display:flex;flex-direction:column;gap:5px;margin:7px 0 8px;padding:0;font-size:calc(13px*var(--fs));color:var(--muted)}
+.rpair li{display:flex;align-items:center;gap:8px;min-width:0}
+.rpair li svg{flex:none;color:var(--green)}
+.rpair li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpair li.none{padding-left:22px}
+.mcard.radd .rline{margin:12px 0 0}
+.mcard.radd .radd2{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 /* The guide: one picture a page, with the companion you chose. */
 .mcard.gdlg{max-width:620px;margin:max(20px,calc(50vh - 260px)) auto}
 .mcard.gdlg .mhead{display:none}
@@ -1750,8 +1836,6 @@ html.dopen[data-topbar] header{position:sticky}
         </div>
         <div class="orow" id="row-keys"><span class="olabw"><span class="olab">Number keys pick answers</span><button type="button" class="oinfo" data-action="opt-info" data-note="nt-keys" aria-expanded="false" aria-controls="nt-keys" aria-label="About Number keys pick answers"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button></span><button type="button" class="oswitch" role="switch" data-action="toggle-opt" data-k="keys" aria-checked="false" aria-label="Number keys pick answers"></button></div>
         <div class="onote" id="nt-keys" hidden>Keys 1 to 9 pick an answer while you're on the question, and 1 and 2 pick in a bracket. Shift with a number picks the answer and opens its note instead of moving on. They never pick while you type.</div>
-        <div class="orow" id="row-listen" hidden><span class="olabw"><span class="olab">Claude listens for my answers</span><button type="button" class="oinfo" data-action="opt-info" data-note="nt-listen" aria-expanded="false" aria-controls="nt-listen" aria-label="About Claude listens for my answers"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.01"/></svg></button></span><button type="button" class="oswitch" role="switch" data-action="toggle-opt" data-k="listen" aria-checked="false" aria-label="Claude listens for my answers"></button></div>
-        <div class="onote" id="nt-listen" hidden>For rounds sent through your relay. On, Claude carries on by itself as soon as you finish the last question. Off, it waits until you tell it you're done. This one is kept in the relay channel, so it's the same on every device you paired.</div>
       </div>
     </section>
     <section class="ogroup" data-sec="rounds">
@@ -1791,7 +1875,7 @@ html.dopen[data-topbar] header{position:sticky}
         </div>
       </div>
     </section>
-    <div class="ofoot"><p>Options stay in this browser, except whether Claude listens, which goes with your relay. Rounds never change them.</p><div class="oversion" id="oversion"></div></div>
+    <div class="ofoot"><p>Options stay in this browser. Rounds never change them.</p><div class="oversion" id="oversion"></div></div>
   </div>
 </div>
 <input type="file" id="fileinput" accept=".json,application/json" hidden>
@@ -1817,7 +1901,7 @@ html.dopen[data-topbar] header{position:sticky}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.5.1";
+var WIZARD_VERSION = "1.6.0";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -2144,6 +2228,9 @@ function normConfig(c){
   var pj = cleanStr(c.project), fo = cleanStr(c.folder);
   if(pj) out.project = pj.slice(0, 80);
   if(fo) out.folder = fo.slice(0, 600);
+  /* The computer a round was sent from: Claude writes it when it sends a round through a relay. */
+  var fr = cleanStr(c.from).replace(/[\u0000-\u001f]/g, " ").trim();
+  if(fr) out.from = fr.slice(0, 60);
   return out;
 }
 /* A round from a project names the project and the folder its answers save to. The folder's path, tidied, is the
@@ -2281,6 +2368,7 @@ function upsertEntry(key, cfg, titled, questions, stateObj){
   e.title = cfg.title;
   e.titled = !!titled;
   e.tagline = cfg.tagline;
+  if(cfg.from) e.from = cfg.from; else delete e.from;
   var fk = canonKey(folderKey(cfg.folder));
   if((e.fkey || "") !== fk){ delete e.file; delete e.fsig; delete e.fasig; delete e.fsaved; }
   if(fk){ e.fkey = fk; e.folder = cfg.folder; e.project = (folderRec(fk) || {}).project || projectName({ folder: cfg.folder }); }
@@ -2480,11 +2568,6 @@ function renderOptions(){
   }
   var sw = document.querySelectorAll("#optdrawer .oswitch");
   for(var w=0;w<sw.length;w++) sw[w].setAttribute("aria-checked", SETTINGS[sw[w].getAttribute("data-k")] ? "true" : "false");
-  var rl = document.getElementById("row-listen"), hasRelay = relayRecs().length > 0;
-  if(rl){
-    rl.hidden = !hasRelay;
-    if(!hasRelay){ var ln = document.getElementById("nt-listen"), lb = rl.querySelector(".oinfo"); if(ln) ln.hidden = true; if(lb) lb.setAttribute("aria-expanded", "false"); }
-  }
   var off = !mascotOn();
   var rt = document.getElementById("row-talk"), rq = document.getElementById("row-quips");
   var rh = document.getElementById("row-timerhover");
@@ -2533,7 +2616,7 @@ function secVals(){
   return {
     companion: [comp].concat(offs).filter(Boolean).join(", "),
     look: { dark: "Dark", light: "Light", system: "System" }[SETTINGS.theme] + ", " + { compact: "Compact", normal: "Normal", large: "Large" }[SETTINGS.size] + (SETTINGS.topbar === "header" ? ", header stays" : SETTINGS.topbar === "bar" ? ", header and bar stay" : ""),
-    answering: "Recommendations " + on(SETTINGS.recs) + ", keys " + on(SETTINGS.keys) + ", context " + (SETTINGS.ctx === "after" ? "last" : SETTINGS.ctx === "beside" ? "beside" : "first") + (relayRecs().length ? ", listening " + on(SETTINGS.listen) : ""),
+    answering: "Recommendations " + on(SETTINGS.recs) + ", keys " + on(SETTINGS.keys) + ", context " + (SETTINGS.ctx === "after" ? "last" : SETTINGS.ctx === "beside" ? "beside" : "first"),
     rounds: SETTINGS.older ? "Older after " + OLDER_WORDS[SETTINGS.older] : "No Older fold",
     time: clock + ", " + (SETTINGS.estAuto ? "your pace" : SETTINGS.estSec + " s a question"),
     appdata: [plur(n, "round") + " saved", app].filter(Boolean).join(", ")
@@ -2600,7 +2683,7 @@ function installApp(){
 }
 function setupApp(){
   if(!hosted()) return;
-  window.addEventListener("beforeinstallprompt", function(ev){ ev.preventDefault(); installPrompt = ev; renderInstall(); });
+  window.addEventListener("beforeinstallprompt", function(ev){ ev.preventDefault(); installPrompt = ev; renderInstall(); if(NOTICES.some(function(n){ return n.id === "install"; })) installOffer(true); });
   window.addEventListener("appinstalled", function(){ installPrompt = null; renderInstall(); toast(true, "Installed. The wizard now opens from your apps, offline too."); });
   try{ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(null, function(){}); }catch(e){}
 }
@@ -2610,7 +2693,6 @@ function setOption(k, v){
   else if(k === "size"){ if(v !== "compact" && v !== "normal" && v !== "large") return; SETTINGS.size = v; }
   else if(k === "mascot"){ if(v !== "quill" && v !== "swoop" && v !== "none" && !own(CMP.list, v)) return; SETTINGS.mascot = v; SETTINGS.mascotFolder = own(CMP.list, v) ? CMP.list[v].folder : ""; }
   else if(k === "talk" || k === "quips" || k === "sound" || k === "timerHover" || k === "timerBar" || k === "recs" || k === "keys"){ SETTINGS[k] = (v === "on" || v === true); }
-  else if(k === "listen"){ SETTINGS.listen = (v === "on" || v === true); SETTINGS.listenAt = Math.max(Date.now(), SETTINGS.listenAt + 1); }
   else if(k === "name"){ SETTINGS.name = String(v || "").trim().slice(0, 30); }
   else if(k === "ctx"){ if(v !== "before" && v !== "after" && v !== "beside") return; SETTINGS.ctx = v; }
   else if(k === "topbar"){ if(v !== "scroll" && v !== "header" && v !== "bar") return; SETTINGS.topbar = v; }
@@ -2620,7 +2702,6 @@ function setOption(k, v){
   else return;
   saveSettings();
   applySettings();
-  if(k === "listen") listenSync(true);
   updateTimers();
   if((k === "recs" || k === "keys" || k === "ctx" || (k === "mascot" && bsTalkOf(cur()))) && QUESTIONS.length) scrollKeep(render);
   var map = null;
@@ -3730,6 +3811,7 @@ function extraClose(){
   var m = document.getElementById("modal");
   if(!m || m.className.indexOf("on") === -1) return;
   m.className = "mback";
+  relaySetupStop();
   popInert(false);
   var o = mOpener;
   mOpener = null;
@@ -5062,6 +5144,8 @@ function recName(rec){ return rec.name || recUsual(rec); }
 function folderList(){ return Object.keys(FOLDERS).map(function(k){ return FOLDERS[k]; }).sort(function(a, b){ return (a.addedAt || 0) - (b.addedAt || 0); }); }
 function dirPut(rec){
   var data = { key: rec.key, keys: rec.keys, path: rec.path, project: rec.project, name: rec.name || undefined, auto: rec.auto === false ? false : undefined, handle: isRelay(rec) ? { relay: rec.handle.relayDesc } : rec.handle, seen: rec.seen, addedAt: rec.addedAt };
+  /* A relay also keeps whether it is off on this device, when it was last turned on, and whether Claude listens. */
+  if(isRelay(rec)){ data.off = rec.off ? true : undefined; data.back = rec.back || undefined; data.listen = !!rec.listen; data.listenAt = rec.listenAt || 0; }
   return idbDo("readwrite", function(st){ return st.put(data, "dir:" + rec.key); }).then(null, function(){});
 }
 function dirAll(){
@@ -5069,6 +5153,7 @@ function dirAll(){
 }
 function dirPerm(rec){
   var h = rec.handle;
+  if(rec.off){ rec.perm = "off"; return Promise.resolve("off"); }
   if(!h || typeof h.queryPermission !== "function"){ rec.perm = "granted"; return Promise.resolve("granted"); }
   return Promise.resolve().then(function(){ return h.queryPermission({ mode: "readwrite" }); })
     .then(function(p){ rec.perm = p; return p; }, function(){ rec.perm = "prompt"; return "prompt"; });
@@ -5095,6 +5180,12 @@ function loadFolders(){
       rec.keys = (Array.isArray(d.keys) && d.keys.length) ? d.keys : [d.key];
       rec.path = d.path || d.key; rec.project = d.project || ""; rec.name = cleanStr(d.name).slice(0, 60); rec.auto = d.auto !== false; rec.seen = seen;
       rec.handle = (d.handle && d.handle.relay) ? ((isRelay(rec) && rec.handle.relayDesc.secret === d.handle.relay.secret) ? rec.handle : relayDir(d.handle.relay)) : d.handle; rec.addedAt = d.addedAt || 0;
+      if(d.handle && d.handle.relay){
+        rec.off = d.off === true; rec.back = d.back || 0;
+        /* Listening was one option for every relay before each had its own switch: a relay from then starts with it. */
+        var lk = typeof d.listen === "boolean";
+        if(typeof rec.listen !== "boolean" || (lk && (d.listenAt || 0) >= (rec.listenAt || 0))){ rec.listen = lk ? d.listen : !!SETTINGS.listen; rec.listenAt = lk ? (d.listenAt || 0) : (SETTINGS.listenAt || 0); }
+      }
       next[rec.key] = rec;
       rec.keys.forEach(function(k){ alias[k] = rec.key; });
     });
@@ -5252,8 +5343,10 @@ function scanSoon(rec, ms){
 function scanAll(light){
   if(!IS_WATCHER || !foldersReady || !watchReady) return Promise.resolve();
   return Promise.all(folderList().map(function(rec){
-    if(rec.perm === "granted"){ startWatch(rec); return scanFolder(rec, light === true); }
+    /* A look at a relay passes by every file its list shows unchanged, so each look can be a whole one. */
+    if(rec.perm === "granted"){ startWatch(rec); return scanFolder(rec, light === true && !isRelay(rec)); }
     if(rec.perm === "gone"){ return light === true ? undefined : scanFolder(rec); }
+    if(rec.perm === "off") return undefined;
     return dirPerm(rec).then(function(p){ if(p === "granted"){ startWatch(rec); foldersChanged(); return scanFolder(rec); } });
   }));
 }
@@ -5261,6 +5354,7 @@ function scanAll(light){
    or on a drive that's away) is looked for again now and then. */
 function folderTrouble(rec, err){
   var was = rec.perm;
+  if(rec.off) return;
   rec.perm = (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) ? "prompt" : "gone";
   stopWatch(rec.key);
   if(was !== rec.perm) foldersChanged();
@@ -5274,6 +5368,7 @@ function scanFolder(rec, light){
     files.forEach(function(h){
       names[h.name] = true;
       if(light && own(rec.seen, h.name)) return;
+      if(h.stamp && rec.seen[h.name] === h.stamp) return;
       chain = chain.then(function(){
         return h.getFile().then(function(f){
           var stamp = stampOf(f);
@@ -5288,7 +5383,11 @@ function scanFolder(rec, light){
       for(var n in rec.seen){ if(own(rec.seen, n) && !names[n]){ delete rec.seen[n]; changed = true; dropNotice("bad:" + rec.key + ":" + n); } }
     });
   }).then(function(){
+    if(rec.off) return;
     if(rec.perm !== "granted"){ rec.perm = "granted"; startWatch(rec); foldersChanged(); syncFolder(rec); }
+    if(isRelay(rec)) deviceSync(rec);
+    /* The first look after a relay was turned on again has brought in what was sent meanwhile. */
+    if(rec.back){ rec.back = 0; dirPut(rec).then(function(){ tellPages("folders"); }); }
   }, function(err){ folderTrouble(rec, err); });
   var after = function(){
     w.busy = null;
@@ -5527,14 +5626,15 @@ function announce(e){
   renderArrivals();
   /* A round from a folder you told not to open rounds by itself only waits in the list, as new. */
   var from = recOfEntry(e);
-  if(from && from.auto === false){ if(listShown()) hiliteRow(e.key); return; }
+  /* So do the rounds sent while a relay was off on this device, which all arrive at once when it is turned on. */
+  if(from && (from.auto === false || (from.back && Date.now() - from.back < 20000))){ if(listShown()) hiliteRow(e.key); return; }
   /* A round that opened by itself and hasn't been touched yet holds its place, so two rounds landing together
      don't hide each other: the first is on screen, the next waits. */
   var holding = !!(CURKEY && CURKEY !== e.key && autoOpened === CURKEY && !hasInput(state.answers));
   var fresh = !!(CURKEY && CURKEY !== e.key && Date.now() - CUR_AT < TIMING.holdNew);
   if(!confirmOpen && !popupOpen() && !typingNow() && !partway() && !holding && !fresh){ openArrival(e.key, true); return; }
-  if(listShown()){ renderLib(); if(hiliteRow(e.key)){ srSay("A new round from " + projNameOf(e) + ' is in the rounds list: "' + (e.title || "Untitled round") + '".'); return; } }
-  addNotice({ id: "new:" + e.key, text: "A new round from " + projNameOf(e) + ' is waiting in the rounds list: "' + (e.title || "Untitled round") + '".', label: "Open it", fn: function(){ openArrival(e.key); } });
+  if(listShown()){ renderLib(); if(hiliteRow(e.key)){ srSay("A new round from " + fromWho(e) + ' is in the rounds list: "' + (e.title || "Untitled round") + '".'); return; } }
+  addNotice({ id: "new:" + e.key, text: "A new round from " + fromWho(e) + ' is waiting in the rounds list: "' + (e.title || "Untitled round") + '".', label: "Open it", fn: function(){ openArrival(e.key); } });
 }
 /* The row of a round that just came in glows for a few seconds, and comes into view. Redraws keep the glow where it was. */
 var HILITE = {};
@@ -5569,7 +5669,7 @@ function openArrival(key, byItself){
   if(!e || !switchTo(key)) return;
   autoOpened = byItself ? key : null;
   if(libShown()) closeDrawer();
-  toast(true, "New round from " + projNameOf(e) + ': "' + (e.title || "Untitled round") + '".');
+  toast(true, "New round from " + fromWho(e) + ': "' + (e.title || "Untitled round") + '".');
   greetRound({ fresh: true });
 }
 /* A change to the round on screen that the wizard made by itself is said in a toast while the window is in use.
@@ -5906,8 +6006,9 @@ function saveIntoFolder(e, rec){
 }
 
 /* Relay channels. A relay (relay/server.mjs in the wizard's repository) holds a project folder on a server, so a
-   round an agent writes on another machine reaches this wizard on any device, phones included. Paired once with a
-   pairing code (dwz1.…, or a link ending in #pair=), the channel works exactly like a connected folder: its new
+   round an agent writes on another machine reaches this wizard on any device, phones included. The wizard makes a
+   private space on the relay (a channel), and its pairing code (dwz1.…, or a link ending in #pair=) pairs Claude and
+   every other device with it. From then on the space works exactly like a connected folder: its new
    rounds open by themselves and answers save back into the round's file as you go. Everything is encrypted here
    before it leaves (AES-256-GCM, keys derived from the channel's secret), so the relay never sees a file name, a
    round, an answer, or a key. The handle below gives the folder code the few calls it uses on a real folder. */
@@ -5948,25 +6049,77 @@ function rOpen(k, blob, aad){ blob = new Uint8Array(blob); return window.crypto.
 function rFid(k, name){ return window.crypto.subtle.sign("HMAC", k.name, R_TE.encode(name)).then(function(s){ return rB64(s).slice(0, 32); }); }
 function relayPath(desc, k){ return "relay://" + relayHost(desc) + "/" + k.cid; }
 function rErr(name, msg){ try{ return new DOMException(msg, name); }catch(e){ var x = new Error(msg); x.name = name; return x; } }
-function rFetch(desc, k, method, p, o){
+function rFetch(desc, k, method, p, o, again){
   o = o || {};
   var h = { Authorization: "Bearer " + k.token };
   for(var n in (o.headers || {})){ if(own(o.headers, n)) h[n] = o.headers[n]; }
   return fetch(desc.relay + "/v1/c/" + k.cid + p, { method: method, headers: h, body: o.body, cache: "no-store" }).then(function(res){
-    if(res.status === 401 || res.status === 403) throw new Error("The relay no longer accepts this channel's code.");
-    return res;
+    if(res.status === 401 || res.status === 403) throw new Error("The relay no longer accepts this space's code.");
+    if(res.status !== 404 || !p || again === false) return res;
+    /* A relay drops a space nobody wrote to for a month. The code still holds, so the space is made again, empty,
+       and the call goes on: a quiet month never undoes a pairing. */
+    return res.clone().json().then(function(j){ return !!j && j.error === "no such channel"; }, function(){ return false; }).then(function(dropped){
+      if(!dropped) return res;
+      return rFetch(desc, k, "PUT", "", {}, false).then(function(made){ return made.ok ? rFetch(desc, k, method, p, o, false) : res; });
+    });
   });
 }
 function relayDir(d){
   var desc = { relay: d.relay, secret: d.secret }, files = {}, names = {};
+  /* The last list the relay gave: every file's name and version. A file whose version in the list is the one this
+     page already holds is not asked for again, so a look at a quiet space is one request, and a relay that says how
+     often to ask (one that can't hold a request open) is asked no more often than that. */
+  var L = { seq: 0, all: null, by: {}, at: 0, pace: 0, busy: null, ask: {} };
   var K = function(){ return relayKeys(desc.secret); };
   var dir = { kind: "directory", name: relayHost(desc), relayDesc: desc };
+  function listNow(force){
+    if(L.busy) return L.busy;
+    var hidden = false;
+    try{ hidden = !!document.hidden; }catch(e){}
+    if(!force && L.all && Date.now() - L.at < L.pace * (hidden ? 3 : 1)) return Promise.resolve(L.all);
+    var p = K().then(function(k){
+      return rFetch(desc, k, "GET", "/files" + (L.all ? "?since=" + L.seq + "&brief=1" : "")).then(function(res){
+        if(!res.ok) throw new Error("The relay answered " + res.status + ".");
+        return res.json();
+      }).then(function(j){
+        L.pace = (typeof j.poll === "number" && j.poll > 0) ? Math.min(120, j.poll) * 1000 - 600 : 0;
+        if(j.same && L.all){ L.at = Date.now(); return L.all; }
+        return Promise.all((j.files || []).map(function(f){
+          var memo = f.id + ":" + f.meta;
+          var nm = own(names, memo) ? Promise.resolve(names[memo]) : rOpen(k, rUnb64(f.meta), "name:" + f.id).then(function(pt){ names[memo] = R_TD.decode(pt); return names[memo]; }, function(){ return null; });
+          return nm.then(function(n){ return n ? { name: n, id: f.id, ver: String(f.ver), mtime: f.mtime || 0, size: f.size || 0 } : null; });
+        })).then(function(a){
+          L.all = a.filter(function(x){ return !!x; });
+          L.by = {}; L.ask = {};
+          L.all.forEach(function(x){ L.by[x.name] = x; });
+          L.seq = typeof j.seq === "number" ? j.seq : 0;
+          L.at = Date.now();
+          return L.all;
+        });
+      });
+    });
+    L.busy = p;
+    var done = function(){ if(L.busy === p) L.busy = null; };
+    p.then(done, done);
+    return p;
+  }
+  function listed(name, x){
+    if(!L.all) return;
+    if(own(L.by, name)) L.all = L.all.filter(function(y){ return y.name !== name; });
+    delete L.by[name];
+    if(x){ L.by[name] = x; L.all = L.all.concat([x]); }
+  }
   function fileHandle(name){
     var fh = { kind: "file", name: name, fresh: false, ver: null };
     fh.getFile = function(){
       return K().then(function(k){
         return rFid(k, name).then(function(id){
           var c = own(files, name) ? files[name] : null;
+          /* The list is a moment old at most: what it says about this file needs no request of its own. A write
+             the relay turned down means the list is behind, so that file is asked for until the next list. */
+          var known = !!L.all && Date.now() - L.at < 30000 && !own(L.ask, name), li = (known && own(L.by, name)) ? L.by[name] : null;
+          if(known && c && c.id === id && li && li.ver === c.ver) return c;
+          if(known && !li && !c) return null;
           var hd = (c && c.id === id) ? { "If-None-Match": '"' + c.ver + '"' } : {};
           return rFetch(desc, k, "GET", "/f/" + id, { headers: hd }).then(function(res){
             if(res.status === 304 && c) return c;
@@ -5984,7 +6137,7 @@ function relayDir(d){
         if(!e){
           fh.ver = null;
           if(fh.fresh) return new File([], name, { lastModified: 0 });
-          throw rErr("NotFoundError", name + " is not in the relay channel.");
+          throw rErr("NotFoundError", name + " is not in the relay's space.");
         }
         fh.ver = e.ver;
         return new File([e.text], name, { lastModified: e.mtime, type: "application/json" });
@@ -6004,11 +6157,14 @@ function relayDir(d){
                   if(fh.ver) hd["If-Match"] = '"' + fh.ver + '"'; else hd["If-None-Match"] = "*";
                   return rFetch(desc, k, "PUT", "/f/" + id, { headers: hd, body: sealed[1] }).then(function(res){
                     /* Someone wrote the file since it was read: the folder code stands back and looks again. */
-                    if(res.status === 412) throw rErr("WizHold", "changed");
+                    if(res.status === 412){ L.ask[name] = true; throw rErr("WizHold", "changed"); }
+                    if(res.status === 413) throw new Error("This round is too large for the relay.");
+                    if(res.status === 507) throw new Error("The relay is full.");
                     if(!res.ok) throw new Error("The relay answered " + res.status + ".");
                     return res.json().then(function(j){
-                      files[name] = { id: id, ver: j.ver, mtime: j.mtime, text: text };
-                      fh.ver = j.ver; fh.fresh = false;
+                      files[name] = { id: id, ver: String(j.ver), mtime: j.mtime, text: text };
+                      fh.ver = String(j.ver); fh.fresh = false;
+                      listed(name, { name: name, id: id, ver: String(j.ver), mtime: j.mtime || 0, size: sealed[1].length });
                     });
                   });
                 });
@@ -6029,28 +6185,23 @@ function relayDir(d){
     });
   };
   dir.values = function(){
-    var list = K().then(function(k){
-      return rFetch(desc, k, "GET", "/files").then(function(res){
-        if(!res.ok) throw new Error("The relay answered " + res.status + ".");
-        return res.json();
-      }).then(function(j){
-        return Promise.all((j.files || []).map(function(f){
-          var memo = f.id + ":" + f.meta;
-          if(own(names, memo)) return names[memo];
-          return rOpen(k, rUnb64(f.meta), "name:" + f.id).then(function(pt){ names[memo] = R_TD.decode(pt); return names[memo]; }, function(){ return null; });
-        }));
-      }).then(function(ns){ return ns.filter(function(n){ return !!n; }).map(fileHandle); });
-    }), i = 0;
+    /* Each file comes with the stamp a read of it would give, so a scan passes by the ones it has already seen. */
+    var list = listNow().then(function(a){ return a.map(function(x){ var fh = fileHandle(x.name); fh.stamp = x.mtime + ":" + (x.size - 28); return fh; }); }), i = 0;
     var it = { next: function(){ return list.then(function(a){ return i < a.length ? { done: false, value: a[i++] } : { done: true, value: undefined }; }); } };
     if(typeof Symbol === "function" && Symbol.asyncIterator) it[Symbol.asyncIterator] = function(){ return it; };
     return it;
   };
+  /* Every file in the space by name, the ones that aren't rounds included. */
+  dir.relayList = function(force){ return (!force && L.all && Date.now() - L.at < 5000) ? Promise.resolve(L.all) : listNow(force); };
+  dir.relayRemove = function(name){
+    return K().then(function(k){ return rFid(k, name).then(function(id){ return rFetch(desc, k, "DELETE", "/f/" + id); }); }).then(function(){ delete files[name]; listed(name, null); });
+  };
   return dir;
 }
-/* Whether Claude listens for answers is kept in each relay channel, in a file named without .json so that no wizard
-   takes it for a round. Claude reads it before it waits (relay.mjs), and every paired device shows the same switch:
-   the latest change wins, whichever device made it. The relay drops a file nobody wrote for a while, so a switch that
-   is on is written again once a week. */
+/* Whether Claude listens for answers is kept in each relay's space, in a file named without .json so that no wizard
+   takes it for a round. Claude reads it before it waits (relay.mjs), and every paired device shows the same switch on
+   the relay's tile: the latest change wins, whichever device made it. The relay drops a file nobody wrote for a
+   while, so a switch that is on is written again once a week. */
 var LISTEN_FILE = "wizard-options", LISTEN = { busy: null, again: false, tell: false, timer: null };
 function relayRecs(){ return folderList().filter(isRelay); }
 function listenRead(rec){
@@ -6060,31 +6211,30 @@ function listenRead(rec){
         var p = null;
         try{ p = JSON.parse(t); }catch(e){}
         var good = !!(p && p.tool === "decision-wizard-options" && typeof p.listen === "boolean");
-        return { h: h, on: good && p.listen, at: good && typeof p.at === "number" ? p.at : 0, age: Date.now() - f.lastModified };
+        return { rec: rec, h: h, on: good && p.listen, at: good && typeof p.at === "number" ? p.at : 0, age: Date.now() - f.lastModified };
       });
     });
   });
 }
 function listenWrite(r){
   return r.h.createWritable().then(function(w){
-    return w.write(JSON.stringify({ tool: "decision-wizard-options", listen: SETTINGS.listen, at: SETTINGS.listenAt }) + "\n").then(function(){ return w.close(); });
+    return w.write(JSON.stringify({ tool: "decision-wizard-options", listen: !!r.rec.listen, at: r.rec.listenAt || 0 }) + "\n").then(function(){ return w.close(); });
   });
 }
 function listenSync(tell){
   if(tell) LISTEN.tell = true;
   if(LISTEN.busy){ LISTEN.again = true; return LISTEN.busy; }
   if(LISTEN.timer){ clearTimeout(LISTEN.timer); LISTEN.timer = null; }
-  var recs = relayRecs(), failed = false, moved = false;
+  var recs = relayRecs().filter(function(r){ return !r.off; }), failed = false, moved = false, took = false;
   if(!recs.length || !relaySupported()) return Promise.resolve();
   var miss = function(err){ if(err && err.name === "WizHold") moved = true; else failed = true; return null; };
   LISTEN.busy = Promise.all(recs.map(function(rec){ return listenRead(rec).then(null, miss); })).then(function(got){
     got = got.filter(Boolean);
-    got.forEach(function(r){ if(r.at > SETTINGS.listenAt){ SETTINGS.listen = r.on; SETTINGS.listenAt = r.at; } });
-    saveSettings();
-    return Promise.all(got.filter(function(r){ return r.at < SETTINGS.listenAt || (SETTINGS.listen && r.age > 7 * 86400000); }).map(function(r){ return listenWrite(r).then(null, miss); }));
+    got.forEach(function(r){ if(r.at > (r.rec.listenAt || 0)){ r.rec.listen = r.on; r.rec.listenAt = r.at; took = true; dirPut(r.rec); } });
+    return Promise.all(got.filter(function(r){ return r.at < (r.rec.listenAt || 0) || (r.rec.listen && r.age > 7 * 86400000); }).map(function(r){ return listenWrite(r).then(null, miss); }));
   }).then(null, miss).then(function(){
     LISTEN.busy = null;
-    renderOptions();
+    if(took){ tellPages("folders"); renderFolders(); }
     if(LISTEN.again || moved){ LISTEN.again = false; return listenSync(); }
     if(failed){
       if(LISTEN.tell) toast(false, "The relay can't be reached right now, so Claude doesn't know yet. The wizard keeps trying while it's open.");
@@ -6094,35 +6244,174 @@ function listenSync(tell){
   });
   return LISTEN.busy;
 }
-/* Pairing: a code checked with the relay, then kept with the folders, so every page and visit has the channel. */
-function connectRelay(code){
-  var desc = relayCode(code);
-  if(!desc){ toast(false, "That isn't a relay pairing code. A pairing code starts with dwz1."); return Promise.resolve(false); }
-  if(!relaySupported()){ toast(false, "This page can't encrypt here. Open the wizard over https to connect a relay."); return Promise.resolve(false); }
+function relayListen(key){
+  var rec = folderRec(key);
+  if(!isRelay(rec)) return;
+  rec.listen = !rec.listen;
+  rec.listenAt = Math.max(Date.now(), (rec.listenAt || 0) + 1);
+  dirPut(rec).then(function(){ tellPages("folders"); });
+  renderLib();
+  listenSync(true);
+}
+/* Off, a relay stays with the wizard but this device takes no part in it: no rounds arrive from it and nothing is
+   saved to it. The rounds already here stay and can be answered, and their answers go to the relay once it is on
+   again. Rounds sent meanwhile then arrive in the list as new, without taking the screen one after another. */
+function relayOnOff(key){
+  var rec = folderRec(key);
+  if(!isRelay(rec)) return;
+  rec.off = !rec.off;
+  if(rec.off){ rec.perm = "off"; stopWatch(rec.key); }
+  else { rec.perm = "granted"; rec.back = Date.now(); }
+  foldersChanged();
+  dirPut(rec).then(function(){
+    if(rec.off){ tellPages("folders"); return; }
+    grantDone(rec);
+    listenSync();
+  });
+}
+/* The devices paired with a relay's space. Each one keeps a small file about itself there, locked like every other
+   file, and writes it again once a week: the relay drops what nobody wrote for a month, so a device that stopped
+   using the space leaves the list by itself. Claude's computers write theirs from relay.mjs. */
+var DEV_PREFIX = "wizard-device-", DEVKEY = "decision-wizard-device-v1", DEV = {};
+function deviceId(){
+  var id = lsGet(DEVKEY);
+  if(!/^[A-Za-z0-9_-]{16}$/.test(id || "")){ id = rB64(window.crypto.getRandomValues(new Uint8Array(12))); lsSet(DEVKEY, id); }
+  return id;
+}
+function isApple(){
+  var u = navigator.userAgent || "";
+  return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+}
+function deviceLabel(){
+  var u = navigator.userAgent || "";
+  var b = /Edg\w*\//.test(u) ? "Edge" : /OPR\/|OPT\//.test(u) ? "Opera" : /SamsungBrowser/.test(u) ? "Samsung Internet" : /Maxthon|MxBrowser/.test(u) ? "Maxthon" : /Vivaldi/.test(u) ? "Vivaldi"
+        : /Firefox\/|FxiOS/.test(u) ? "Firefox" : /Chrome\/|CriOS/.test(u) ? "Chrome" : /Safari\//.test(u) ? "Safari" : "A browser";
+  var o = /Android/.test(u) ? "Android" : /iPhone|iPod/.test(u) ? "iPhone" : isApple() ? "iPad" : /Windows/.test(u) ? "Windows" : /CrOS/.test(u) ? "a Chromebook" : /Macintosh|Mac OS X/.test(u) ? "Mac" : /Linux/.test(u) ? "Linux" : "";
+  return b + (o ? " on " + o : "");
+}
+function deviceName(x){ return x.claude ? "Claude on " + x.name : x.name; }
+function devicesOf(rec){ return (rec && own(DEV, rec.key)) ? DEV[rec.key].list : []; }
+function deviceWrite(rec, name){
+  return rec.handle.getFileHandle(name, { create: true }).then(function(h){
+    return h.createWritable().then(function(w){
+      return w.write(JSON.stringify({ tool: "decision-wizard-device", kind: "wizard", name: deviceLabel(), at: Date.now() }) + "\n").then(function(){ return w.close(); });
+    });
+  });
+}
+function deviceSync(rec, force){
+  if(!isRelay(rec) || rec.perm !== "granted" || !relaySupported()) return Promise.resolve([]);
+  var d = own(DEV, rec.key) ? DEV[rec.key] : (DEV[rec.key] = { list: [], known: false, busy: null });
+  if(d.busy) return d.busy;
+  var mine = DEV_PREFIX + deviceId();
+  var p = rec.handle.relayList(force === true).then(function(all){
+    var devs = all.filter(function(f){ return f.name.indexOf(DEV_PREFIX) === 0; }), me = null;
+    devs.forEach(function(f){ if(f.name === mine) me = f; });
+    var put = (!me || Date.now() - me.mtime > 7 * 86400000) ? deviceWrite(rec, mine).then(null, function(){}) : Promise.resolve();
+    return put.then(function(){
+      return Promise.all(devs.filter(function(f){ return f.name !== mine; }).map(function(f){
+        return rec.handle.getFileHandle(f.name).then(function(h){ return h.getFile(); }).then(function(x){ return x.text(); }).then(function(t){
+          var q = null;
+          try{ q = JSON.parse(t); }catch(e){}
+          if(!q || q.tool !== "decision-wizard-device" || typeof q.name !== "string") return null;
+          var nm = q.name.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60);
+          return nm ? { id: f.name, claude: q.kind === "claude", name: nm } : null;
+        }, function(){ return null; });
+      }));
+    });
+  }).then(function(list){
+    list = list.filter(Boolean).sort(function(a, b){ return a.claude === b.claude ? (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) : (a.claude ? -1 : 1); });
+    var had = {};
+    d.list.forEach(function(x){ had[x.id] = true; });
+    var joined = list.filter(function(x){ return !had[x.id]; }), moved = joined.length > 0 || list.length !== d.list.length;
+    d.list = list;
+    /* A device that joins while the wizard is open is said once, by the page that watches. The setup says its own. */
+    if(d.known && IS_WATCHER && RS.rec !== rec) joined.forEach(function(x){ toast(true, deviceName(x) + " joined " + recName(rec) + "."); });
+    d.known = true;
+    if(moved && libShown() && PAGE === "conn" && TILE === rec.key) renderLib();
+    return list;
+  });
+  d.busy = p;
+  var done = function(){ if(d.busy === p) d.busy = null; };
+  p.then(done, done);
+  return p.then(null, function(){ return d.list; });
+}
+/* Pairing. The space is checked with the relay, then kept with the folders, so every page and visit has it. */
+function relayCodeOf(desc){ return "dwz1." + rB64(R_TE.encode(desc.relay)) + "." + desc.secret; }
+function relayJoin(desc, o){
+  o = o || {};
+  if(!relaySupported()) return Promise.reject(new Error("this page can't encrypt here. Open the wizard over https"));
   return relayKeys(desc.secret).then(function(k){
     return rFetch(desc, k, "PUT", "").then(function(res){
+      if(res.status === 507 || res.status === 429) throw new Error("the relay has no room for another space");
       if(!res.ok) throw new Error("the relay answered " + res.status);
-      var p = relayPath(desc, k), key = folderKey(p);
-      if(folderRec(key)){ toast(true, "This wizard is already connected to that relay channel."); return true; }
-      var rec = { key: key, keys: [key], path: p, project: "Relay at " + relayHost(desc), handle: relayDir(desc), seen: {}, addedAt: Date.now(), perm: "granted" };
+      var p = relayPath(desc, k), key = folderKey(p), was = folderRec(key);
+      if(was) return { rec: was, had: true };
+      var rec = { key: key, keys: [key], path: p, project: "Relay at " + relayHost(desc), name: cleanStr(o.name).replace(/\s+/g, " ").slice(0, 60), handle: relayDir(desc), seen: {}, addedAt: Date.now(), perm: "granted", listen: false, listenAt: 0 };
       return dirPut(rec).then(function(){
         stopWatch(key); FOLDERS[key] = rec; ALIAS[key] = key;
         grantDone(rec);
         listenSync();
-        toast(true, "Connected to the relay at " + relayHost(desc) + ". Rounds sent there open here by themselves, and your answers save back as you go.");
-        return true;
+        deviceSync(rec, true);
+        return { rec: rec, had: false };
       });
     });
-  }).then(null, function(err){ toast(false, "Could not connect to the relay at " + relayHost(desc) + ": " + ((err && err.message) || "it can't be reached") + "."); return false; });
+  });
 }
-/* A pairing link: the wizard's address with #pair= and the code. The code leaves the address bar right away. */
+function relayWhy(err){ return (err && err.message && !(err instanceof TypeError)) ? err.message : "it can't be reached"; }
+function connectRelay(code, o){
+  var desc = relayCode(code);
+  if(!desc){ toast(false, "That isn't a relay pairing code. A pairing code starts with dwz1."); return Promise.resolve(false); }
+  return relayJoin(desc, o).then(function(r){
+    if(r.had) toast(true, "This wizard is already connected to " + recName(r.rec) + ".");
+    else {
+      toast(true, "Connected to " + recName(r.rec) + ". Rounds sent there open here by themselves, and your answers save back as you go.");
+      if(o && o.link) installOffer();
+    }
+    return true;
+  }, function(err){ toast(false, "Could not connect to the relay at " + relayHost(desc) + ": " + relayWhy(err) + "."); return false; });
+}
+/* A relay's address as typed or carried by a link: https unless it says otherwise, and no slash at its end. */
+function relayAddr(v){
+  v = cleanStr(v).replace(/\s+/g, "");
+  if(!v) return "";
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = (/^(localhost|127\.0\.0\.1)([:\/]|$)/.test(v) ? "http://" : "https://") + v;
+  try{
+    var u = new URL(v);
+    if(u.protocol !== "https:" && u.protocol !== "http:") return "";
+    return (u.origin + u.pathname).replace(/\/+$/, "");
+  }catch(e){ return ""; }
+}
+/* Two links lead here. A pairing link, the wizard's address with #pair= and a space's code (and &name= with the
+   name it goes by), joins this wizard to that space: the code leaves the address bar right away. An invite, #relay=
+   and a relay's address, opens the setup with that relay filled in, and the wizard keeps it for later setups. */
+var RHINT = "decision-wizard-relay-hint";
 function relayFromAddress(){
-  var m = /#(?:.*&)?pair=([A-Za-z0-9_.-]+)/.exec(String(location.hash || ""));
-  if(!m) return;
+  var hash = String(location.hash || "");
+  var m = /#(?:.*&)?pair=([A-Za-z0-9_.-]+)/.exec(hash), r = /#(?:.*&)?relay=([^&]+)/.exec(hash), nm = /[#&]name=([^&]*)/.exec(hash);
+  if(!m && !r) return;
   try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
-  var desc = relayCode(m[1]);
-  if(!desc){ toast(false, "That pairing link is incomplete. Copy the whole link again."); return; }
-  confirmBox({ title: "Connect this wizard to a relay?", message: "Rounds sent to this channel on " + relayHost(desc) + " will open here by themselves, and your answers will save back to it, encrypted on this device. Connect only a code you made yourself.", ok: "Connect", cancel: "Not now", calm: true }).then(function(yes){ if(yes) connectRelay(m[1]); });
+  if(m){
+    var desc = relayCode(m[1]), name = "";
+    try{ name = nm ? cleanStr(decodeURIComponent(nm[1])).replace(/\s+/g, " ").slice(0, 60) : ""; }catch(e){}
+    if(!desc){ toast(false, "That pairing link is incomplete. Copy the whole link again."); return; }
+    confirmBox({ title: "Connect this wizard to a relay?", message: "Rounds sent to " + (name ? "\u201c" + name + "\u201d" : "this space") + " on " + relayHost(desc) + " will open here by themselves, and your answers will save back to it, encrypted on this device. Connect only a link you made yourself.", ok: "Connect", cancel: "Not now", calm: true }).then(function(yes){ if(yes) connectRelay(m[1], { name: name, link: true }); });
+    return;
+  }
+  var addr = "";
+  try{ addr = relayAddr(decodeURIComponent(r[1])); }catch(e){}
+  if(!addr){ toast(false, "That link's relay address is incomplete. Ask for the link again."); return; }
+  lsSet(RHINT, addr);
+  if(relaySupported() && !confirmOpen && !popupOpen()) relaySetupOpen();
+}
+/* Right after a phone or tablet pairs, one line offers to keep the wizard on its Home Screen. It is said once. */
+var INSTKEY = "decision-wizard-install-offered";
+function installOffer(again){
+  var touch = false;
+  try{ touch = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); }catch(e){}
+  if(!touch || standalone() || !hosted()) return;
+  if(!again){ if(lsGet(INSTKEY)) return; lsSet(INSTKEY, "1"); }
+  if(installPrompt) addNotice({ id: "install", text: "Keep the wizard one tap away, on your Home Screen.", label: "Install", fn: installApp });
+  else addNotice({ id: "install", text: isApple() ? "Keep the wizard one tap away: tap Share, then Add to Home Screen." : "Keep the wizard one tap away: open the browser's menu, then Add to Home screen." });
 }
 
 /* QR code: byte mode, error correction M, versions 1 to 40, after Project Nayuki's QR Code generator (MIT).
@@ -6263,19 +6552,55 @@ function qrMatrix(text){
   apply(best); format(best);
   return mod;
 }
-/* A paired desktop shows a channel's pairing link as a QR code, so a phone joins by scanning it with its camera. */
-function relayLink(desc){ return desc.relay + "/#pair=dwz1." + rB64(R_TE.encode(desc.relay)) + "." + desc.secret; }
+/* A link to the wizard has to lead to a wizard that is there: this very page when another device can open it, else
+   the wizard the relay hands out, else the public one. A relay says in /healthz whether it hands one out; an older
+   relay doesn't say, and was only ever paired through its own address. */
+var PUBLIC_WIZARD = "https://abdurrahmankh.github.io/decision-wizard/", RWIZ = {};
+function wizHere(){ return (location.protocol === "https:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) ? location.origin + location.pathname : ""; }
+function wizNote(relay, health){ RWIZ[relay] = (health && health.wizard === false) ? PUBLIC_WIZARD : relay + "/"; }
+function wizHome(desc){
+  var here = wizHere();
+  if(here) return Promise.resolve(here);
+  if(own(RWIZ, desc.relay)) return Promise.resolve(RWIZ[desc.relay]);
+  return fetch(desc.relay + "/healthz", { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ wizNote(desc.relay, j); return RWIZ[desc.relay]; }, function(){ return PUBLIC_WIZARD; });
+}
+/* The pairing link of a relay's space, for another device's browser, with the name the space goes by here. */
+function relayLink(base, rec){ return base + "#pair=" + relayCodeOf(rec.handle.relayDesc) + (rec.name ? "&name=" + encodeURIComponent(rec.name) : ""); }
+function relayLine(rec){ return "Join my Decision Wizard relay: " + relayCodeOf(rec.handle.relayDesc); }
 function qrSVG(text){
   var m = qrMatrix(text), q = 4, n = m.length + q * 2, d = "";
   for(var y = 0; y < m.length; y++) for(var x = 0; x < m.length; x++){ if(m[y][x]) d += "M" + (x + q) + " " + (y + q) + "h1v1h-1z"; }
   return '<svg class="relqr" viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges" role="img" aria-label="QR code with the pairing link"><rect width="' + n + '" height="' + n + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
 }
-function relayQrOpen(k){
+/* One line to copy, shown on one row however long it is: a pairing link, or the line Claude Code is given. */
+function copyLineHTML(text, label){
+  return '<div class="rline"><span dir="ltr">' + esc(text) + '</span><button type="button" class="cpcopy" data-action="path-copy" title="' + label + '" aria-label="' + label + '"><span class="cpc">' + ico(RICO.copy, 15) + '</span><span class="cpk">' + ico(RICO.ok, 15, 2.6) + '</span></button></div>';
+}
+/* Add a device, from a relay's tile: the QR and the link for a browser, and the line for Claude Code. */
+function relayAddOpen(k){
   var rec = folderRec(k);
   if(!isRelay(rec)) return;
-  var desc = rec.handle.relayDesc, svg;
-  try{ svg = qrSVG(relayLink(desc)); }catch(e){ toast(false, "The pairing link is too long for a QR code."); return; }
-  popOpen("narrow", LINK_ICO, "Pair another device", '<div class="relqrbox">' + svg + '<p>Scan this with the phone or tablet\'s camera. It opens the wizard from ' + esc(relayHost(desc)) + ' and asks to connect, and from then on this channel\'s rounds open there too.</p><p class="ostnote">The code reads and answers every round in this channel: show it only to your own devices.</p></div>', ".mclose");
+  wizHome(rec.handle.relayDesc).then(function(base){
+    if(folderRec(k) !== rec) return;
+    var link = relayLink(base, rec), svg = "";
+    try{ svg = qrSVG(link); }catch(e){}
+    popOpen("narrow radd", LINK_ICO, "Add a device", '<div class="relqrbox">' + svg + '<p>A phone or tablet: scan this with its camera. Another computer: open the link in its browser.</p></div>'
+      + copyLineHTML(link, "Copy the link")
+      + '<p class="radd2">Claude Code on another computer: paste it this line.</p>' + copyLineHTML(relayLine(rec), "Copy the line")
+      + '<p class="ostnote">The code and the link open every round in ' + esc(recName(rec)) + ': give them only to your own devices.</p>', ".mclose");
+    deviceSync(rec, true);
+  });
+}
+/* Invite someone to the relay itself: a link to the wizard that carries the relay's address. Their wizard makes a
+   space of their own there, so nobody hosts a second relay and nobody sees another's rounds. */
+function relayInviteOpen(k){
+  var rec = folderRec(k);
+  if(!isRelay(rec)) return;
+  wizHome(rec.handle.relayDesc).then(function(base){
+    if(folderRec(k) !== rec) return;
+    popOpen("narrow radd", LINK_ICO, "Invite someone", '<p>Send them this link. Their wizard opens with your relay filled in and makes a space of their own on it, so they never host one and never type an address. They can\'t see your rounds, and you can\'t see theirs.</p>'
+      + copyLineHTML(base + "#relay=" + rec.handle.relayDesc.relay, "Copy the link"), ".cpcopy");
+  });
 }
 
 /* Connecting. A page can't open a folder from a written path, so the first round from a project asks you to pick
@@ -6525,6 +6850,9 @@ function forgetFolder(k){
   var rl = isRelay(rec);
   confirmBox({ title: rl ? "Forget this relay?" : "Forget this folder?", message: "The wizard stops saving into " + recName(rec) + (rl ? "" : "'s folder") + " and stops opening its new rounds. The rounds in this browser stay, and so do the " + (rl ? "relay's" : "folder's files") + ".", ok: "Forget", answers: 0 }).then(function(yes){
     if(!yes) return;
+    /* This browser leaves the list of what is paired with the relay's space. */
+    if(rl && rec.perm === "granted") rec.handle.relayRemove(DEV_PREFIX + deviceId()).then(null, function(){});
+    delete DEV[rec.key];
     stopWatch(rec.key);
     delete FOLDERS[rec.key];
     if(TILE === rec.key) TILE = null;
@@ -6564,6 +6892,9 @@ function fmtSaved(ms){
 /* A round goes by its project, what it is about, and its folder by the folder's own name. The two differ when one
    folder holds several projects' rounds, as a city's folder does, so the folder is named second, after the project. */
 function projNameOf(e){ return (e && (ensurePname(e) || e.project)) || "this project"; }
+/* The computer a round was sent from, for a round that came through a relay. Rounds from a folder have none to show. */
+function roundDevice(e){ return (e && e.from && /^relay:\/\//.test(e.folder || "")) ? e.from : ""; }
+function fromWho(e){ var d = roundDevice(e); return projNameOf(e) + (d ? " on " + d : ""); }
 function foldNameOf(e){
   var r = e && /^relay:\/\/([^\/]+)\//.exec(e.folder || "");
   var own = recOfEntry(e);
@@ -6606,6 +6937,7 @@ function projStateOf(e, name, rec, sv){
     if(e.fsaved && e.fsig) return { name: name, text: "Saved " + fmtSaved(e.fsaved), ok: true, saved: true };
     return { name: name, text: "Saves as you answer", ok: true };
   }
+  if(rec && rec.perm === "off") return { name: name, text: "Relay is off", off: true };
   if(isRelay(rec)) return { name: name, text: "Relay out of reach", bad: true };
   if(rec && rec.perm !== "gone") return { name: name, act: "allow", label: "Allow saving" };
   if(fsSupported()) return { name: name, act: "pick", label: "Connect folder" };
@@ -6618,6 +6950,7 @@ function projectChipHTML(){
   var where = e.folder ? e.folder + (e.file ? sep + e.file : "") : (ps.path || "");
   var h = '<span class="pchip' + (ps.ok ? " ok" : "") + (ps.bad ? " bad" : "") + (ps.wait ? " wait" : "") + '" id="pchip" title="' + esc(where) + '">' + ICO.folder + '<b ' + dirA(ps.name) + '>' + esc(ps.name) + '</b>';
   if(ps.fold) h += '<span class="pfold" ' + dirA(ps.fold) + '>in ' + esc(ps.fold) + '</span>';
+  if(roundDevice(e)) h += '<span class="pfold pdev" ' + dirA(roundDevice(e)) + '>from ' + esc(roundDevice(e)) + '</span>';
   if(ps.text) h += '<span class="pst">' + esc(ps.text) + '</span>';
   if(ps.act) h += '<button type="button" class="pact" data-action="project-act" data-v="' + ps.act + '">' + esc(ps.label) + '</button>';
   return h + '</span>';
@@ -6632,6 +6965,7 @@ function sumProjHTML(){
   else if(ps.ok) t = "Your answers save into " + fp + " as you answer.";
   else if(ps.wait) t = "A changed version of this round is waiting in " + fp + ". Your answers stay in this browser until you review it.";
   else if(ps.bad) t = "The last save into " + fp + " didn't go through.";
+  else if(ps.off) t = "This round's relay is off on this device, so your answers stay in this browser. Turn it on under Connections, in Rounds, and they save there.";
   else if(ps.text) t = "Saving your answers into " + fp + ".";
   else if(ps.act === "allow") t = "This round is from " + nm + ". The browser wants your OK again before the wizard saves your answers into its folder" + (ps.fold ? ', <b ' + dirA(ps.fold) + '>' + esc(ps.fold) + '</b>' : "") + ".";
   else if(ps.act === "pick") t = "This round is from " + nm + ". Connect its folder" + (ps.fold ? ', <b ' + dirA(ps.fold) + '>' + esc(ps.fold) + '</b>,' : "") + " to save your answers into it, or copy them below.";
@@ -7004,7 +7338,7 @@ function setupFolders(){
   window.addEventListener("pagehide", flushSaves);
   return loadFolders().then(function(){
     projectUI();
-    folderList().forEach(function(rec){ if(rec.perm !== "granted") okNotice(rec); });
+    folderList().forEach(function(rec){ if(rec.perm !== "granted" && rec.perm !== "off") okNotice(rec); });
     /* A changed version that was waiting for a look still is. */
     LIB.rounds.forEach(function(x){ if(x.update && holdRec(x)) updNotice(x); });
     /* Rounds that arrived in another wizard page, or before this one closed, and were never opened. */
@@ -7017,7 +7351,7 @@ function setupFolders(){
         Promise.resolve(navigator.locks.request("decision-wizard-watch", function(){ becomeWatcher(); return new Promise(function(){}); })).then(null, solo);
       } else { solo(); }
     }catch(e){ solo(); }
-  }).then(function(){ listenSync(); relayFromAddress(); sentGo(); }, sentGo);
+  }).then(function(){ listenSync(); relayFromAddress(); window.addEventListener("hashchange", relayFromAddress); sentGo(); }, sentGo);
 }
 
 /* A round sent to open, in one of two links another app opens, such as Nullovation City's Wizard it.
@@ -7206,7 +7540,7 @@ function libRowHTML(e, from, away){
   var pn = ensurePname(e) || "Other rounds", bs = e.kind === "brainstorm", what = a + " of " + t + (bs ? " cards seen" : " answered");
   var kind = bs ? (e.bsround ? "Brainstorm, round " + e.bsround : "Older brainstorm") : "";
   var h = '<div class="lrow' + (isCur ? " cur" : "") + '" role="listitem">';
-  h += '<button type="button" class="lopen" data-action="lib-open" data-key="' + esc(e.key) + '"' + (isCur ? ' aria-current="true"' : "") + (e.tagline ? ' title="' + esc(e.tagline) + '"' : "") + '>';
+  h += '<button type="button" class="lopen" data-action="lib-open" data-key="' + esc(e.key) + '"' + (isCur ? ' aria-current="true"' : "") + ((e.tagline || roundDevice(e)) ? ' title="' + esc([e.tagline, roundDevice(e) ? "Sent from " + roundDevice(e) : ""].filter(Boolean).join("\n")) + '"' : "") + '>';
   h += '<span class="ltitle">' + (bs ? '<span class="lbs" role="img" aria-label="' + esc(kind) + '" title="' + esc(kind) + '">' + BS_MARK + '</span>' : "") + '<span class="ltt" ' + dirA(title) + '>' + esc(title) + '</span></span>';
   h += '<span class="lmeta">' + (e.unseen && !away ? '<span class="lnew">New</span>' : "");
   h += '<span class="lcnt" title="' + esc(what) + '">' + pieSVG(a, t) + '<span aria-hidden="true">' + a + "/" + t + '</span><span class="srx">' + esc(what) + '</span></span>';
@@ -7256,7 +7590,10 @@ var RICO = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
-  ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>'
+  ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  term: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7.5 9.5 3 2.5-3 2.5M12.5 15h4"/>',
+  win: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>'
 };
 function pageSet(k){
   var was = PAGE;
@@ -7275,7 +7612,8 @@ function backupHTML(){
     + '<div class="rpb"><button type="button" class="btn" data-action="backup-all">Back up all rounds</button><button type="button" class="btn sec" data-action="pick-file">Restore</button></div>';
 }
 /* Connections: every folder and relay is a tile with its name, and one that needs you says so. A click opens it in
-   place, under its own row, with its name, whether its new rounds open by themselves, where it is, and Forget. */
+   place, under its own row, with its name, whether its new rounds open by themselves, where it is, and Forget. A
+   relay's tile also turns it off on this device, says whether Claude listens, lists what is paired, and adds a device. */
 function connHTML(){
   var list = folderList(), at = -1;
   var h = pageHead("Connections", '<button type="button" class="rgo" data-action="connect-open" aria-haspopup="dialog">' + ico(RICO.plus, 16, 2.4) + 'Connect</button>');
@@ -7286,28 +7624,48 @@ function connHTML(){
   list.forEach(function(rec, i){
     var name = recName(rec), rl = isRelay(rec);
     h += '<button type="button" class="rtile' + (i === at ? (i % 2 ? " sel r" : " sel l") : "") + '" data-action="tile" data-key="' + esc(rec.key) + '" aria-expanded="' + (i === at) + '"' + (i === at ? ' aria-controls="rdet"' : "") + '><span class="rti' + (rl ? " relay" : "") + '">' + ico(rl ? RICO.relay : RICO.folder, 21) + '</span>';
-    if(rec.perm !== "granted") h += '<span class="rtw"><span class="rneed"></span>' + (rl && rec.perm === "gone" ? "Offline" : "Needs you") + '</span>';
+    if(rec.perm === "off") h += '<span class="rtw off">Off</span>';
+    else if(rec.perm !== "granted") h += '<span class="rtw"><span class="rneed"></span>' + (rl && rec.perm === "gone" ? "Offline" : "Needs you") + '</span>';
     h += '<b ' + dirA(name) + '>' + esc(name) + '</b></button>';
     if(i === after) h += tileHTML(list[at], at % 2 ? "r" : "l");
   });
   return h + '</div>';
 }
 function tileHTML(rec, side){
-  var key = ' data-key="' + esc(rec.key) + '"', rl = isRelay(rec), ok = rec.perm === "granted";
+  var key = ' data-key="' + esc(rec.key) + '"', rl = isRelay(rec), ok = rec.perm === "granted", off = rec.perm === "off";
   var h = '<div class="rdet ' + side + '" id="rdet" role="group" aria-label="' + esc(recName(rec)) + '">';
-  if(!ok) h += '<p class="rneedp">' + folderNoteHTML(rec) + '</p>';
+  if(!ok && !off) h += '<p class="rneedp">' + folderNoteHTML(rec) + '</p>';
   h += '<label class="rset"><span>Name</span><input type="text" id="recname"' + key + ' maxlength="60" autocomplete="off" spellcheck="false" value="' + esc(recName(rec)) + '"></label>';
-  h += '<div class="rset"><span id="rautolab">New rounds open by themselves</span><button type="button" class="oswitch" role="switch" data-action="folder-auto"' + key + ' aria-checked="' + (rec.auto !== false) + '" aria-labelledby="rautolab"></button></div>';
+  if(rl) h += '<div class="rset"><span id="ronlab">Use it on this device</span><button type="button" class="oswitch" role="switch" data-action="relay-onoff"' + key + ' aria-checked="' + !off + '" aria-labelledby="ronlab"></button></div>';
+  if(off) h += '<p class="roff">While it\'s off, this device doesn\'t see the rounds sent here. The rounds you already have stay, and their answers save once it\'s on again.</p>';
+  else {
+    h += '<div class="rset"><span id="rautolab">New rounds open by themselves</span><button type="button" class="oswitch" role="switch" data-action="folder-auto"' + key + ' aria-checked="' + (rec.auto !== false) + '" aria-labelledby="rautolab"></button></div>';
+    if(rl){
+      h += '<div class="rset two"><span id="rlistenlab">Claude listens for my answers<small>On, Claude carries on by itself when you finish a round.</small></span><button type="button" class="oswitch" role="switch" data-action="relay-listen"' + key + ' aria-checked="' + !!rec.listen + '" aria-labelledby="rlistenlab"></button></div>';
+      h += pairedHTML(rec);
+    }
+  }
   h += '<div class="rpath"><span dir="ltr">' + esc(rl ? rec.handle.relayDesc.relay : rec.path) + '</span><button type="button" class="cpcopy" data-action="path-copy" title="' + (rl ? "Copy the address" : "Copy the path") + '" aria-label="' + (rl ? "Copy the address" : "Copy the path") + '"><span class="cpc">' + ico(RICO.copy, 15) + '</span><span class="cpk">' + ico(RICO.ok, 15, 2.6) + '</span></button></div>';
-  h += '<div class="racts">' + (!ok && rec.perm !== "gone" ? '<button type="button" class="btn" data-action="folder-allow"' + key + '>Allow</button>' : "");
-  if(rl && relaySupported()) h += '<button type="button" class="btn sec" data-action="relay-qr"' + key + '>Show QR</button>';
+  h += '<div class="racts">' + (!ok && !off && rec.perm !== "gone" ? '<button type="button" class="btn" data-action="folder-allow"' + key + '>Allow</button>' : "");
+  if(rl && !off && relaySupported()) h += '<button type="button" class="btn sec" data-action="relay-add"' + key + ' aria-haspopup="dialog">Add a device</button><button type="button" class="btn sec" data-action="relay-invite"' + key + ' aria-haspopup="dialog">Invite someone</button>';
   return h + '<button type="button" class="btn sec bad" data-action="folder-forget"' + key + '>Forget</button></div></div>';
+}
+/* What is paired with a relay's space: Claude's computers first, then this browser, then the other devices. */
+function pairedHTML(rec){
+  var list = devicesOf(rec), tick = ico(RICO.ok, 14, 2.8), h = '<div class="rpair"><h4 id="rpairh">Paired</h4><ul aria-labelledby="rpairh">';
+  var claude = list.filter(function(x){ return x.claude; });
+  if(!claude.length) h += '<li class="none">Claude hasn\'t joined yet</li>';
+  claude.forEach(function(x){ h += '<li>' + tick + '<span ' + dirA(x.name) + '>' + esc(deviceName(x)) + '</span></li>'; });
+  h += '<li>' + tick + '<span>This browser</span></li>';
+  list.forEach(function(x){ if(!x.claude) h += '<li>' + tick + '<span>' + esc(x.name) + '</span></li>'; });
+  return h + '</ul></div>';
 }
 function tileToggle(key){
   TILE = TILE === key ? null : key;
   renderLib();
   var d = TILE && document.getElementById("rdet");
   if(d) d.scrollIntoView({ block: "nearest" });
+  if(TILE) deviceSync(folderRec(TILE), true);
 }
 /* Opens a folder's tile, on its Allow when the browser wants an OK. */
 function foldersOpen(key){
@@ -7358,11 +7716,11 @@ function pageRender(){
   ls.hidden = !!h;
   pg.hidden = !h;
   [["fldbtn", "conn"], ["bkbtn", "backup"]].forEach(function(x){ var b = document.getElementById(x[0]); if(b) b.setAttribute("aria-pressed", PAGE === x[1] ? "true" : "false"); });
-  var bad = folderList().filter(function(r){ return r.perm !== "granted"; }), dot = document.getElementById("rconndot");
+  var bad = folderList().filter(function(r){ return r.perm !== "granted" && r.perm !== "off"; }), dot = document.getElementById("rconndot");
   if(dot){ dot.hidden = !bad.length; dot.title = bad.length ? (bad.every(function(r){ return isRelay(r) && r.perm === "gone"; }) ? "A relay can't be reached" : "A connection needs you") : ""; dot.setAttribute("aria-label", dot.title); }
 }
-/* Connect, in one popup: a folder on this computer, or a relay by its pairing code. Projects whose rounds name a folder
-   the wizard doesn't have yet wait under them. */
+/* Connect, in one popup: a folder on this computer, or a relay, which opens its own setup in the same popup. Projects
+   whose rounds name a folder the wizard doesn't have yet wait under them. */
 function connectOpen(){
   var fs = fsSupported(), rs = relaySupported(), V = libView(), wait = "", n = 0;
   V.order.forEach(function(k){
@@ -7371,18 +7729,167 @@ function connectOpen(){
     n++;
     wait += '<button type="button" data-action="proj-connect" data-key="' + esc(ck) + '"><i class="pdot" style="background:' + pcolor(G.k) + '" aria-hidden="true"></i><span ' + dirA(label) + '>' + esc(label) + '</span></button>';
   });
+  relaySetupStop();
   popOpen("cdlg", LINK_ICO, "Connect", '<div class="cways">'
     + '<button type="button" class="cway" data-action="folder-open"' + (fs ? "" : " disabled") + '><span class="rti">' + ico(RICO.folder, 21) + '</span><b>A folder</b><small>' + (fs ? "Claude Code is on this computer. Pick the project's wizard-rounds folder." : "This browser can't open folders. Chrome and Edge on a computer can.") + '</small></button>'
-    + '<button type="button" class="cway" id="relayway" data-action="relay-connect" aria-expanded="false" aria-controls="relayform"' + (rs ? "" : " disabled") + '><span class="rti relay">' + ico(RICO.relay, 21) + '</span><b>A relay</b><small>' + (rs ? "Claude is on another machine, or you want to answer on your phone." : "This page can't encrypt here. Open the wizard over https.") + '</small></button></div>'
-    + '<div class="ccode" id="relayform" hidden><input type="text" id="relcode" autocomplete="off" spellcheck="false" placeholder="Paste the pairing code, it starts with dwz1." aria-label="Pairing code"><button type="button" class="btn" data-action="relay-go">Connect</button></div>'
+    + '<button type="button" class="cway" id="relayway" data-action="relay-connect"' + (rs ? "" : " disabled") + '><span class="rti relay">' + ico(RICO.relay, 21) + '</span><b>A relay</b><small>' + (rs ? "Claude is on another machine, or you want to answer on your phone." : "This page can't encrypt here. Open the wizard over https.") + '</small></button></div>'
     + (wait ? '<div class="cwait">' + (n === 1 ? "This project's rounds name" : "These projects' rounds name") + ' a folder you haven\'t connected:<div>' + wait + '</div></div>' : ""), ".cway:not(:disabled)");
 }
-function relayAsk(){
-  var f = document.getElementById("relayform"), w = document.getElementById("relayway");
-  if(!f || !w) return;
-  f.hidden = false;
-  w.setAttribute("aria-expanded", "true");
-  focusQuiet("#relcode");
+/* A relay's setup, three steps in the Connect popup, each with one picture, two lines and one button.
+   1. Your relay: its address. The wizard makes a private space on it, with a code nobody else has.
+   2. Claude: one line to paste to Claude Code, which carries the code. The step ticks by itself when Claude joins.
+   3. Your other devices: a QR for a phone or tablet and a link for another computer. It ticks when one joins.
+   A relay's address can come filled in, from an invite link. With no relay yet, one button deploys one. */
+var DEPLOY_URL = "https://deploy.workers.cloudflare.com/?url=https://github.com/AbdurrahmanKh/Decision-wizard/tree/main/relay/cloudflare";
+var RELAY_DOCS = "https://github.com/AbdurrahmanKh/Decision-wizard/tree/main/relay#readme";
+var RS = { step: 0, rec: null, addr: "", name: "", hint: false, code: false, err: "", busy: false, dep: false, timer: null, base: "" };
+function relaySetupStop(){
+  if(RS.timer) clearInterval(RS.timer);
+  RS.timer = null; RS.rec = null; RS.step = 0;
+}
+function relaySetupOpen(){
+  var hint = lsGet(RHINT) || "";
+  relaySetupStop();
+  RS = { step: 1, rec: null, addr: hint, name: "", hint: !!hint, code: false, err: "", busy: false, dep: false, timer: null, base: "" };
+  popOpen("cdlg rsdlg", LINK_ICO, "Connect a relay", rsHTML(), "#rsaddr");
+  rsHead();
+}
+/* Back, in the popup's head: from the first step to the two ways to connect, from the last step to Claude's. */
+function rsHead(){
+  var t = document.getElementById("mtitle"), b = t && t.querySelector(".rsbk"), show = RS.step === 1 || RS.step === 3;
+  if(!t) return;
+  if(!b){
+    t.insertAdjacentHTML("afterbegin", '<button type="button" class="rib rsbk" data-action="rs-back" title="Back" aria-label="Back">' + ico(RICO.back, 18, 2.2) + '</button>');
+    b = t.querySelector(".rsbk");
+  }
+  b.hidden = !show;
+}
+function rsDraw(focus){
+  var b = document.getElementById("mbody");
+  if(!b || !RS.step || !popupOpen()) return;
+  b.innerHTML = rsHTML();
+  RS.sig = RS.step > 1 ? rsStatHTML() + rsPicHTML() : "";
+  rsHead();
+  if(focus) focusQuiet(b.querySelector(focus));
+}
+function rsJoined(claude){ return devicesOf(RS.rec).filter(function(x){ return x.claude === claude; }); }
+function rsStepsHTML(){
+  var h = '<ol class="rsteps">';
+  ["Your relay", "Claude", "Your other devices"].forEach(function(n, i){
+    var s = i + 1 < RS.step ? "done" : i + 1 === RS.step ? "on" : "";
+    h += '<li' + (s ? ' class="' + s + '"' : "") + (s === "on" ? ' aria-current="step"' : "") + '><i aria-hidden="true">' + (s === "done" ? ico(RICO.ok, 12, 3.2) : (i + 1)) + '</i>' + n + (s === "done" ? '<span class="srx">, done</span>' : "") + '</li>';
+  });
+  return h + '</ol>';
+}
+function rsPicHTML(){
+  var nd = function(icon, label, st){ return '<div class="nd' + (st ? " " + st : "") + '"><i>' + ico(icon, 19) + '</i>' + label + '</div>'; };
+  var c = RS.rec && rsJoined(true).length ? "ok" : RS.step === 2 ? "hot" : "", p = RS.rec && rsJoined(false).length ? "ok" : RS.step === 3 ? "hot" : "";
+  return '<div class="rpic" id="rspic" aria-hidden="true">' + nd(RICO.term, "Claude", c) + '<span class="rdots"></span>' + nd(RICO.relay, "Your relay", RS.step === 1 ? "hot" : "ok")
+    + '<span class="rdots"></span>' + nd(RICO.win, "This wizard", RS.step === 1 ? "" : "ok") + nd(RICO.phone, "Your devices", p) + '</div>';
+}
+function rsStatHTML(){
+  var got = rsJoined(RS.step === 2), names = got.map(deviceName);
+  if(got.length) return '<div class="rstat ok" id="rsstat" role="status">' + ico(RICO.ok, 15, 2.8) + '<span>' + esc(andList(names)) + " joined</span></div>";
+  return '<div class="rstat" id="rsstat" role="status"><i aria-hidden="true"></i><span>' + (RS.step === 2 ? "Waiting for Claude" : "Waiting for a device") + '</span></div>';
+}
+function rsHTML(){
+  var h = rsStepsHTML() + rsPicHTML();
+  if(RS.step === 1){
+    h += '<div class="rtx"><h4>A mailbox between Claude and your devices</h4><p>Claude drops each round into your relay, and every device you pair picks it up. It only ever holds locked files, which only your devices can open.</p></div>';
+    if(RS.code){
+      h += '<div class="rfield"><input type="text" id="relcode" autocomplete="off" spellcheck="false" placeholder="Paste the pairing code, it starts with dwz1." aria-label="Pairing code"><button type="button" class="btn" data-action="relay-go">Connect</button></div>'
+        + '<div class="ralt">No code? <button type="button" class="rlnk" data-action="rs-code">Make a new space instead</button></div><div class="rsend"></div>';
+      return h;
+    }
+    h += '<div class="rfield"><input type="text" id="rsaddr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your relay\'s address, https://..." aria-label="Your relay\'s address" value="' + esc(RS.addr) + '"' + (RS.err ? ' aria-describedby="rserr"' : "") + '><button type="button" class="btn" data-action="rs-go"' + (RS.busy ? " disabled" : "") + '>Continue</button></div>';
+    if(RS.err) h += '<p class="rserr" id="rserr" role="alert">' + esc(RS.err) + '</p>';
+    if(RS.hint) h += '<div class="ralt">This relay came with your link. <button type="button" class="rlnk" data-action="rs-other">Use another relay</button></div>';
+    h += '<label class="rname"><span>Its name here</span><input type="text" id="rsname" maxlength="60" autocomplete="off" placeholder="Home, Work, ..." value="' + esc(RS.name) + '"></label>';
+    if(!RS.hint) h += '<div class="rnone"><span>No relay yet?</span><button type="button" class="btn sec" data-action="rs-deploy">Deploy one, free</button>'
+      + (RS.dep ? '<span class="sub" role="status">Cloudflare opened in a new tab. Sign in, press Deploy, then paste the address it gives you above. To run a relay on a server of your own instead, <a href="' + RELAY_DOCS + '" target="_blank" rel="noopener">its page shows how</a>.</span>' : "") + '</div>';
+    return h + '<div class="ralt">Got a code from another device? <button type="button" class="rlnk" data-action="rs-code">Paste it</button></div><div class="rsend"></div>';
+  }
+  if(RS.step === 2){
+    return h + '<div class="rtx"><h4>Give Claude the key</h4><p>Paste this line to Claude Code, on the computer it runs on. From then on it sends your rounds through the relay.</p></div>'
+      + copyLineHTML(relayLine(RS.rec), "Copy the line") + rsStatHTML()
+      + '<div class="rsfoot"><button type="button" class="btn" data-action="rs-next">Next</button></div>';
+  }
+  var link = relayLink(RS.base, RS.rec), svg = "";
+  try{ svg = qrSVG(link); }catch(e){}
+  return h + '<div class="rqr">' + (svg ? '<div class="q">' + svg + '</div>' : "") + '<div><h4>Now your other devices</h4><p>A phone or tablet: scan this with its camera. Another computer: open the link in its browser.</p>' + rsStatHTML() + '</div></div>'
+    + copyLineHTML(link, "Copy the link")
+    + '<p class="rsafe">Keep the code and the link to yourself: they open every round in this space.</p>'
+    + '<div class="rsfoot"><button type="button" class="btn" data-action="modal-close">Done</button></div>';
+}
+function rsKeep(){
+  var a = document.getElementById("rsaddr"), n = document.getElementById("rsname");
+  if(a) RS.addr = a.value;
+  if(n) RS.name = n.value;
+}
+function rsFail(msg){ RS.busy = false; RS.err = msg; rsDraw("#rsaddr"); }
+function rsGo(){
+  if(RS.step !== 1 || RS.busy || RS.code) return;
+  rsKeep();
+  var addr = relayAddr(RS.addr), name = cleanStr(RS.name).replace(/\s+/g, " ").slice(0, 60);
+  if(!addr){ rsFail(cleanStr(RS.addr) ? "That isn't an address. A relay's address looks like https://relay.example.net" : "Type your relay's address first."); return; }
+  if(location.protocol === "https:" && /^http:/.test(addr) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(addr)){ rsFail("A relay needs an https address: this page can only talk to a secure one."); return; }
+  RS.busy = true; RS.err = ""; RS.addr = addr;
+  rsDraw();
+  var mine = RS;
+  fetch(addr + "/healthz", { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){
+    return j;
+  }, function(err){
+    if(err instanceof TypeError) throw new Error("The wizard can't reach that address. Check it, and that the relay is running.");
+    return null;
+  }).then(function(j){
+    if(!j || j.ok !== true) throw new Error("That address doesn't answer as a Decision Wizard relay. Check it for a typo.");
+    wizNote(addr, j);
+    return relayJoin({ relay: addr, secret: rB64(window.crypto.getRandomValues(new Uint8Array(32))) }, { name: name });
+  }).then(function(r){
+    if(RS !== mine || !popupOpen()) return;
+    RS.busy = false; RS.rec = r.rec; RS.step = 2;
+    rsDraw(".rline .cpcopy");
+    RS.timer = setInterval(rsTick, 3000);
+    wizHome(r.rec.handle.relayDesc).then(function(b){ if(RS === mine) RS.base = b; });
+  }, function(err){
+    if(RS !== mine || !popupOpen()) return;
+    rsFail(/^The wizard|^That address/.test((err && err.message) || "") ? err.message : "Could not make your space on this relay: " + relayWhy(err) + ".");
+  });
+}
+/* While Claude's step or the devices' step is up, the relay is asked every few seconds who has joined. */
+function rsTick(){
+  var rec = RS.rec;
+  if(!rec || !popupOpen() || !document.getElementById("rsstat") || folderRec(rec.key) !== rec){ relaySetupStop(); return; }
+  deviceSync(rec, true).then(function(){
+    var s = document.getElementById("rsstat"), p = document.getElementById("rspic");
+    if(RS.rec !== rec || !s) return;
+    var now = rsStatHTML(), pic = rsPicHTML();
+    if(now + pic === RS.sig) return;
+    RS.sig = now + pic;
+    s.outerHTML = now;
+    if(p) p.outerHTML = pic;
+  });
+}
+function rsNext(){
+  if(RS.step !== 2 || !RS.rec) return;
+  var mine = RS;
+  wizHome(RS.rec.handle.relayDesc).then(function(b){
+    if(RS !== mine || !RS.rec) return;
+    RS.base = b; RS.step = 3;
+    rsDraw(".rsfoot .btn");
+  });
+}
+function rsBack(){
+  if(RS.step === 3){ RS.step = 2; rsDraw(".rsfoot .btn"); return; }
+  connectOpen();
+}
+function rsOther(){ rsKeep(); RS.hint = false; RS.addr = ""; RS.err = ""; lsDel(RHINT); rsDraw("#rsaddr"); }
+function rsCode(){ rsKeep(); RS.code = !RS.code; RS.err = ""; rsDraw(RS.code ? "#relcode" : "#rsaddr"); }
+function rsDeploy(){
+  rsKeep();
+  try{ window.open(DEPLOY_URL, "_blank", "noopener"); }catch(e){}
+  RS.dep = true;
+  rsDraw("#rsaddr");
 }
 var relayBusy = false;
 function relayGo(){
@@ -8701,6 +9208,19 @@ function lineInline(line){ return segsHTML(lineSegs(plainOrLine(line))); }
 function plainOrLine(line){ return Array.isArray(line) ? line.join(" ") : String(line || ""); }
 /* Says a line in the bubble: a string, a line in parts, or a layout already made. The words are read once to a screen
    reader, while the pieces show one at a time. */
+/* On a narrow screen the bubble lies over the progress row, beside the companion. The line under that row, which says
+   where the answers save, stays in view: a bubble tall enough to reach it sits higher by what it would cover. */
+var bubbleWatch = null;
+function bubbleLift(){
+  var b = document.getElementById("mbubble"), c = document.getElementById("pchip"), lift = 0;
+  if(!b) return;
+  if(!bubbleWatch && typeof ResizeObserver === "function"){ bubbleWatch = new ResizeObserver(bubbleLift); bubbleWatch.observe(b); }
+  if(c && narrowMode() && b.classList.contains("on")){
+    var was = parseFloat(b.style.getPropertyValue("--blift")) || 0;
+    lift = Math.min(90, Math.max(0, Math.ceil(b.getBoundingClientRect().bottom + was - c.getBoundingClientRect().top + 8)));
+  }
+  b.style.setProperty("--blift", lift + "px");
+}
 function say(text, ms, action, visitor){
   var b = document.getElementById("mbubble");
   if(!b || !text) return;
@@ -8725,6 +9245,7 @@ function say(text, ms, action, visitor){
   b.className = "mbubble" + cls;
   void b.offsetWidth;
   b.className = "mbubble on" + cls;
+  bubbleLift();
   arrivePieces(b, lay);
   gridDraw();
   if(thinkBy === "typed" && narrowMode()) thinkHide("typed");
@@ -14265,9 +14786,18 @@ document.addEventListener("click", function(ev){
   else if(act === "folder-allow"){ allowFolder(el.getAttribute("data-key")); }
   else if(act === "folder-forget"){ forgetFolder(el.getAttribute("data-key")); }
   else if(act === "folder-open"){ extraClose(); openProjectFolder(); }
-  else if(act === "relay-connect"){ relayAsk(); }
+  else if(act === "relay-connect"){ relaySetupOpen(); }
   else if(act === "relay-go"){ relayGo(); }
-  else if(act === "relay-qr"){ relayQrOpen(el.getAttribute("data-key")); }
+  else if(act === "relay-add"){ relayAddOpen(el.getAttribute("data-key")); }
+  else if(act === "relay-invite"){ relayInviteOpen(el.getAttribute("data-key")); }
+  else if(act === "relay-onoff"){ relayOnOff(el.getAttribute("data-key")); }
+  else if(act === "relay-listen"){ relayListen(el.getAttribute("data-key")); }
+  else if(act === "rs-go"){ rsGo(); }
+  else if(act === "rs-next"){ rsNext(); }
+  else if(act === "rs-back"){ rsBack(); }
+  else if(act === "rs-other"){ rsOther(); }
+  else if(act === "rs-code"){ rsCode(); }
+  else if(act === "rs-deploy"){ rsDeploy(); }
   else if(act === "notice-act"){ noticeAct(el.getAttribute("data-id")); }
   else if(act === "notice-close"){ noticeClose(el.getAttribute("data-id")); }
   else if(act === "extra-open"){ extraOpen(parseInt(el.getAttribute("data-x"), 10) || 0); }
@@ -14356,6 +14886,7 @@ document.addEventListener("keydown", function(ev){
   if(mo && mo.className.indexOf("on") !== -1){
     if(ev.key === "Escape") extraClose();
     else if(ev.key === "Enter" && ev.target && ev.target.id === "relcode"){ ev.preventDefault(); relayGo(); }
+    else if(ev.key === "Enter" && ev.target && (ev.target.id === "rsaddr" || ev.target.id === "rsname")){ ev.preventDefault(); rsGo(); }
     else if(guideOn() && (ev.key === "ArrowRight" || ev.key === "ArrowLeft") && !ev.altKey && !ev.ctrlKey && !ev.metaKey) guideGo(ev.key === "ArrowRight" ? (GUIDE < GUIDE_PAGES.length - 1 ? 1 : 0) : -1);
     return;
   }

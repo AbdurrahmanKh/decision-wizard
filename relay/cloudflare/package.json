@@ -1,0 +1,12 @@
+{
+  "name": "decision-wizard-relay",
+  "private": true,
+  "description": "A Decision Wizard relay for Cloudflare Workers, with a D1 database.",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

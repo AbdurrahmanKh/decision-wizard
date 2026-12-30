@@ -78,18 +78,36 @@ Claude Code leaves the wizard alone when a round lands in a folder you've connec
 
 **Connections** shows every folder and relay as a tile with its name. Click a tile to open it: give it a name of your own, copy its path, or **Forget** it. **New rounds open by themselves** is a switch for each one; off, its new rounds wait in the list as new and never take the screen. A tile that says **Needs you** waits for your OK, is blocked, or can't be found, and opening it says what to do. A dot on **Connections** means one of them does.
 
-## Relay channels, from any machine to any device
+## A relay, from any machine to any device
 
-A project folder only works when Claude Code and the wizard are on the same computer, and phones can't open folders at all. A **relay** takes the folder's place when they aren't: a small server you run yourself (`relay/` in this repository, one Node file or one Docker image) that holds a **channel**. Claude pushes rounds to the channel from whatever machine it runs on, a dev VM, a server, or a cloud session that can reach it, and every wizard paired with the channel treats it exactly like a connected folder: new rounds open by themselves, and your answers save back as you go. It works on phones and tablets too.
+A project folder only works when Claude Code and the wizard are on the same computer, and phones can't open folders at all. A **relay** takes the folder's place when they aren't: a mailbox between Claude and your devices. Claude drops each round into it from whatever machine it runs on, a dev VM, a server, or a cloud session that can reach it, and every wizard you paired picks it up exactly like a connected folder: new rounds open by themselves, and your answers save back as you go. It works on phones and tablets too.
 
-Everything is encrypted before it leaves your device or Claude's machine. The relay only ever holds ciphertext: it never sees a round, an answer, a file name, or the key.
+Everything is encrypted before it leaves your device or Claude's machine. The relay only ever holds locked files: it never sees a round, an answer, a file name, or the key.
 
-- **Make a channel.** On the machine Claude runs on: `node d-wizard/scripts/relay.mjs pair --relay https://your-relay`. It prints a pairing code, a link, and the link as a QR code. On another machine Claude runs on, `relay.mjs join <code>` uses the same channel.
-- **Pair each device once.** Open the link, or scan the QR code with a phone's camera, or press **Connect** in Connections, choose **A relay**, and paste the code. A paired wizard shows the QR again: **Show QR**, in the relay's tile, pairs your phone from your desktop.
-- **Keep the code private.** Anyone who has it can read and answer the channel's rounds.
-- **Choose whether Claude listens.** **Claude listens for my answers**, under Answering in Options, shows once a relay is connected. Off, as it starts, Claude sends a round and waits until you tell it you're done. On, it carries on by itself as soon as you finish the last question. The switch is kept in the channel, encrypted like the rounds, so it's the same on every device you paired, and turning it off also stops a Claude that is already listening.
+**Get a relay.** One button, no server and no commands:
 
-How to run the relay, and its API: [relay/README.md](relay/README.md).
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/AbdurrahmanKh/Decision-wizard/tree/main/relay/cloudflare)
+
+Sign in to Cloudflare and GitHub, press Deploy, and the relay is yours: free, always on, and already on https. To run it on a server of your own instead, [relay/README.md](relay/README.md) shows the Docker way.
+
+**Set it up in the wizard.** Open **Rounds**, then **Connections**, press **Connect** and choose **A relay**. Three steps follow in the same window, and each one explains itself:
+
+1. **Your relay.** Type its address, name it if you like (Home, Work), and the wizard makes your private space on it. With no relay yet, **Deploy one, free** is the same button as above.
+2. **Claude.** The wizard shows one line to copy: `Join my Decision Wizard relay: dwz1...`. Paste it to Claude Code on the computer it runs on. The step ticks by itself when Claude joins.
+3. **Your other devices.** A QR code for a phone or tablet, and a link for another computer. The step ticks when one joins, and a phone offers to keep the wizard on its Home Screen.
+
+From then on:
+
+- **One relay, a space for each computer.** Run the setup on another computer, with the same relay's address, and it gets a space of its own: one for work and one for home, each with its own Claude. A phone can pair with both.
+- **The relay's tile.** In Connections, a relay's tile lists what is paired with it, Claude's computers and your devices, and says when Claude hasn't joined yet. **Add a device** shows the QR code, the link and Claude's line again.
+- **Turn it off on one device.** **Use it on this device**, on the tile, turns a relay off without forgetting it. While it's off, this device doesn't see the rounds sent there. The rounds you already have stay, and their answers save once it's on again. Rounds sent meanwhile then arrive in the list as new, without taking the screen one after another.
+- **Which computer a round came from.** A round sent through a relay says so, as in "from WORK-PC": on the notice when it arrives, and on the line that says where your answers save.
+- **Choose whether Claude listens.** **Claude listens for my answers** is a switch on the relay's tile. Off, as it starts, Claude sends a round and waits until you tell it you're done. On, it carries on by itself as soon as you finish the last question. The switch is kept in the space, encrypted like the rounds, so it's the same on every device you paired, and turning it off also stops a Claude that is already listening.
+- **Invite someone.** **Invite someone**, on the tile, gives a link to the wizard that carries your relay's address. Their setup opens with your relay filled in, so they never host one and never type an address. They get a space of their own: they can't see your rounds, and you can't see theirs.
+- **Keep the code private.** Claude's line and the pairing link carry your space's code. Anyone who has it can read and answer its rounds.
+- **A quiet month undoes nothing.** A relay drops a file nobody wrote for 30 days, and then the empty space. Your pairing holds: the wizard or Claude, whichever notices first, puts the space back.
+
+How the relay works, its limits and its API: [relay/README.md](relay/README.md).
 
 ## Opened from another app
 
@@ -120,7 +138,7 @@ Quill and Swoop speak from it. They welcome you back after 2 days or more away, 
 
 ## Your answers stay with you
 
-Rounds and answers are kept in your own browser, and files go only where you save them. With a project folder connected, your answers are also written into that folder's round files, and nowhere else. Nothing you answer is sent anywhere; the page only loads its fonts from Google Fonts.
+Rounds and answers are kept in your own browser, and files go only where you save them. With a project folder connected, your answers are also written into that folder's round files. With a relay connected, they are also sent to your relay, locked on your device first, so the relay holds them without being able to read them. They go nowhere else; the page itself only loads its fonts from Google Fonts.
 
 The wizard keeps them in the browser's large storage, where there is room for years of rounds, and asks the browser not to clear it when the disk runs low. Rounds an older wizard kept in the browser's small storage, which fills at 5 MB, move there by themselves the first time this one opens, in every open window of it. Only the options stay in the small storage.
 
@@ -182,7 +200,7 @@ Complete examples are in [d-wizard/references](d-wizard/references).
 
 ## Versions
 
-- **Wizard: 1.5.1.** It's shown at the bottom of the wizard's Options panel.
-- **Skill: 1.3.1.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, 1.1.0 for a companion's lines in the moments that come from what the companions remember, 1.2.0 for relay channels, and 1.3.0 for the switch that lets Claude listen for answers.
+- **Wizard: 1.6.0.** It's shown at the bottom of the wizard's Options panel.
+- **Skill: 1.4.0.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, 1.1.0 for a companion's lines in the moments that come from what the companions remember, 1.2.0 for relay channels, and 1.3.0 for the switch that lets Claude listen for answers.
 
 A minor update bumps the last number (0.2.2). A major update bumps the middle number (0.3.0). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).

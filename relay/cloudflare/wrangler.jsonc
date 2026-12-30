@@ -1,0 +1,9 @@
+{
+  // A Decision Wizard relay on Cloudflare Workers. Deploying makes the database by itself: it has no id here.
+  "name": "decision-wizard-relay",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "decision-wizard-relay" }],
+  // Once a day: files not written for 30 days go, and then spaces left empty.
+  "triggers": { "crons": ["17 3 * * *"] }
+}
