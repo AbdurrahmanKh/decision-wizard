@@ -2,6 +2,31 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.7.0 and skill 1.4.1, 1 January 2027
+
+In the council, each idea is on a pinboard beside the chat, and whatever you write is your reply.
+
+### Added
+
+- Wizard: in a brainstorm's second round, the idea hangs on a pinboard to the right of the chat, with your companion standing on top of it. The changes you take are stickers under it, in two columns. The idea stays in view, and many stickers scroll on their own.
+- Wizard: pointing at **Take as a change** shows a faint sticker where the change will land. When you press it, the sticker flies there, and the button becomes a check.
+- Wizard: **Add a change**, the empty sticker at the end, takes a change in your own words.
+- Wizard: pressing Enter with nothing written skips to the next message, in both rounds. On the last message about an idea, it opens the next idea, ready to type.
+- Wizard: on a phone or in a narrow window, the idea is pinned on top of the chat, in two lines with the number of its changes. A press opens the whole board.
+
+### Changed
+
+- Wizard: what you write under a hat's message is your reply to it. It goes on the idea by itself, as a sticker with the hat's words above yours, and the next hat speaks. **Answer it** is gone.
+- Wizard: a hat's comment is no longer taken as a new idea, only as a change. New ideas you took in earlier brainstorms stay in them.
+- Wizard: **Take as a change** and **Use as the idea's words** sit side by side, each with three chevrons pointing at the idea.
+- Wizard: the cross on a sticker takes it off the idea, and its button comes back in the chat.
+- Skill: Claude reads a reply to any comment, not only to a question, and the changes you wrote yourself. When one of them is really a new idea, Claude picks it up in the decision round.
+
+### Fixed
+
+- Wizard: the page no longer creeps down a little with every message in a brainstorm's chat.
+- Wizard: the hats' names in a brainstorm's chat are easier to read in the light theme.
+
 ## Wizard 1.6.1, 1 January 2027
 
 A brainstorm shows its chat from the start again.

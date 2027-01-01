@@ -1283,17 +1283,21 @@ html{scroll-padding-bottom:var(--lift,0px)}
 .bsordst{margin:12px 0 2px;font-size:calc(14px*var(--fs));color:var(--muted)}
 .bsordst .bslink{margin:0 0 0 4px;font-size:inherit;color:var(--ink)}
 /* Brainstorms (0.11.0): talks. Round 1's questions and each idea's council are a group talk on a phone; the idea sits on
-   its own card above, with what you stuck onto it as torn paper. */
-.bs-blue{--tk-name:#2F63B8}.bs-white{--tk-name:#776B52}.bs-red{--tk-name:#B8382F}
-.bs-yellow{--tk-name:#946F06}.bs-black{--tk-name:#3E3A33}.bs-green{--tk-name:#2D7F4C}
+   a pinboard beside it, or folded over the chat on a narrow screen, with what you stuck onto it as torn paper. */
+.bs-blue{--tk-name:#2F63B8}.bs-white{--tk-name:#6B6049}.bs-red{--tk-name:#B8382F}
+.bs-yellow{--tk-name:#7D5D04}.bs-black{--tk-name:#3E3A33}.bs-green{--tk-name:#236B3E}
 [data-theme="dark"] .bs-blue{--tk-name:#93B6F2}[data-theme="dark"] .bs-white{--tk-name:#DAD3BF}[data-theme="dark"] .bs-red{--tk-name:#F2928A}
 [data-theme="dark"] .bs-yellow{--tk-name:#EDC651}[data-theme="dark"] .bs-black{--tk-name:#CFC7B3}[data-theme="dark"] .bs-green{--tk-name:#74CF97}
-.tkidea{position:relative;margin:10px 0 0;background:var(--bs-tint);border:1px solid var(--bs-line);border-top:4px solid var(--bs-edge);border-radius:8px 8px 12px 12px;padding:10px 14px 12px}
-.tkidea.mine{border-style:dashed;border-top-style:solid}
+:root{--bd-wood:#8A5A2B;--bd-a:#C79A63;--bd-b:#B4864F}
+[data-theme="dark"]{--bd-wood:#7A5028;--bd-a:#5A4024;--bd-b:#4A341C}
+.tkidea{position:relative;display:flex;flex-direction:column;min-height:0;background:linear-gradient(135deg,var(--bd-a),var(--bd-b));border:9px solid var(--bd-wood);border-radius:12px;padding:16px 13px 5px;box-shadow:inset 0 0 20px rgba(0,0,0,.28)}
+.tkidea:before{content:"";position:absolute;z-index:1;top:7px;left:50%;width:15px;height:15px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF9D92,#C0352A 60%);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.tknote{flex:0 1 auto;min-height:110px;overflow-y:auto;scrollbar-width:thin;background:var(--card);border-radius:4px;padding:11px 15px 13px;box-shadow:0 5px 12px rgba(0,0,0,.35)}
 .tkidea:has(.tkkill:hover),.tkidea:has(.tkkill:focus-visible){outline:2.5px solid var(--red);outline-offset:3px}
 .tkitop{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px}
 .tkkill{flex:none}
-.tkwords{font-size:calc(17px*var(--fs));font-weight:600;line-height:1.42;margin:2px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.tkwords{font-size:calc(22px*var(--fs));font-weight:700;line-height:1.36;margin:2px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.tkwords.long{font-size:calc(18px*var(--fs))}
 .tkwords del{color:var(--muted);text-decoration:line-through;text-decoration-thickness:2px;background:rgba(217,72,62,.12);border-radius:3px;padding:0 2px}
 .tkwords ins{text-decoration:none;background:var(--gold-soft);box-shadow:inset 0 -2px 0 var(--gold);border-radius:3px;padding:0 2px}
 .tkfrom{display:block;font-size:calc(13px*var(--fs));color:var(--muted);line-height:1.4;margin-top:4px;overflow-wrap:anywhere}
@@ -1302,29 +1306,41 @@ html{scroll-padding-bottom:var(--lift,0px)}
 .tkifoot .bsmgbtn{margin:0}
 .tkifoot .bslink{margin:0}
 .tkidea .bsedit{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-family:inherit;font-size:calc(15px*var(--fs));background:var(--field);color:var(--ink);resize:vertical;min-height:70px;line-height:1.45;margin-top:4px}
-.tkstks{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-top:14px;border-top:1px dashed var(--bs-line)}
+.tkstks{flex:0 50 auto;min-height:min(150px,26vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(240,234,216,.5) transparent;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;padding:14px 3px 12px}
+.tkscol{display:flex;flex-direction:column;gap:14px;min-width:0}
 /* A sticker is a strip of paper in its hat's colour, light or dark with the theme, torn along the top and bottom and
    taped on. The wrapper carries the shadow, so it follows the tear. */
-.tkstk{--paper:#F1EFE8;--paper-ink:#221F17;--paper-name:#776B52;--paper-line:rgba(34,31,23,.14);--tape:rgba(255,255,255,.62);--tape-line:rgba(34,31,23,.08);
+.tkstk{--paper:#F1EFE8;--paper-ink:#221F17;--paper-name:#6B6049;--paper-line:rgba(34,31,23,.14);--paper-you:#0B5A44;--tape:rgba(255,255,255,.62);--tape-line:rgba(34,31,23,.08);
   position:relative;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12)) drop-shadow(0 4px 6px rgba(0,0,0,.14))}
-.tkstk.bs-blue{--paper:#E6EEFB;--paper-name:#2F63B8}.tkstk.bs-white{--paper:#F3F1EA;--paper-name:#776B52}.tkstk.bs-red{--paper:#FBE8E6;--paper-name:#B8382F}
-.tkstk.bs-yellow{--paper:#FBF2D7;--paper-name:#8A6705}.tkstk.bs-black{--paper:#EAE8E4;--paper-name:#3E3A33}.tkstk.bs-green{--paper:#E5F2E9;--paper-name:#2D7F4C}
-[data-theme="dark"] .tkstk{--paper-ink:#F0EAD8;--paper-line:rgba(240,234,216,.16);--tape:rgba(240,234,216,.16);--tape-line:rgba(240,234,216,.1);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35)) drop-shadow(0 5px 8px rgba(0,0,0,.35))}
+.tkstk.bs-blue{--paper:#E6EEFB;--paper-name:#2F63B8}.tkstk.bs-white{--paper:#F3F1EA;--paper-name:#6B6049}.tkstk.bs-red{--paper:#FBE8E6;--paper-name:#B8382F}
+.tkstk.bs-yellow{--paper:#FBF2D7;--paper-name:#7D5D04}.tkstk.bs-black{--paper:#EAE8E4;--paper-name:#3E3A33}.tkstk.bs-green{--paper:#E5F2E9;--paper-name:#236B3E}
+[data-theme="dark"] .tkstk{--paper-ink:#F0EAD8;--paper-you:#8FE0BE;--paper-line:rgba(240,234,216,.16);--tape:rgba(240,234,216,.16);--tape-line:rgba(240,234,216,.1);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35)) drop-shadow(0 5px 8px rgba(0,0,0,.35))}
 [data-theme="dark"] .tkstk.bs-blue{--paper:#2D3C54;--paper-name:#93B6F2}[data-theme="dark"] .tkstk.bs-white{--paper:#43443B;--paper-name:#DAD3BF}[data-theme="dark"] .tkstk.bs-red{--paper:#4C302D;--paper-name:#F2928A}
 [data-theme="dark"] .tkstk.bs-yellow{--paper:#474126;--paper-name:#EDC651}[data-theme="dark"] .tkstk.bs-black{--paper:#3B3C35;--paper-name:#CFC7B3}[data-theme="dark"] .tkstk.bs-green{--paper:#2A4230;--paper-name:#74CF97}
 .tkstk:before{content:"";position:absolute;z-index:1;top:-5px;left:50%;width:62px;height:15px;margin-left:-31px;background:var(--tape);border:1px solid var(--tape-line);border-radius:2px}
-.tkpaper{display:flex;align-items:flex-start;gap:9px;background:var(--paper) linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.02));color:var(--paper-ink);padding:11px 38px 11px 10px}
+.tkpaper{display:block;background:var(--paper) linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.02));color:var(--paper-ink);padding:12px 13px 11px 12px}
 .tkstk:has(.tkstkx:hover) .tkpaper,.tkstk:has(.tkstkx:focus-visible) .tkpaper{box-shadow:inset 0 0 0 2px var(--red)}
 .tkstk.lit{animation:tkpaper .35s ease-out}
 @keyframes tkpaper{from{opacity:0}to{opacity:1}}
-.tkstkf{flex:none;width:30px;height:30px;border-radius:50%;overflow:hidden;background:var(--card);box-shadow:0 0 0 1.5px var(--paper-line)}
+.tkstkf{flex:none;width:24px;height:24px;border-radius:50%;overflow:hidden;background:var(--card);box-shadow:0 0 0 1.5px var(--paper-line)}
 .tkstkf svg{width:100%;height:100%;display:block}
-.tkstkb{min-width:0;flex:1}
-.tkstkl{display:block;font-size:calc(10.5px*var(--fs));font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--paper-name);line-height:1.5}
+.tkstkl{display:flex;align-items:center;gap:7px;margin:0 22px 3px 0;font-size:calc(12.5px*var(--fs));font-weight:800;color:var(--paper-name);line-height:1.3}
+.tkstk.own{--paper:#DDF0E3;--paper-name:#0E5B46}
+[data-theme="dark"] .tkstk.own{--paper:#1F4435;--paper-name:#8FE0BE}
+/* Where a change would land, while you hover over its button. */
+.tkstk.ghost{opacity:.6;pointer-events:none}
+.tkstk.ghost .tkpaper{outline:2px dashed var(--bs-edge);outline-offset:-3px}
+.tkstk.fly{position:fixed;z-index:60;margin:0;pointer-events:none;transition:transform .5s cubic-bezier(.3,.8,.3,1),opacity .5s}
+.tkadd{display:block;width:100%;min-height:58px;border:2px dashed var(--gold);border-radius:6px;background:var(--card);color:var(--ink);font-family:inherit;font-size:calc(14px*var(--fs));font-weight:700;padding:10px;text-align:center;cursor:pointer}
+.tkadd:hover{background:var(--gold-soft)}
+.tkadd:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.tkadd.open{cursor:default;text-align:start}
+.tkadd.open:hover{background:var(--card)}
+.tkadd textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-weight:400;background:var(--field);color:var(--ink);resize:vertical;min-height:64px}
 .tkstk p{font-size:calc(14px*var(--fs));line-height:1.4;overflow-wrap:anywhere;white-space:pre-line;color:var(--paper-ink)}
-.tkstk p.tkq{font-size:calc(13px*var(--fs));opacity:.78}
+.tkstk p.tkq{font-size:calc(12.5px*var(--fs));opacity:.86;border-left:3px solid var(--bs-edge);padding-left:7px;margin:2px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
 .tkstk p.tka{font-weight:600;margin-top:2px}
-.tkstk p.tka b{font-weight:800;color:var(--green)}
+.tkstk p.tka b{font-weight:800;color:var(--paper-you)}
 .tkstkx{position:absolute;z-index:2;top:9px;right:8px;width:24px;height:24px;border-radius:50%;border:1.5px solid transparent;background:transparent;color:var(--paper-ink);opacity:.55;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .tkstkx:hover,.tkstkx:focus-visible{opacity:1;border-color:var(--red);color:var(--red)}
 .tkstkx:focus-visible,.tkstke:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
@@ -1382,12 +1398,20 @@ html{scroll-padding-bottom:var(--lift,0px)}
 .tkquote b{display:block;color:var(--tk-name);font-size:calc(11.5px*var(--fs))}
 .tkquote span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tkquote.one span{-webkit-line-clamp:1}
-.tkkb{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
-.tkkb button{border:0;border-radius:10px;background:var(--kb-bg);color:var(--ink);font-family:inherit;font-weight:700;font-size:calc(13px*var(--fs));padding:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;text-align:center;line-height:1.25}
-.tkkb button:hover{background:var(--kb-hover)}
-.tkkb button.full{grid-column:1 / -1}
-.tkkb button.done{color:var(--green);cursor:default;background:transparent;box-shadow:inset 0 0 0 1.5px var(--kb-bg)}
-.tkkb button.on{background:var(--green);color:#fff}
+.tkkb{display:flex;align-items:center;gap:8px;margin-top:6px}
+.tkarr{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:38px;border:1.5px solid var(--line);border-radius:10px;padding:4px 9px 4px 12px;background:var(--card);color:var(--ink);font-family:inherit;font-weight:700;font-size:calc(13px*var(--fs));line-height:1.2;text-align:start;cursor:pointer}
+.tkarr svg{flex:none;width:27px;height:16px;color:var(--gold)}
+.tkarr.words svg{color:var(--green)}
+.tkarr path:nth-child(1){opacity:.35}
+.tkarr path:nth-child(2){opacity:.65}
+.tkarr:hover{border-color:var(--gold)}
+.tkarr.words:hover{border-color:var(--green)}
+.tkarr:hover path{animation:tkchev .8s infinite}
+.tkarr:hover path:nth-child(2){animation-delay:.13s}
+.tkarr:hover path:nth-child(3){animation-delay:.26s}
+.tkarr.up svg{transform:rotate(-90deg)}
+@keyframes tkchev{0%,100%{opacity:.25}40%{opacity:1}}
+.tktook{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 6px;color:var(--green);font-weight:700;font-size:calc(13px*var(--fs));line-height:1.2}
 .tkdone{display:flex;flex-wrap:wrap;gap:4px 10px;margin:3px 2px 0;font-size:calc(12px*var(--fs));color:var(--green);font-weight:600}
 .tkdone span{display:inline-flex;align-items:center;gap:4px}
 .tkown{display:flex;justify-content:flex-end;gap:10px;margin:2px 4px 0}
@@ -1406,10 +1430,6 @@ html{scroll-padding-bottom:var(--lift,0px)}
 .tkin{animation:tkin .32s cubic-bezier(.2,.9,.3,1.15) both}
 @keyframes tkin{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 .tkcomp{background:var(--hdr-bg);border-top:1px solid var(--hdr-line);padding:7px 10px 10px}
-.tkreply{display:flex;align-items:center;gap:8px;margin:0 0 6px}
-.tkreply .tkquote{flex:1;margin:0}
-.tkreply button{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:var(--kb-bg);color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.tkreply button svg{width:12px;height:12px}
 .tkline{display:flex;align-items:flex-end;gap:8px}
 .tkline textarea{flex:1;min-width:0;resize:none;border:1px solid var(--line);border-radius:19px;padding:8px 13px;font-family:inherit;font-size:calc(14.5px*var(--fs));line-height:1.4;background:var(--field);color:var(--ink);min-height:38px;max-height:120px}
 .tkline textarea:focus{outline:2px solid var(--green);outline-offset:0;border-color:transparent}
@@ -1433,7 +1453,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
 .tkdot.on{background:var(--bs-edge)}
 .tkdot.cur{width:18px;border-radius:4px}
 .tkcount{font-size:calc(12px*var(--fs));color:rgba(255,255,255,.6);font-weight:600}
-.tkkb button:focus-visible,.tkreply button:focus-visible,.tksend:focus-visible,.tkown button:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.tkarr:focus-visible,.tksend:focus-visible,.tkown button:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 .tktopic{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px}
 .tktopic .qtopic{margin:0 0 2px}
 .tktopic .qtitle{font-size:calc(19px*var(--fs));line-height:1.3;margin:0}
@@ -1452,7 +1472,7 @@ html{scroll-padding-bottom:var(--lift,0px)}
 .tksq{display:flex;gap:6px;align-items:baseline;font-size:calc(12.5px*var(--fs));color:var(--muted);overflow-wrap:anywhere}
 .tksq .bsdot{background:var(--bs-sw)}
 .tksa{font-size:calc(15px*var(--fs));font-weight:600;overflow-wrap:anywhere;white-space:pre-line}
-@media (prefers-reduced-motion:reduce){ .tkin,.tkstk.lit{animation:none} .tkrow.typing .tkb i{animation:none;opacity:.6} }
+@media (prefers-reduced-motion:reduce){ .tkin,.tkstk.lit,.tkarr:hover path,.tkpin.got .tkn{animation:none} .tkrow.typing .tkb i{animation:none;opacity:.6} }
 @media (max-width:700px){
   .tkwrap{margin:12px -6px 4px}
   .tkdev{flex-basis:100%;border-radius:30px;padding:16px 5px 0}
@@ -1462,13 +1482,61 @@ html{scroll-padding-bottom:var(--lift,0px)}
   .tkmsgs{padding:10px 7px 8px}
   .tkrow{max-width:97%}
   .tkav{width:30px;height:30px}
-  .tkidea{padding:9px 12px 11px}
-  .tkpaper{padding-right:34px}
+  .tkidea{padding:15px 9px 4px}
+  .tkstks{gap:10px}
+  .tkpaper{padding:12px 9px 10px 10px}
   .tkchin{padding:10px 4px 12px}
   .tknav.pv{padding:0 11px}
   .tknav.pv .lb{display:none}
   .tkdotrow{display:none}
   .tkdotrow + .tkcount{display:inline}
+}
+
+/* The idea folded over the chat, where the screen has no room beside it: two lines and how many changes it has. A
+   press opens the whole board in place of the chat. */
+.tkpin{flex:none;display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:4px solid var(--bd-wood);background:var(--card);color:var(--ink);font-family:inherit;text-align:start;padding:10px 14px;cursor:pointer}
+.tkpin:before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF9D92,#C0352A 60%)}
+.tkpin b{flex:1;min-width:0;font-size:calc(15px*var(--fs));line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tkpin:hover{background:var(--panel)}
+.tkpin:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;border-radius:26px 26px 0 0}
+.tkpin svg{flex:none;width:16px;height:16px;transition:transform .18s}
+.tkpin[aria-expanded="true"] svg{transform:rotate(180deg)}
+.tkn{flex:none;background:#0E5B46;color:#fff;border-radius:999px;padding:3px 10px;font-size:calc(12.5px*var(--fs));font-weight:700;white-space:nowrap}
+.tkpin.got .tkn{animation:tkgot .45s .4s ease-out}
+@keyframes tkgot{45%{transform:scale(1.22)}}
+.tksheet{flex:1;min-height:0;overflow-y:auto;padding:10px 8px}
+.tksheet .tkstks{overflow:visible;min-height:0}
+.tksheet .tknote{overflow:visible}
+.tksheet .tkwords{font-size:calc(18px*var(--fs))}
+/* With room beside the chat, the idea stands on its right, under the companion, which stands on top of the board. The
+   list, the chat, and the board fill the room the cards and the companion have on the other steps. */
+@media (min-width:1200px){
+  html.tkboard{--iw:min(53%,610px);--ch:112px}
+  html.tkboard .layout{grid-template-columns:240px minmax(0,1fr);margin-right:calc(-1 * clamp(0px,(100vw - 1120px) / 2 - 10px,258px))}
+  html.tkboard .tkgrid{display:grid;grid-template-columns:minmax(0,1fr) var(--iw);grid-template-rows:auto 1fr;column-gap:22px}
+  html.tkboard .tkgrid > .ptop{grid-area:1 / 1}
+  html.tkboard .tkgrid > .qcard{display:contents}
+  html.tkboard .tkgrid .tkwrap{grid-area:2 / 1;align-self:start;margin:6px 0 4px}
+  html.tkboard .tkgrid .tkright{grid-area:1 / 2 / 3 / 3;min-width:0;padding-top:calc(var(--ch) - 11px)}
+  html.tkboard body.nomascot .tkgrid .tkright{padding-top:0}
+  html.tkboard .tkgrid .tkbelow{grid-area:3 / 1 / 4 / 3}
+  html.tkboard .bschips .bssec{display:none}
+  html.tkboard .tkscr{height:calc(clamp(280px,52vh,558px) + 132px*var(--fs))}
+  html.tkboard .stage #mascot{position:absolute;top:0;bottom:auto;left:auto;right:0;width:var(--iw);height:var(--ch);pointer-events:none;z-index:6}
+  html.tkboard .stage .mbtn,html.tkboard .stage .mmenu,html.tkboard .stage .mbubble.act{pointer-events:auto}
+  html.tkboard .stage .mstick{position:relative;top:0;padding-top:0;height:100%;display:flex;justify-content:center}
+  html.tkboard .stage .mframe{width:auto;height:var(--ch);aspect-ratio:200 / 262;margin:0}
+  html.tkboard .stage .mmenu{left:0;right:auto}
+  html.tkboard .stage .mbubble{position:absolute;left:calc(50% + 62px);right:0;top:8px;width:auto}
+  html.tkboard .stage .mbubble::before{top:calc(50% - 6px);left:-7px;border-top:0;border-bottom:1px solid var(--bub-line)}
+  html.tkboard .stage .mthink{left:calc(50% + 42px);right:auto;top:4px;bottom:auto;justify-content:flex-start;transform-origin:0 50%}
+  html.tkboard .stage .mthink::before{left:-12px;bottom:auto;top:18px;width:9px;height:9px}
+  html.tkboard .stage .mthink::after{left:-20px;bottom:auto;top:24px;width:5px;height:5px}
+}
+@media (min-width:1600px){
+  html.tkboard{--ch:150px}
+  html.tkboard .layout{grid-template-columns:300px minmax(0,1fr);margin-right:calc(-1 * clamp(0px,(100vw - 1170px) / 2 - 10px,258px))}
+  html.tkboard[data-ctx="beside"] .layout{margin-right:calc(-1 * clamp(0px,(100vw - min(1400px,100vw - 340px)) / 2 - 10px,258px))}
 }
 
 /* The two panels, Rounds and Options, slide in from the right under the top bar, so the button that opened one closes
@@ -1901,7 +1969,7 @@ html.dopen[data-topbar] header{position:sticky}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.6.1";
+var WIZARD_VERSION = "1.7.0";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -2915,7 +2983,7 @@ function render(){
   var behind = followNew && followKey === CURKEY;
   var fx = focusBefore();
   followWait = false; followNew = false; followShown = null;
-  renderCore(); try{ ctxSplit(); }catch(e){} renderHooks(); updateTimers(); try{ cutStaleLine(); fitBatch(); }catch(e){}
+  bsStageSet(); renderCore(); try{ ctxSplit(); }catch(e){} renderHooks(); updateTimers(); try{ cutStaleLine(); fitBatch(); }catch(e){}
   focusAfter(fx);
   try{ ansWatch(); }catch(e){}
   if(behind) tell("ver:" + CURKEY, 'A new version of "' + CONFIG.title + '" arrived.');
@@ -12122,7 +12190,7 @@ function wideMode(){ try{ return window.matchMedia("(min-width: 1440px)").matche
    column beside the cards, and beside the progress bar below that. Only the list's column needs the companion
    moved; the other two are CSS. */
 function narrowMode(){ try{ return window.matchMedia("(max-width: 880px)").matches; }catch(e){ return false; } }
-function sideMode(){ try{ return !wideMode() && window.matchMedia("(min-width: 881px)").matches; }catch(e){ return false; } }
+function sideMode(){ try{ return !wideMode() && !(bsBoardOn && bsRoomy()) && window.matchMedia("(min-width: 881px)").matches; }catch(e){ return false; } }
 function placeCompanion(){
   var m = document.getElementById("mascot"), col = document.querySelector(".sidecol"), st = document.getElementById("stage");
   if(!m || !col || !st) return;
@@ -12707,7 +12775,9 @@ var CRUMPLE = (function(){
    their answers still there to copy.
    0.10.0: on the council a hat can say up to four things on one idea, Claude can merge cards into one idea (by
    "merged", with the cards it came from under merged), and you can take a comment as a new idea or as a change to
-   its idea, answer a hat's question, and rewrite the idea's words, marked against the original. */
+   its idea, answer a hat's question, and rewrite the idea's words, marked against the original.
+   1.7.0: the idea is on a pinboard beside the chat, a comment is taken only as a change, and whatever you write in
+   the chat is your reply to the hat who spoke last, and stays with the idea. */
 var BS_HATS = ["white", "red", "yellow", "black", "green"], BS_ALL = ["blue", "white", "red", "yellow", "black", "green"];
 var BS_SUGG_MAX = 4, BS_SPARK_MAX = 3, BS_EXTRA_MAX = 40, BS_IDEA_MAX = 120, BS_MINE = 60, BS_SAY_MAX = 4, BS_MERGE_MAX = 12, BS_SAID_MAX = 60;
 var BS_INFO = {
@@ -13154,7 +13224,7 @@ function bsCardsOf(qs, ans){
       out.push({ key: q.id + "/" + q.idea.id, q: q, id: q.idea.id, text: q.idea.text, hat: q.idea.hat, by: q.idea.by, mine: q.idea.by === "you", idea: true, extra: !!q.idea.extra, skipped: x, killed: !!(own(kd, q.idea.id) && kd[q.idea.id]) });
     }
     mine.forEach(function(m){
-      out.push({ key: q.id + "/" + m.id, q: q, id: m.id, text: m.text, hat: m.hat || q.hat, by: "you", mine: true, own: true, kind: m.kind || "", spark: m.spark || "", on: m.on || "", killed: !!m.killed });
+      out.push({ key: q.id + "/" + m.id, q: q, id: m.id, text: m.text, hat: m.hat || q.hat, by: "you", mine: true, own: true, self: m.kind === "change" && !m.hat, kind: m.kind || "", spark: m.spark || "", on: m.on || "", killed: !!m.killed });
     });
   });
   return out;
@@ -13232,7 +13302,7 @@ function bsExport(qs, ans, cfg){
       if(bsCouncilSkipped(q, qs, ans)) e.skipped = true;
       e.killed = !!(own(kd, d.id) && kd[d.id]);
       e.read = BS_ALL.filter(function(h){ return !!((a.read || {})[h]) && bsComment(q, h) !== null; });
-      var took = function(m){ var y = bsMineOut(m); y.hat = m.hat || q.hat; if(m.on) y.comment = m.on; return y; };
+      var took = function(m){ var y = bsMineOut(m); if(m.kind === "change" && !m.hat){ y.by = "you"; return y; } y.hat = m.hat || q.hat; if(m.on) y.comment = m.on; return y; };
       e.taken = mine.filter(function(m){ return m.kind === "taken"; }).map(took);
       e.changes = mine.filter(function(m){ return m.kind === "change"; }).map(took);
       e.answers = mine.filter(function(m){ return m.kind === "answer"; }).map(function(m){ var y = bsMineOut(m); y.hat = m.hat || q.hat; if(m.on) y.question = m.on; return y; });
@@ -13280,7 +13350,7 @@ function bsFromEntry(q, e){
     if(e.killed === true){ a.killed[q.idea.id] = true; any = true; }
     (Array.isArray(e.read) ? e.read : []).forEach(function(h){ if(bsComment(q, h) !== null){ a.read[h] = true; any = true; } });
     var hatOf = function(y){ return BS_ALL.indexOf(y && y.hat) !== -1 ? y.hat : q.hat; };
-    var tookIn = function(kind){ return function(y){ var x = { kind: kind, hat: hatOf(y) }; if(y && typeof y.comment === "string" && y.comment.trim()) x.on = y.comment; addMine(y, x); }; };
+    var tookIn = function(kind){ return function(y){ if(kind === "change" && y && y.by === "you"){ addMine(y, { kind: kind }); return; } var x = { kind: kind, hat: hatOf(y) }; if(y && typeof y.comment === "string" && y.comment.trim()) x.on = y.comment; addMine(y, x); }; };
     (Array.isArray(e.taken) ? e.taken : []).forEach(tookIn("taken"));
     (Array.isArray(e.changes) ? e.changes : []).forEach(tookIn("change"));
     (Array.isArray(e.answers) ? e.answers : []).forEach(function(y){ var x = { kind: "answer", hat: hatOf(y) }; if(y && typeof y.question === "string") x.on = y.question; addMine(y, x); });
@@ -13487,12 +13557,12 @@ function bsBackLabel(){
 }
 function renderHat(q){
   customOpen = false;
-  if(bsLastQ && bsLastQ !== q.id){ var pq = bsQ(bsLastQ); if(pq) bsCommitDrafts(pq); bsTalk.reply = null; }
+  if(bsLastQ && bsLastQ !== q.id){ var pq = bsQ(bsLastQ); if(pq) bsCommitDrafts(pq); bsTalk.open = false; }
   if(bsTalk.pending && bsTalk.pending.idx !== state.idx) bsTalkDrop();
   bsLastQ = q.id;
   var sk = screenKey(), fresh = bsScreen !== sk;
   if(fresh){ bsScreen = sk; bsPose = "talk"; bsSettle(q, 2600); }
-  var h = bsTopHTML(q);
+  var side = bsBoardOn && bsRoomy(), h = (side ? '<div class="tkgrid">' : '') + bsTopHTML(q);
   h += '<div class="qcard bscard bs-' + esc(q.role === "council" ? "blue" : q.hat) + ' bsr-' + esc(q.role) + '">';
   if(bsOld()) h += bsRetiredCard(q);
   else if(q.role === "hold" || q.role === "spark") h += bsTalkCard(q);
@@ -13502,9 +13572,13 @@ function renderHat(q){
   else if(q.role === "extras") h += bsExtrasCard(q);
   else if(q.role === "council") h += bsCouncilCard(q);
   else if(q.role === "order") h += bsOrderCard(q);
-  h += '</div>';
+  h += side ? '</div></div>' : '</div>';
   h += '<div class="controls"><button type="button" class="btn sec" data-action="back"' + (state.idx === 0 ? " disabled" : "") + '>' + esc(bsBackLabel()) + '</button><span class="spacer"></span><button type="button" class="btn" data-action="bs-next">' + esc(bsNextLabel()) + '</button></div>';
+  var skw = bsStkBox();
+  if(skw && skw.getAttribute("data-q") !== null) bsStkTop = { id: skw.getAttribute("data-q"), at: skw.scrollTop };
   document.getElementById("app").innerHTML = h;
+  skw = bsStkBox();
+  if(skw) skw.setAttribute("data-q", q.id);
   bsTalkAfter(q);
   bsBinRefresh();
 }
@@ -13529,14 +13603,31 @@ function bsPleased(q){ bsSetPose("pleased"); bsSettle(q, 1600); }
    way to a step: any press finishes it, so nothing waits on a timer to become usable. Round 1's talk is one screen to
    the focus code (screenKey), so the box keeps the cursor as the talk crosses from one hat's card to the next, and
    what you type in its box stays there until you send it or leave the talk. */
-var bsTalk = { cur: {}, reply: null, pending: null, fresh: null, freshOut: null, freshStk: null };
-var BS_SAID = { change: "Taking this as a change.", taken: "Taking this as a new idea.", words: "Using this as the idea's words." };
+var bsTalk = { cur: {}, open: false, pending: null, fresh: null, freshOut: null, freshStk: null };
+var BS_TOOK = "Taking this as a new idea.";
+/* Whether the card showing is an idea before the council, and whether the screen has room for the idea beside the
+   chat. Without it, the idea is folded over the chat. */
+var bsBoardOn = false, bsStkTop = null;
+function bsRoomy(){ try{ return window.matchMedia("(min-width: 1200px)").matches; }catch(e){ return true; } }
+function bsIdeaUp(q){
+  if(!q || !isHat(q) || q.role !== "council" || bsOld()) return false;
+  var kd = bsA(q).killed || {};
+  return !bsCouncilSkipped(q, QUESTIONS, state.answers) && !(own(kd, q.idea.id) && kd[q.idea.id]);
+}
+/* Before a card is drawn: the page takes the council's shape, and the companion its place on the board. */
+function bsStageSet(){
+  var on = bsIdeaUp(QUESTIONS[state.idx]), el = document.documentElement;
+  if(on === bsBoardOn) return;
+  bsBoardOn = on;
+  el.classList.toggle("tkboard", on);
+  placeCompanion();
+}
 var BS_TALK_ICO = {
   prev: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   next: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   send: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg>'
 };
-function bsTalkFresh(){ bsTalkDrop(); bsTalk.cur = {}; bsTalk.reply = null; bsTalk.fresh = null; bsTalk.freshOut = null; bsTalk.freshStk = null; }
+function bsTalkFresh(){ bsTalkDrop(); bsTalk.cur = {}; bsTalk.open = false; bsStkTop = null; bsTalk.fresh = null; bsTalk.freshOut = null; bsTalk.freshStk = null; }
 /* Which talk a card belongs to, if any. */
 function bsTalkOf(q){
   if(!q || !isHat(q) || bsOldQs(QUESTIONS)) return null;
@@ -13603,7 +13694,8 @@ function bsTalkDraw(follow){
   try{ lift = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--lift")) || 0; }catch(e){}
   var by = at - (Math.min(window.innerHeight - lift, bar ? bar.getBoundingClientRect().top : window.innerHeight) - 4);
   if(!follow) by = Math.min(by, at - was);
-  if(by < 1) return;
+  /* A chat that already ends at the bar stays put, or every message would nudge the page. */
+  if(by < 5) return;
   try{ window.scrollBy({ top: by, behavior: follow && !reducedMotion() ? "smooth" : "auto" }); }catch(e){ window.scrollBy(0, by); }
 }
 function bsTalkMove(talk, to, typing){
@@ -13629,6 +13721,7 @@ function bsTalkLand(talk, to){
   if(!st) return;
   if(talk === "r1" && st.q !== cur()){ bsSeenNow(cur()); state.idx = QUESTIONS.indexOf(st.q); saveState(); }
   bsTalk.cur[talk] = to;
+  bsTalk.open = false;
   bsTalk.fresh = talk + "#" + to;
   bsTalkRead(st);
   bsTalkDraw(true);
@@ -13654,8 +13747,6 @@ function bsTalkPrev(){
   var talk = bsTalkOf(cur());
   if(!talk) return;
   var steps = bsTalkSteps(talk), i = bsTalkCur(talk, steps);
-  /* An answer you've started stays an answer to its comment; with nothing typed, going back lets the comment go. */
-  if(!String(bsDraft[bsTalkKey(talk)] || "").trim()) bsTalk.reply = null;
   if(i > 0) bsTalkMove(talk, i - 1, false); else bsTalkLeave(talk, -1);
 }
 /* A comment counts as read once its message is the current one. */
@@ -13668,8 +13759,9 @@ function bsTalkRead(st){
 function bsLive(q){ var a = bsA(q); return (Array.isArray(a.mine) ? a.mine : []).filter(function(m){ return !m.killed; }); }
 function bsTalkTook(q, m, kind){ return bsLive(q).some(function(c){ return bsTookFrom(c, kind, m.hat, m.say, q); }); }
 function bsTalkIsWords(q, m){ var bw = bsBlueWords(m.hat, m.say); return !!bw && bsIdeaWords(q, bsA(q)) === bw && bw !== q.idea.text; }
-/* Your answers, and your companion's replies when you take a comment, after the message they answer. An answer whose
-   spark has gone from a newer version of the round stays with that hat's first spark. */
+/* Your answers, after the message they answer. What you take from a comment shows on the comment itself and on the idea,
+   so it says nothing here, but for a comment taken as a new idea in an older wizard. An answer whose spark has gone
+   from a newer version of the round stays with that hat's first spark. */
 function bsTalkReplies(q, m){
   var out = [];
   if(m.kind === "ask" || m.kind === "spark"){
@@ -13681,10 +13773,9 @@ function bsTalkReplies(q, m){
   } else if(m.kind === "say"){
     bsLive(q).forEach(function(c){
       if(!c.kind || !bsTookFrom(c, c.kind, m.hat, m.say, q)) return;
-      if(c.kind === "answer") out.push({ t: "out", quote: m, text: c.text, key: q.id + "/" + c.id });
-      else if(c.kind === "change" || c.kind === "taken") out.push({ t: "out", quote: m, text: BS_SAID[c.kind], key: q.id + "/" + c.id, note: c.kind === "taken" ? "Added below as a new idea" : "" });
+      if(c.kind === "answer") out.push({ t: "out", text: c.text, key: q.id + "/" + c.id });
+      else if(c.kind === "taken") out.push({ t: "out", quote: m, text: BS_TOOK, key: q.id + "/" + c.id, note: "Added below as a new idea" });
     });
-    if(bsTalkIsWords(q, m)) out.push({ t: "out", quote: m, text: BS_SAID.words, key: q.id + "/words" });
   }
   return out;
 }
@@ -13722,19 +13813,15 @@ function bsTalkQuote(m, one){
   var lab = m.kind === "spark" ? BS_WHO[m.hat].name + "'s spark" : BS_WHO[m.hat].name;
   return '<span class="tkquote bs-' + m.hat + (one ? " one" : "") + '"><b>' + esc(lab) + '</b><span ' + dirA(m.say) + '>' + esc(m.say) + '</span></span>';
 }
-/* The buttons under the message showing: Take as a new idea, Take as a change, Use as the idea's words on Cap's
-   version, and Answer it under a question. What you did turns into a check. */
+/* The buttons under the message showing, which point at the idea: Take as a change, and beside it, on Cap's version, Use
+   as the idea's words. What you did turns into a check. */
+var BS_CHEV = '<svg viewBox="0 0 34 20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l6 6-6 6"/><path d="M14 4l6 6-6 6"/><path d="M24 4l6 6-6 6"/></g></svg>';
 function bsTalkKeys(q, m){
   if(m.kind !== "say") return "";
-  var done = function(label, cls){ return '<button type="button" class="done' + (cls ? " " + cls : "") + '" aria-disabled="true">' + BS_CHECK + ' ' + label + '</button>'; };
-  var take = function(how, label, cls){ return '<button type="button"' + (cls ? ' class="' + cls + '"' : '') + ' data-action="bs-take" data-hat="' + m.hat + '" data-n="' + m.n + '" data-how="' + how + '">' + label + '</button>'; };
-  var h = bsTalkTook(q, m, "taken") ? done("New idea") : take("idea", "Take as a new idea");
-  h += bsTalkTook(q, m, "change") ? done("Taken as a change") : take("change", "Take as a change");
-  if(bsBlueWords(m.hat, m.say)) h += bsTalkIsWords(q, m) ? done("The idea's words now", "full") : take("words", "Use as the idea's words", "full");
-  if(bsAsks(m.say)){
-    var on = !!(bsTalk.reply && bsTalk.reply.q === q.id && bsTalk.reply.say === m.say);
-    h += bsTalkTook(q, m, "answer") ? done("Answered", "full") : '<button type="button" class="full' + (on ? " on" : "") + '" data-action="bs-talk-reply" data-hat="' + m.hat + '" data-n="' + m.n + '" aria-pressed="' + on + '">' + (on ? "Answering below" : "Answer it") + '</button>';
-  }
+  var up = bsRoomy() ? "" : " up", done = function(label){ return '<span class="tktook">' + BS_CHECK + ' ' + label + '</span>'; };
+  var take = function(how, label){ return '<button type="button" class="tkarr ' + how + up + '" data-action="bs-take" data-hat="' + m.hat + '" data-n="' + m.n + '" data-how="' + how + '"><span>' + label + '</span>' + BS_CHEV + '</button>'; };
+  var h = bsTalkTook(q, m, "change") ? done("On the idea") : take("change", "Take as a change");
+  if(bsBlueWords(m.hat, m.say)) h += bsTalkIsWords(q, m) ? done("The idea's words now") : take("words", "Use as the idea's words");
   return '<div class="tkkb" role="group" aria-label="What to do with this">' + h + '</div>';
 }
 /* On a message you've moved past, its buttons fold into what you did with it. */
@@ -13742,8 +13829,7 @@ function bsTalkDone(q, m){
   if(m.kind !== "say") return "";
   var out = [];
   if(bsTalkTook(q, m, "taken")) out.push("New idea");
-  if(bsTalkTook(q, m, "change")) out.push("Change");
-  if(bsTalkTook(q, m, "answer")) out.push("Answered");
+  if(bsTalkTook(q, m, "change")) out.push("On the idea");
   if(bsTalkIsWords(q, m)) out.push("The idea's words");
   return out.length ? '<div class="tkdone">' + out.map(function(t){ return '<span>' + BS_CHECK + ' ' + t + '</span>'; }).join("") + '</div>' : "";
 }
@@ -13784,17 +13870,18 @@ function bsTalkHTML(talk){
   });
   return { html: h, f: f };
 }
-/* The box at the bottom: in round 1 it answers the question showing; on the council it writes a variant, or your
-   answer to the comment Answer it quoted. */
+/* The box at the bottom answers the message showing: in round 1 the question, on the council the hat, and there the
+   reply sticks to the idea. Enter with nothing written goes to the next message. */
 function bsTalkKey(talk){ return "talk:" + (talk === "r1" ? "r1" : talk.slice(2)); }
 function bsTalkBox(talk){
-  var q = cur(), replying = talk !== "r1" && bsTalk.reply && bsTalk.reply.q === q.id, key = bsTalkKey(talk), ph, hint;
-  if(talk === "r1"){ ph = "Your answer..."; hint = "Enter sends it, and the next question comes. Shift+Enter starts a new line."; }
-  else if(replying){ ph = "Your answer to " + BS_WHO[bsTalk.reply.hat].name + "..."; hint = "Your answer sticks to the idea. Enter sends it."; }
-  else { ph = "Write a variant of this idea..."; hint = "A variant joins the new ideas below. Enter sends it."; }
+  var q = cur(), key = bsTalkKey(talk), steps = bsTalkSteps(talk), i = bsTalkCur(talk, steps), last = i >= steps.length - 1, ph, hint;
+  if(talk === "r1"){ ph = "Your answer..."; hint = "Enter sends it. Empty, it skips to the " + (last ? "suggestions." : "next question."); }
+  else {
+    ph = i < 0 ? "Write a change to this idea..." : "Reply to " + BS_WHO[steps[i].m.hat].name + "...";
+    hint = "Enter sends it. Empty, it " + (!last ? "skips to the next message." : (QUESTIONS[state.idx + 1] || {}).role === "council" ? "opens the next idea." : "goes on.");
+  }
   var v = own(bsDraft, key) ? bsDraft[key] : "";
   var h = '<div class="tkcomp">';
-  if(replying) h += '<div class="tkreply">' + bsTalkQuote(bsTalk.reply.m) + '<button type="button" data-action="bs-talk-unreply" aria-label="Stop answering">' + BS_KILL + '</button></div>';
   h += '<div class="tkline"><label class="srx" for="tkbox">' + esc(ph) + '</label><textarea id="tkbox" dir="auto" rows="1" data-role="bs-field" data-key="' + esc(key) + '" placeholder="' + esc(ph) + '" aria-describedby="tkhint">' + esc(v) + '</textarea>';
   h += '<button type="button" class="tksend" id="tksend" data-action="bs-talk-send" aria-label="Send"' + (String(v).trim() ? '' : ' disabled') + '>' + BS_TALK_ICO.send + '</button></div>';
   return h + '<div class="tkhint" id="tkhint">' + esc(hint) + '</div></div>';
@@ -13809,7 +13896,7 @@ function bsTalkChin(talk, f){
 /* The device: a header with the six hats (those with nothing to say on this idea greyed), the talk, the box, and the
    arrows on its chin. */
 function bsDeviceHTML(talk){
-  var c = bsTalkHTML(talk), f = c.f, q = cur(), speaks = {};
+  var c = bsTalkHTML(talk), f = c.f, q = cur(), speaks = {}, pin = talk !== "r1" && !bsRoomy();
   (q.council || []).forEach(function(x){ speaks[x.hat] = true; });
   var stack = BS_ALL.map(function(hat){ return bsTalkAv(hat, "still", talk !== "r1" && !speaks[hat] ? "dim" : ""); }).join("");
   var title = talk === "r1" ? "Round 1" : "The council", typing = f.ahead && (talk !== "r1" || bsTalk.pending) ? f.ahead.m.hat : null, sub;
@@ -13819,19 +13906,25 @@ function bsDeviceHTML(talk){
   var nl = bsTalkChin(talk, f), prevOff = f.i <= 0 && !bsTalk.pending && (talk === "r1" || state.idx === 0);
   /* Where you are in the talk: a dot per message, or on a phone, and past 22 messages, a count. */
   var dots = f.steps.length < 2 ? "" : (f.steps.length > 22 ? "" : '<span class="tkdotrow">' + f.steps.map(function(s, k){ return '<span class="tkdot bs-' + s.m.hat + (k <= f.i ? " on" : "") + (k === f.i ? " cur" : "") + '"></span>'; }).join("") + '</span>') + '<span class="tkcount">' + (f.i + 1) + ' of ' + f.steps.length + '</span>';
-  var h = '<div class="tkwrap"><div class="tkdev" role="region" aria-label="' + esc(title) + '"><div class="tkscr"><div class="tkhdr"><span class="tkstack">' + stack + '</span><span class="tkhtx"><b>' + esc(title) + '</b>' + sub + '</span></div>';
-  h += '<div class="tkmsgs" id="tkmsgs">' + c.html + '</div>' + bsTalkBox(talk) + '</div>';
+  var h = '<div class="tkwrap"><div class="tkdev" role="region" aria-label="' + esc(title) + '"><div class="tkscr">' + (pin ? bsPinHTML(q) : '') + '<div class="tkhdr"><span class="tkstack">' + stack + '</span><span class="tkhtx"><b>' + esc(title) + '</b>' + sub + '</span></div>';
+  h += (pin && bsTalk.open ? '<div class="tksheet" id="tksheet">' + bsIdeaHTML(q) + '</div>' : '<div class="tkmsgs" id="tkmsgs">' + c.html + '</div>' + bsTalkBox(talk)) + '</div>';
   h += '<div class="tkchin"><button type="button" class="tknav pv" data-action="bs-talk-prev" aria-label="Back"' + (prevOff ? ' disabled' : '') + '>' + BS_TALK_ICO.prev + '<span class="lb">Back</span></button>';
   h += '<span class="tkdots" aria-hidden="true">' + dots + '</span><button type="button" class="tknav nx" data-action="bs-talk-next">' + nl.av + '<span class="lb">' + esc(nl.t) + '</span>' + BS_TALK_ICO.next + '</button></div></div></div>';
   return h;
 }
 /* After a card is drawn: a talk scrolls to its newest message, and the comment showing counts as read. */
 /* On a computer, the chat fits the window below where it starts when its step opens, so its answer box is never under
-   the bar: it keeps its full height where there is room, and goes no shorter than 240 px. A phone scrolls to it.
-   What you stick onto the idea, the ideas a merged idea came from, and an open context don't count, and the height
-   holds while you stay on the step, so the chat never gets shorter as the idea grows above it. */
+   the bar: it keeps its full height where there is room, and goes no shorter than 240 px. A phone scrolls to it. An open
+   context doesn't count, and the height holds while you stay on the step. The board beside it ends where the chat
+   does, and its stickers scroll. */
 var bsDevHeld = null;
-function bsDevFit(){
+function bsDevFit(){ bsChatFit(); bsBoardFit(); }
+function bsBoardFit(){
+  var b = document.querySelector("#app .tkright .tkidea"), dev = document.querySelector("#app .tkdev");
+  if(!b || !dev) return;
+  b.style.maxHeight = Math.max(320, Math.round(dev.getBoundingClientRect().bottom - b.getBoundingClientRect().top)) + "px";
+}
+function bsChatFit(){
   try{
     var scr = document.querySelector("#app .tkscr");
     if(!scr) return;
@@ -13842,7 +13935,7 @@ function bsDevFit(){
     if(bsDevHeld && bsDevHeld.key === key){ if(bsDevHeld.h) scr.style.height = bsDevHeld.h + "px"; return; }
     var app = document.getElementById("app"), bar = document.querySelector("#app > .controls"), chin = document.querySelector("#app .tkchin"), dev = document.querySelector("#app .tkdev");
     var y0 = Math.max(0, app.getBoundingClientRect().top + window.scrollY - head - 8), grown = 0;
-    document.querySelectorAll("#app .tkidea .tkstks, #app .tkidea .bsmgl, #app .ctx .ctxbody:not([hidden])").forEach(function(el){
+    document.querySelectorAll("#app .ctx .ctxbody:not([hidden])").forEach(function(el){
       var cs = getComputedStyle(el);
       grown += el.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
     });
@@ -13854,6 +13947,7 @@ function bsDevFit(){
     if(bsDevHeld.h) scr.style.height = bsDevHeld.h + "px";
   }catch(e){}
 }
+function bsStkBox(){ return document.getElementById("tksheet") || document.querySelector("#app .tkright .tkstks"); }
 function bsTalkAfter(q){
   bsDevFit();
   var talk = bsTalkOf(q), m = document.getElementById("tkmsgs");
@@ -13861,6 +13955,13 @@ function bsTalkAfter(q){
     var steps = bsTalkSteps(talk), i = bsTalkCur(talk, steps);
     if(i >= 0 && !bsTalk.pending) bsTalkRead(steps[i]);
     m.scrollTop = m.scrollHeight;
+  }
+  /* The stickers stay where you had them, and a new one comes into view. */
+  var sk = bsStkBox();
+  if(sk){
+    if(bsStkTop && bsStkTop.id === q.id) sk.scrollTop = bsStkTop.at;
+    var nw = bsTalk.freshStk ? document.querySelector('#app .tkstk[data-card="' + bsAttr(bsTalk.freshStk) + '"]') : sk.querySelector(".tkadd.open");
+    if(nw){ var a = nw.getBoundingClientRect(), b = sk.getBoundingClientRect(); if(a.bottom > b.bottom) sk.scrollTop += Math.min(a.bottom - b.bottom + 12, a.top - b.top - 12); else if(a.top < b.top) sk.scrollTop -= b.top - a.top + 12; }
   }
   bsTalk.fresh = null; bsTalk.freshOut = null; bsTalk.freshStk = null;
 }
@@ -13883,30 +13984,112 @@ function bsTear(key){
 }
 function bsLastQuestion(t){ var m = String(t || "").match(/[^.!?]*\?["'”’)\]]*\s*$/); return m ? m[0].trim() : String(t || ""); }
 function bsStickerHTML(c){
-  var h = '<div class="tkstk bs-' + esc(c.hat) + (bsTalk.freshStk === c.key ? " lit" : "") + '" role="listitem" data-card="' + esc(c.key) + '"><div class="tkpaper" style="clip-path:' + bsTear(c.key) + '"><span class="tkstkf" aria-hidden="true">' + bsTalkFace(bsArt(c.hat, "still")) + '</span><span class="tkstkb">';
+  var who = c.self ? bsCompAv("tkstkf") + 'Your change' : '<span class="tkstkf" aria-hidden="true">' + bsTalkFace(bsArt(c.hat, "still")) + '</span>' + (c.kind === "answer" ? '<span class="srx">Your reply to </span>' : '<span class="srx">A change from </span>') + esc(BS_WHO[c.hat].name);
+  var h = '<div class="tkstk bs-' + esc(c.hat) + (c.self ? " own" : "") + (bsTalk.freshStk === c.key ? " lit" : "") + '" role="listitem" data-card="' + esc(c.key) + '"><div class="tkpaper" style="clip-path:' + bsTear(c.key) + '"><span class="tkstkl">' + who + '</span>';
+  if(c.kind === "answer") h += '<p class="tkq" title="' + esc(c.on) + '" ' + dirA(c.on) + '>' + esc(bsLastQuestion(c.on)) + '</p>';
   if(bsEdit === c.key){
     var ek = "edit:" + c.key;
-    h += '<span class="tkstkl">' + (c.kind === "answer" ? "Your answer" : "Change") + '</span><textarea dir="auto" class="bsedit" data-role="bs-field" data-key="' + esc(ek) + '" aria-label="Edit" rows="2">' + esc(own(bsDraft, ek) ? bsDraft[ek] : c.text) + '</textarea><span class="tkstkrow"><button type="button" class="btn sm" data-action="bs-edit-save" data-key="' + esc(c.key) + '">Save</button><button type="button" class="btn sec sm" data-action="bs-edit-cancel">Cancel</button></span>';
-  } else if(c.kind === "answer"){
-    h += '<span class="tkstkl">' + esc(BS_WHO[c.hat].name) + ' asked</span><p class="tkq" ' + dirA(c.on) + '>' + esc(bsLastQuestion(c.on)) + '</p><p class="tka" id="bst-' + esc(c.key) + '" ' + dirA(c.text) + '><b>You:</b> ' + esc(c.text) + '<button type="button" class="tkstke" data-action="bs-edit" data-key="' + esc(c.key) + '" aria-describedby="bst-' + esc(c.key) + '">Edit</button></p>';
+    h += '<textarea dir="auto" class="bsedit" data-role="bs-field" data-key="' + esc(ek) + '" aria-label="Edit" rows="2">' + esc(own(bsDraft, ek) ? bsDraft[ek] : c.text) + '</textarea><span class="tkstkrow"><button type="button" class="btn sm" data-action="bs-edit-save" data-key="' + esc(c.key) + '">Save</button><button type="button" class="btn sec sm" data-action="bs-edit-cancel">Cancel</button></span>';
   } else {
-    h += '<span class="tkstkl">Change, from ' + esc(BS_WHO[c.hat].name) + '</span><p id="bst-' + esc(c.key) + '" ' + dirA(c.text) + '>' + esc(c.text) + '<button type="button" class="tkstke" data-action="bs-edit" data-key="' + esc(c.key) + '" aria-describedby="bst-' + esc(c.key) + '">Edit</button></p>';
+    h += '<p' + (c.kind === "answer" || c.self ? ' class="tka"' : '') + ' id="bst-' + esc(c.key) + '" ' + dirA(c.text) + '>' + (c.kind === "answer" ? '<b>You:</b> ' : '') + esc(c.text) + '<button type="button" class="tkstke" data-action="bs-edit" data-key="' + esc(c.key) + '" aria-describedby="bst-' + esc(c.key) + '">Edit</button></p>';
   }
-  return h + '</span><button type="button" class="tkstkx" data-action="bs-kill" data-key="' + esc(c.key) + '" aria-label="Take it off the idea" aria-describedby="bst-' + esc(c.key) + '" title="Take it off">' + BS_KILL + '</button></div></div>';
+  return h + '<button type="button" class="tkstkx" data-action="bs-kill" data-key="' + esc(c.key) + '" aria-label="Take it off the idea" aria-describedby="bst-' + esc(c.key) + '" title="Take it off">' + BS_KILL + '</button></div></div>';
 }
-/* The idea on its own card: its words (your rewrite, marked), where it came from, the cards a merged idea came from
+/* Everything on the idea: the changes you took and your replies to the hats. */
+function bsStuck(q){ return bsMineHere(q, function(c){ return c.kind === "change" || c.kind === "answer"; }); }
+/* The stickers, in two columns, and an empty one at the end for a change of your own. */
+function bsStksHTML(q){
+  var k = "add:" + q.id, v = own(bsDraft, k) ? bsDraft[k] : "", col = ["", ""];
+  var items = bsStuck(q).map(bsStickerHTML);
+  items.push(bsBoxOpen[k] ? '<div class="tkadd open"><textarea dir="auto" data-role="bs-field" data-key="' + esc(k) + '" aria-label="Your change" placeholder="Your change..." rows="2">' + esc(v) + '</textarea><span class="tkstkrow"><button type="button" class="btn sm" data-action="bs-add" data-key="' + esc(k) + '"' + (v.trim() ? '' : ' disabled') + '>Add</button><button type="button" class="btn sec sm" data-action="bs-box-close" data-key="' + esc(k) + '">Cancel</button></span></div>'
+    : '<button type="button" class="tkadd" data-action="bs-box-open" data-key="' + esc(k) + '">+ Add a change</button>');
+  items.forEach(function(x, i){ col[i % 2] += x; });
+  return '<div class="tkstks" role="list" aria-label="Changes to this idea"><div class="tkscol" role="presentation">' + col[0] + '</div><div class="tkscol" role="presentation">' + col[1] + '</div></div>';
+}
+/* While you hover over Take as a change, or reach it with the keyboard, a faint sticker shows where it would land. */
+function bsGhost(btn){
+  bsGhostOff();
+  var q = bsCur(), cols = document.querySelectorAll("#app .tkright .tkscol");
+  if(!btn || !q || q.role !== "council" || cols.length < 2) return;
+  var hat = btn.getAttribute("data-hat"), say = bsSays(q, hat)[parseInt(btn.getAttribute("data-n") || "0", 10) || 0];
+  if(say === undefined) return;
+  var n = bsStuck(q).length, add = document.querySelector("#app .tkright .tkadd"), d = document.createElement("div");
+  d.innerHTML = bsStickerHTML({ key: "ghost/" + n, hat: hat, text: say, kind: "change" });
+  var g = d.firstChild;
+  g.className += " ghost";
+  g.setAttribute("aria-hidden", "true");
+  g.querySelectorAll("button").forEach(function(b){ b.remove(); });
+  cols[n % 2].insertBefore(g, add && add.parentNode === cols[n % 2] ? add : null);
+  /* The empty sticker steps aside as it will, unless you're writing in it. */
+  if(add && !add.classList.contains("open")) cols[(n + 1) % 2].appendChild(add);
+  var sk = bsStkBox(), a = g.getBoundingClientRect(), b = sk.getBoundingClientRect();
+  if(a.bottom > b.bottom) sk.scrollTop += Math.min(a.bottom - b.bottom + 12, a.top - b.top - 12);
+}
+function bsGhostOff(){
+  var g = document.querySelector("#app .tkstk.ghost");
+  if(!g) return;
+  var cols = document.querySelectorAll("#app .tkright .tkscol"), add = document.querySelector("#app .tkright .tkadd");
+  g.remove();
+  if(add && !add.classList.contains("open") && cols.length > 1) cols[bsStuck(bsCur()).length % 2].appendChild(add);
+}
+/* Only a pointer that moved shows it, or focus from the keyboard: a button that lands under a resting pointer, or that
+   gets the focus after a click, doesn't. */
+["mousemove", "focusin"].forEach(function(tp){ document.addEventListener(tp, function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest("#app .tkarr.change") : null;
+  if(b && !(tp === "mousemove" && document.querySelector("#app .tkstk.ghost")) && !(tp === "focusin" && !b.matches(":focus-visible"))) bsGhost(b);
+}); });
+["mouseout", "focusout"].forEach(function(tp){ document.addEventListener(tp, function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest("#app .tkarr.change") : null;
+  /* Pressing the empty sticker leaves it where it is, or it would move from under the press. */
+  if(b && !(ev.relatedTarget && (b.contains(ev.relatedTarget) || (tp === "focusout" && ev.relatedTarget.closest && ev.relatedTarget.closest(".tkadd"))))) bsGhostOff();
+}); });
+/* A change you took flies from its button to its place on the board, or to the count on the folded idea. */
+function bsFly(from, key, html){
+  if(!from || reducedMotion()) return;
+  var el = document.querySelector('#app .tkstk[data-card="' + bsAttr(key) + '"]'), pin = el ? null : document.querySelector("#app .tkpin .tkn"), c;
+  if(el) c = el.cloneNode(true);
+  else if(pin){ var d = document.createElement("div"); d.innerHTML = html; c = d.firstChild; }
+  else return;
+  var to = (el || pin).getBoundingClientRect(), w = el ? to.width : 210;
+  c.classList.remove("lit");
+  c.classList.add("fly");
+  c.setAttribute("aria-hidden", "true");
+  c.removeAttribute("data-card");
+  c.querySelectorAll("[id]").forEach(function(x){ x.removeAttribute("id"); });
+  c.style.cssText = "left:" + from.left + "px;top:" + from.top + "px;width:" + w + "px";
+  document.body.appendChild(c);
+  if(el){ el.classList.remove("lit"); el.style.visibility = "hidden"; }
+  else pin.parentNode.classList.add("got");
+  c.getBoundingClientRect();
+  if(el) c.style.transform = "translate(" + (to.left - from.left) + "px," + (to.top - from.top) + "px)";
+  else { c.style.transformOrigin = "0 0"; c.style.transform = "translate(" + (to.left - from.left) + "px," + (to.top - from.top) + "px) scale(.25)"; c.style.opacity = "0"; }
+  setTimeout(function(){ c.remove(); if(el) el.style.visibility = ""; }, 520);
+}
+/* The idea folded over the chat. */
+function bsPinHTML(q){
+  var n = bsStuck(q).length, words = bsIdeaWords(q, bsA(q));
+  return '<button type="button" class="tkpin" id="tkpin" data-action="bs-pin" aria-expanded="' + !!bsTalk.open + '"><b ' + dirA(words) + '>' + esc(words) + '</b><span class="tkn">' + esc(plural(n, "change", "changes")) + '</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+}
+function bsPinToggle(){
+  bsTalk.open = !bsTalk.open;
+  bsStkTop = null;
+  scrollKeep(render);
+  focusQuiet("#tkpin");
+}
+/* The idea on its pinboard: its words (your rewrite, marked), where it came from, the cards a merged idea came from
    behind a button, Rewrite, the cross that kills it, and what you stuck onto it. */
-function bsIdeaHTML(q, a, key, from){
-  var d = q.idea, words = bsIdeaWords(q, a), changed = words !== d.text;
+function bsIdeaHTML(q){
+  var a = bsA(q), d = q.idea, key = q.id + "/" + d.id, from = d.extra ? "An extra from " + bsName(d.hat) + (d.from ? ": " + d.from : "") : (d.from || (d.by === "you" || d.by === "merged" ? "" : "Suggested by " + bsName(d.by)));
+  var words = bsIdeaWords(q, a), changed = words !== d.text;
   var tag = d.by === "you" ? '<span class="bsyours">Yours</span>' : '<span class="bsby">' + esc(bsByLabel(d.by)) + '</span>';
-  var h = '<div class="tkidea bs-' + esc(d.hat) + (d.by === "you" ? " mine" : "") + '" id="tkidea" data-card="' + esc(key) + '"><div class="tkitop">' + tag;
+  var h = '<div class="tkidea bs-' + esc(d.hat) + (d.by === "you" ? " mine" : "") + '" id="tkidea" data-card="' + esc(key) + '"><div class="tknote"><div class="tkitop">' + tag;
   h += '<button type="button" class="bskill tkkill" data-action="bs-kill" data-key="' + esc(key) + '" aria-label="Kill this idea" title="Kill this idea">' + BS_KILL + '</button></div>';
   if(bsRw === q.id){
     var k = "rw:" + q.id;
     h += '<label class="srx" for="bsrw">Rewrite the idea</label><textarea id="bsrw" class="bsedit" dir="auto" data-role="bs-field" data-key="' + esc(k) + '" rows="3">' + esc(own(bsDraft, k) ? bsDraft[k] : words) + '</textarea>';
     h += '<div class="tkifoot"><button type="button" class="btn sm" data-action="bs-rw-save">Save</button><button type="button" class="btn sec sm" data-action="bs-rw-cancel">Cancel</button><span class="bshint">Enter saves, Shift+Enter starts a new line.</span></div>';
   } else {
-    h += '<p class="tkwords" id="bst-' + esc(key) + '" ' + dirA(words) + '>' + (changed ? bsDiffHTML(d.text, words) : esc(words)) + '</p>';
+    h += '<p class="tkwords' + (words.length > 210 ? " long" : "") + '" id="bst-' + esc(key) + '" ' + dirA(words) + '>' + (changed ? bsDiffHTML(d.text, words) : esc(words)) + '</p>';
     if(from) h += '<small class="tkfrom" ' + dirA(from) + '>' + esc(from) + '</small>';
     if(changed) h += '<small class="tkfrom">Your words, marked against the original: struck words are gone, highlighted words are new.</small>';
     h += '<div class="tkifoot"><button type="button" class="btn sec sm" data-action="bs-rw">Rewrite</button>';
@@ -13915,23 +14098,20 @@ function bsIdeaHTML(q, a, key, from){
     h += '</div>';
     if(d.merged && d.merged.length && bsBoxOpen["mg:" + q.id]) h += '<ul class="bsmgl" aria-label="The ideas it came from">' + d.merged.map(function(m){ return '<li class="bs-' + esc(m.hat || (m.by === "you" ? d.hat : m.by)) + '"><span class="bsbytag' + (m.by === "you" ? " you" : "") + '">' + esc(m.by === "you" ? "You" : bsName(m.by)) + '</span><span ' + dirA(m.text) + '>' + esc(m.text) + (m.from ? '<small ' + dirA(m.from) + '>' + esc(m.from) + '</small>' : '') + '</span></li>'; }).join("") + '</ul>';
   }
-  var st = bsMineHere(q, function(c){ return c.kind === "change" || c.kind === "answer"; });
-  if(st.length) h += '<div class="tkstks" role="list" aria-label="What you stuck onto this idea">' + st.map(bsStickerHTML).join("") + '</div>';
-  return h + '</div>';
+  return h + '</div>' + bsStksHTML(q) + '</div>';
 }
-/* What you took as a new idea, and your variants: new ideas, below the talk. */
+/* New ideas kept from an older wizard, where a comment could be taken as one and the box wrote variants. */
 function bsNewIdeasHTML(q){
   var mine = bsMineHere(q, function(c){ return c.kind !== "change" && c.kind !== "answer"; });
   return mine.length ? '<div class="tkbelow"><h3 class="bssub2">New ideas from this one</h3>' + bsGrid(mine, {}, "New ideas from this one") + '</div>' : '';
 }
 function bsCouncilCard(q){
-  var a = bsA(q), d = q.idea, kd = a.killed || {}, key = q.id + "/" + d.id, tp = bsTopic();
+  var a = bsA(q), d = q.idea, kd = a.killed || {}, key = q.id + "/" + d.id, tp = bsTopic(), up = bsIdeaUp(q);
   var all = QUESTIONS.filter(function(x){ return x.role === "council"; });
-  var h = '<div class="qtopic" ' + dirA(tp.title) + '>' + esc(tp.title) + '</div><h2 class="qtitle srx" id="qh" tabindex="-1">Idea ' + (all.indexOf(q) + 1) + ' of ' + all.length + ': ' + esc(d.text) + '</h2>';
-  var from = d.extra ? "An extra from " + bsName(d.hat) + (d.from ? ": " + d.from : "") : (d.from || (d.by === "you" || d.by === "merged" ? "" : "Suggested by " + bsName(d.by)));
+  var h = (up ? '' : '<div class="qtopic" ' + dirA(tp.title) + '>' + esc(tp.title) + '</div>') + '<h2 class="qtitle srx" id="qh" tabindex="-1">Idea ' + (all.indexOf(q) + 1) + ' of ' + all.length + ': ' + esc(d.text) + '</h2>';
   if(bsCouncilSkipped(q, QUESTIONS, state.answers)) return h + '<div class="bsgone"><p>You killed this extra on the extras card, so the council skips it.</p><button type="button" class="btn sec sm" data-action="bs-restore" data-key="' + esc("extras/" + d.id) + '">Restore it</button></div>' + bsNewIdeasHTML(q);
   if(own(kd, d.id) && kd[d.id]) return h + '<div class="bsgone"><p ' + dirA(d.text) + '>&ldquo;' + esc(d.text) + '&rdquo; is killed. It\'s in the bucket.</p><button type="button" class="btn sec sm" data-action="bs-restore" data-key="' + esc(key) + '">Restore it</button></div>' + bsNewIdeasHTML(q);
-  return h + bsIdeaHTML(q, a, key, from) + bsDeviceHTML("c:" + q.id) + bsNewIdeasHTML(q);
+  return h + bsDeviceHTML("c:" + q.id) + (bsRoomy() ? '<div class="tkright">' + bsIdeaHTML(q) + '</div>' : '') + bsNewIdeasHTML(q);
 }
 /* Cap's recap of round 1: every question with what you answered, then, hat by hat, the suggestions you kept and the
    cards you added among them. */
@@ -13974,34 +14154,37 @@ function bsTalkSend(){
      seen. */
   if(bsTalk.pending){ bsTalkSettle(); return; }
   var text = String(box.value || "").trim(), key = box.getAttribute("data-key") || "";
-  if(!text) return;
+  /* Nothing written: on to the next message, and past the last one, to the next idea, with the cursor in its box. */
+  if(!text){
+    delete bsDraft[key];
+    bsTalkNext();
+    focusQuiet(document.getElementById("tkbox"));
+    return;
+  }
   var steps = bsTalkSteps(talk), i = bsTalkCur(talk, steps), kept = bsTalkKeep(q, talk, text);
   if(!kept) return;
-  var moveOn = talk === "r1" || kept.answer;
   delete bsDraft[key];
   bsTalk.freshOut = kept.key;
-  if(kept.answer) bsTalk.freshStk = kept.key;
-  srSay(talk === "r1" ? "Answered." : kept.answer ? "Your answer is stuck to the idea." : "Your variant is a new idea, below the talk.");
+  if(talk !== "r1") bsTalk.freshStk = kept.key;
+  srSay(talk === "r1" ? "Answered." : "Sent. Your reply is on the idea.");
   faceFlash("pick", 1300);
-  if(moveOn && i < steps.length - 1) bsTalkMove(talk, i + 1, true);
+  if(i < steps.length - 1) bsTalkMove(talk, i + 1, true);
   else bsTalkDraw(true);
   focusQuiet(document.getElementById("tkbox"));
 }
-/* Text from a talk's box, kept: in round 1 an answer to the question the talk stands on; on the council your answer
-   to the comment you're answering, or a variant. */
+/* Text from a talk's box, kept: in round 1 an answer to the question the talk stands on; on the council a reply to the
+   message it stands on, or a change of your own on an idea no hat speaks on. */
 function bsTalkKeep(q, talk, text){
   var key;
   if(talk === "r1"){
     var st = bsTalkNow("r1");
     if(!st) return null;
     key = bsTalkAdd(st.q, st.m.kind === "spark" ? { text: text, spark: st.m.sid } : { text: text });
-    return key ? { key: key, answer: false } : null;
+    return key ? { key: key } : null;
   }
-  var r = bsTalk.reply;
-  bsTalk.reply = null;
-  var answer = !!(r && r.q === q.id && bsSays(q, r.hat).indexOf(r.say) !== -1);
-  key = bsTalkAdd(q, answer ? { text: text, kind: "answer", hat: r.hat, on: r.say } : { text: text, kind: "variant" });
-  return key ? { key: key, answer: answer } : null;
+  var at = bsTalkNow(talk);
+  key = bsTalkAdd(q, at ? { text: text, kind: "answer", hat: at.m.hat, on: at.m.say } : { text: text, kind: "change" });
+  return key ? { key: key } : null;
 }
 function bsTalkAdd(q, c){
   var a = bsTake(q);
@@ -14012,16 +14195,6 @@ function bsTalkAdd(q, c){
   bsPut(q, a);
   return q.id + "/" + c.id;
 }
-function bsTalkReply(hat, n){
-  var q = cur(), talk = bsTalkOf(q), m = null;
-  if(!talk || talk === "r1") return;
-  bsTalkSteps(talk).forEach(function(s){ if(s.m.hat === hat && s.m.n === n) m = s.m; });
-  if(!m) return;
-  bsTalk.reply = (bsTalk.reply && bsTalk.reply.q === q.id && bsTalk.reply.say === m.say) ? null : { q: q.id, hat: hat, n: n, say: m.say, m: m };
-  bsTalkDraw(false);
-  focusQuiet(bsTalk.reply ? document.getElementById("tkbox") : document.querySelector('#app [data-action="bs-talk-reply"][data-hat="' + hat + '"][data-n="' + n + '"]'));
-}
-function bsTalkUnreply(){ bsTalk.reply = null; bsTalkDraw(false); focusQuiet(document.getElementById("tkbox")); }
 /* Left and Right step a talk while the cursor isn't in a box. */
 function bsTalkArrow(ev){
   if((ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") || ev.shiftKey || !bsTalkOf(cur()) || !document.getElementById("tkmsgs")) return false;
@@ -14033,7 +14206,7 @@ function bsTalkArrow(ev){
 }
 /* After a take, focus goes to the next thing you might do with the same comment, or the box. */
 function bsTalkFocusAfterTake(){
-  focusQuiet(document.querySelector("#app .tkrow.cur .tkkb button:not(.done)") || document.getElementById("tkbox") || pageHeading());
+  focusQuiet(document.querySelector("#app .tkrow.cur .tkkb button") || document.getElementById("tkbox") || pageHeading());
 }
 
 /* The summary: what you wrote and what stands, with the answers to hand back. */
@@ -14114,10 +14287,14 @@ function bsAddFrom(key){
   if(!text || parts[0] !== "add" || parts[1] !== q.id) return;
   var a = bsTake(q);
   if(a.mine.length >= BS_MINE){ toast(false, "That's " + BS_MINE + " cards here, the most one card keeps."); return; }
-  a.mine.push({ id: bsMineId(a, q), text: text });
+  var mine = { id: bsMineId(a, q), text: text }, board = q.role === "council";
+  if(board) mine.kind = "change";
+  a.mine.push(mine);
   delete bsDraft[key];
   bsPut(q, a);
+  if(board){ bsBoxOpen[key] = false; bsTalk.freshStk = q.id + "/" + mine.id; }
   scrollKeep(render);
+  if(board) focusQuiet('#app [data-action="bs-box-open"][data-key="' + bsAttr(key) + '"]');
   var nt = document.querySelector('#app textarea[data-key="' + bsAttr(key) + '"]');
   if(nt) nt.focus();
   srSay("Added.");
@@ -14157,7 +14334,9 @@ function bsCommitDrafts(q){
     if(!v || p[0] !== "add") return;
     var a = bsTake(q);
     if(a.mine.length >= BS_MINE) return;
-    a.mine.push({ id: bsMineId(a, q), text: v });
+    var mc = { id: bsMineId(a, q), text: v };
+    if(q.role === "council"){ mc.kind = "change"; bsBoxOpen[key] = false; }
+    a.mine.push(mc);
     bsPut(q, a);
     n++;
   });
@@ -14206,7 +14385,7 @@ function bsKill(key, from){
   if(c.own){ a.mine.forEach(function(m){ if(m.id === c.id) m.killed = true; }); }
   else a.killed[c.id] = true;
   if(bsEdit === key) bsEdit = null;
-  if(c.idea) bsTalk.reply = null;
+  if(c.idea) bsTalk.open = false;
   var oq = bsOrderQ(), oa = oq ? state.answers[oq.id] : null, ok = bsOrderKeyOf(key);
   if(oa && Array.isArray(oa.order) && oa.order.indexOf(ok) !== -1) bsOrderGap[ok] = oa.order.indexOf(ok);
   bsPut(c.q, a);
@@ -14273,9 +14452,8 @@ function bsEditCancel(){
   scrollKeep(render);
   if(key) focusQuiet(document.querySelector('#app [data-action="bs-edit"][data-key="' + bsAttr(key) + '"]') || pageHeading());
 }
-/* Taking a comment: as a new idea of yours (it goes to your order), as a change to this idea (it sticks to the
-   idea), or, for Blue's version, as the idea's words. Your companion says so in the talk, and the comment stays the one
-   showing, since only an answer moves the talk on. */
+/* Taking a comment: as a change to this idea (it sticks to the idea), or, for Blue's version, as the idea's words. The
+   comment stays the one showing, since only a reply, or Enter with nothing written, moves the talk on. */
 function bsTake2(hat, n, how){
   var q = bsCur();
   if(!q || q.role !== "council") return;
@@ -14298,28 +14476,27 @@ function bsTake2(hat, n, how){
     bsRw = null;
     delete bsDraft["rw:" + q.id];
     bsPut(q, a);
-    bsTalk.freshOut = q.id + "/words";
     bsTalkDraw(false);
     bsTalkFocusAfterTake();
     srSay("Blue's version is the idea's words now, marked against the original.");
     faceFlash("pick", 1300);
     return;
   }
-  var kind = how === "change" ? "change" : "taken";
-  var same = function(m){ return bsTookFrom(m, kind, hat, say, q); };
+  var same = function(m){ return bsTookFrom(m, "change", hat, say, q); };
   if(a.mine.some(function(m){ return same(m) && !m.killed; })) return;
   var gone = null, id;
   a.mine.forEach(function(m){ if(!gone && same(m) && m.killed) gone = m; });
   if(gone){ delete gone.killed; id = gone.id; }
   else if(a.mine.length >= BS_MINE){ toast(false, "That's " + BS_MINE + " cards here, the most one card keeps."); return; }
-  else { id = bsMineId(a, q); a.mine.push({ id: id, text: say, kind: kind, hat: hat, on: say }); }
+  else { id = bsMineId(a, q); a.mine.push({ id: id, text: say, kind: "change", hat: hat, on: say }); }
   a.read[hat] = true;
   bsPut(q, a);
-  bsTalk.freshOut = q.id + "/" + id;
-  if(kind === "change") bsTalk.freshStk = bsTalk.freshOut;
+  var key = q.id + "/" + id, btn = document.querySelector("#app .tkarr.change"), at = btn ? btn.getBoundingClientRect() : null;
+  bsTalk.freshStk = key;
   bsTalkDraw(false);
+  bsFly(at, key, bsStickerHTML({ key: key, hat: hat, text: say, kind: "change" }));
   bsTalkFocusAfterTake();
-  srSay(kind === "change" ? "Taken as a change. It's stuck to the idea." : "Taken as a new idea. It's below the talk, and goes to your order.");
+  srSay("Taken as a change. It's on the idea.");
   faceFlash("pick", 1300);
 }
 function bsRwFocus(){ focusQuiet(document.querySelector('#app [data-action="bs-rw"]') || pageHeading()); }
@@ -14456,8 +14633,8 @@ function bsNext(){
   if(sleeping) wakeUp();
   advance();
 }
-/* Enter in a box adds the card; in an edit, it saves; in a talk, it sends. Escape leaves an edit, closes a box you
-   opened, or stops answering a comment. */
+/* Enter in a box adds the card; in an edit, it saves; in a talk, it sends. Escape leaves an edit, or closes a box you
+   opened. */
 function bsKey(ev){
   var t = ev.target;
   if(bsBinOpen() && ev.key === "Escape"){ ev.preventDefault(); bsBinClose(); return true; }
@@ -14465,8 +14642,8 @@ function bsKey(ev){
   if(!t || !t.getAttribute || t.getAttribute("data-role") !== "bs-field") return false;
   var key = t.getAttribute("data-key") || "";
   if(key.indexOf("talk:") === 0){
-    if(ev.key === "Enter" && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); bsTalkSend(); return true; }
-    if(ev.key === "Escape" && bsTalk.reply){ ev.preventDefault(); bsTalkUnreply(); return true; }
+    /* A held Enter sends once, and never races through the messages. */
+    if(ev.key === "Enter" && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); if(!ev.repeat) bsTalkSend(); return true; }
     return false;
   }
   if(ev.key === "Enter" && !ev.shiftKey && !ev.isComposing){
@@ -14502,7 +14679,7 @@ function bsBinOpen(){ var d = document.getElementById("bsbinp"); return !!(d && 
 function bsBinHTML(){
   var list = bsCards().filter(function(c){ return c.killed; });
   var where = function(c){
-    if(c.own) return "Yours" + (c.kind === "taken" ? ", taken from " + bsName(c.hat) : c.kind === "variant" ? ", a variant" : c.kind === "change" ? ", a change from " + bsName(c.hat) : c.kind === "answer" ? ", your answer to " + bsName(c.hat) : "") + ", under " + bsName(c.q.role === "council" ? c.q.idea.hat : c.hat);
+    if(c.own) return "Yours" + (c.kind === "taken" ? ", taken from " + bsName(c.hat) : c.kind === "variant" ? ", a variant" : c.self ? ", a change" : c.kind === "change" ? ", a change from " + bsName(c.hat) : c.kind === "answer" ? ", your reply to " + bsName(c.hat) : "") + ", under " + bsName(c.q.role === "council" ? c.q.idea.hat : c.hat);
     if(c.idea) return c.by === "you" ? "Your idea, killed on the council" : c.by === "merged" ? "A merged idea, killed on the council" : "Killed on the council, from " + bsName(c.by);
     if(c.q.role === "extras") return "An extra from " + bsName(c.hat);
     return "Suggested by " + bsName(c.hat);
@@ -14817,8 +14994,7 @@ document.addEventListener("click", function(ev){
   else if(act === "bs-talk-next" || act === "bs-talk-typing"){ bsTalkNext(); }
   else if(act === "bs-talk-prev"){ bsTalkPrev(); }
   else if(act === "bs-talk-send"){ bsTalkSend(); }
-  else if(act === "bs-talk-reply"){ bsTalkReply(el.getAttribute("data-hat"), parseInt(el.getAttribute("data-n") || "0", 10) || 0); }
-  else if(act === "bs-talk-unreply"){ bsTalkUnreply(); }
+  else if(act === "bs-pin"){ bsPinToggle(); }
   else if(act === "bs-rw"){ bsRwOpen(); }
   else if(act === "bs-rw-save"){ bsRwSave(); }
   else if(act === "bs-rw-cancel"){ bsRwCancel(); }
@@ -15027,6 +15203,8 @@ document.addEventListener("paste", function(ev){ if(ev.target && ev.target.id ==
 (function(){ var h = document.querySelector("header"); if(h && window.ResizeObserver) new ResizeObserver(function(){ if(drawerOpen) topSync(); }).observe(h); })();
 renderLib();
 placeCompanion();
+/* Across the width where the idea gets its own side, its card is drawn again the other way. */
+try{ (function(mq){ var go = function(){ placeCompanion(); if(bsBoardOn){ var fk = bsFocusInfo(); scrollKeep(render); bsFocusBack(fk); } }; if(mq.addEventListener) mq.addEventListener("change", go); else if(mq.addListener) mq.addListener(go); })(window.matchMedia("(min-width: 1200px)")); }catch(e){}
 ["(min-width: 1440px)", "(min-width: 881px)"].forEach(function(q){
   try{ var mq = window.matchMedia(q); if(mq.addEventListener){ mq.addEventListener("change", placeCompanion); } else if(mq.addListener){ mq.addListener(placeCompanion); } }catch(e){}
 });
