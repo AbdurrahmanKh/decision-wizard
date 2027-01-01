@@ -2,6 +2,15 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.6.1, 1 January 2027
+
+A brainstorm shows its chat from the start again.
+
+### Fixed
+
+- Wizard: a folded **Context** no longer covers the window. Since 1.5.1, a brainstorm opened almost blank until its context was shown, and pressing **Hide** on a question's context did the same.
+- Wizard: in **Your rounds**, folding a project no longer covers the window.
+
 ## Wizard 1.6.0 and skill 1.4.0, 30 December 2026
 
 A relay is set up in the wizard, in three steps.

@@ -46,9 +46,9 @@ html[data-size="large"]{--fs:1.15}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 html.booting body{visibility:hidden}
-.shut{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--bg);color:var(--ink)}
-.shut h1{font-size:1.4em;margin:0;color:inherit}
-.shut p{max-width:520px;margin:0}
+.storeshut{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--bg);color:var(--ink)}
+.storeshut h1{font-size:1.4em;margin:0;color:inherit}
+.storeshut p{max-width:520px;margin:0}
 body{font-family:'IBM Plex Sans','IBM Plex Sans Arabic',system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:calc(17px*var(--fs))}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px 60px}
 
@@ -1901,7 +1901,7 @@ html.dopen[data-topbar] header{position:sticky}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.6.0";
+var WIZARD_VERSION = "1.6.1";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -15052,7 +15052,7 @@ window.addEventListener("pageshow", function(ev){ if(ev.persisted) bigLeaving = 
 function storeShut(){
   var kids = document.body.children, box = document.createElement("div");
   for(var i=0;i<kids.length;i++){ kids[i].setAttribute("inert", ""); }
-  box.className = "shut";
+  box.className = "storeshut";
   box.setAttribute("role", "alert");
   box.innerHTML = '<h1>The wizard couldn\'t open your rounds</h1><p>Your rounds are kept in this browser, and the place they are kept in didn\'t open this time. Nothing is lost, and nothing was changed. Reload to try again.</p><button type="button" class="btn">Reload</button>';
   box.querySelector("button").addEventListener("click", function(){ try{ location.reload(); }catch(e){} });
