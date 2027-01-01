@@ -1969,7 +1969,7 @@ html.dopen[data-topbar] header{position:sticky}
 <script>
 "use strict";
 /* The wizard's version. Bump the last number (0.1.1) for a minor update, the middle one (0.2.0) for a major one. */
-var WIZARD_VERSION = "1.7.0";
+var WIZARD_VERSION = "1.7.1";
 
 var CONFIG = { title:"Decision Wizard", tagline:"", product:"" };
 
@@ -2022,6 +2022,7 @@ var bigLeaving = false, bigLeft = false, bigIdle = [], bigWarned = 0, bigMine = 
 var PAGE_ID = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 function isBig(k){ return k === LKEY || k.indexOf(RPFX) === 0 || k.indexOf(APFX) === 0; }
 function lsGet(k){
+  if(writeT && CURKEY && k === APFX + CURKEY) writingDone();
   if(BIG && isBig(k)){ var r = BIG[k]; return r ? r.v : null; }
   return boxGet(k);
 }
@@ -2470,7 +2471,20 @@ function leaveStill(key){
   patchEntry(e, { still: undefined });
   queueFileSave(key, true);
 }
+/* A note, or a comment on a grouped card, saves once: when you stop writing for a moment, or leave its box. Until then
+   it is only in this page's answers, so anything that reads the stored answers of the open round saves it first. */
+var writeT = 0;
+function saveWriting(){
+  if(writeT) clearTimeout(writeT);
+  writeT = setTimeout(writingDone, TIMING.noteSave);
+}
+function writingDone(){
+  if(!writeT) return;
+  clearTimeout(writeT); writeT = 0;
+  if(CURKEY && libEntry(CURKEY)) saveState();
+}
 function saveState(){
+  if(writeT){ clearTimeout(writeT); writeT = 0; }
   if(CURKEY){
     if(!lsSet(APFX + CURKEY, JSON.stringify(state))){ warnFull(); }
     var e = libEntry(CURKEY);
@@ -2496,7 +2510,7 @@ function updateExportNode(){
 function loadRoundIntoView(key){
   var r = readJSON(RPFX + key);
   if(!r || !Array.isArray(r.questions)) return false;
-  if(key !== CURKEY){ leaveStill(CURKEY); bsFresh(); }
+  if(key !== CURKEY){ writingDone(); leaveStill(CURKEY); bsFresh(); }
   QUESTIONS.length = 0;
   for(var i=0;i<r.questions.length;i++){ QUESTIONS.push(r.questions[i]); }
   CONFIG = normConfig(r.config);
@@ -4228,7 +4242,7 @@ function bcomment(itemId, val){
   a.items[itemId] = ia;
   state.answers[q.id] = a;
   markChanged();
-  saveState();
+  saveWriting();
 }
 function noteIds(q){ return (q && !isBatch(q)) ? [q.id].concat(fups(q).map(function(f){ return f.id; })) : []; }
 function setNote(id, val){
@@ -4239,7 +4253,7 @@ function setNote(id, val){
   if(String(val || "").trim()) a.comment = String(val);
   state.answers[id] = a;
   markChanged();
-  saveState();
+  saveWriting();
 }
 function toggleNote(id){
   var q = cur();
@@ -5389,10 +5403,18 @@ function startWatch(rec){
   w.on = true;
   if(typeof window.FileSystemObserver === "function"){
     try{
-      w.observer = new window.FileSystemObserver(function(){ scanSoon(rec); });
+      w.observer = new window.FileSystemObserver(function(list){ if(!ownSave(w, list)) scanSoon(rec); });
       Promise.resolve(w.observer.observe(rec.handle)).then(null, function(){ w.observer = null; });
     }catch(e){ w.observer = null; }
   }
+}
+/* The folder's news is only of the file the wizard itself just saved: nothing came in, so the other files aren't opened
+   again. Should another device have written it in that same moment, the next regular look finds it. */
+function ownSave(w, list){
+  return !!(w.mine && Date.now() - w.mine.at < 3000 && list && list.length && Array.prototype.every.call(list, function(x){
+    var n = x && x.changedHandle && x.changedHandle.name;
+    return !!n && (n === w.mine.name || n === w.mine.name + ".crswap");
+  }));
 }
 function stopWatch(key){
   var w = WATCH[key];
@@ -5849,6 +5871,7 @@ function queueFileSave(key, now){
   saveTimers[key] = setTimeout(function(){ delete saveTimers[key]; writeLinked(key).then(projectUI); }, now ? 0 : TIMING.fileSave);
 }
 function flushSaves(){
+  writingDone();
   for(var k in saveTimers){ if(own(saveTimers, k)){ clearTimeout(saveTimers[k]); delete saveTimers[k]; writeLinked(k); } }
 }
 /* A round with no file of its own yet gets one named after it. A name something else already uses is passed by. */
@@ -5995,13 +6018,14 @@ function writeLinked(key, force){
   }).then(function(fh){
     return fileFirst(fh, e, rec, name, rt, sv);
   }).then(function(fh){
-    var text = JSON.stringify(fileForm(rt.exp), null, 2);
+    var text = JSON.stringify(fileForm(rt.exp), null, 2), mine = function(){ if(WATCH[rec.key]) WATCH[rec.key].mine = { name: name, at: Date.now() }; };
     wrote = new Blob([text]).size;
+    mine();
     return fh.createWritable().then(function(w){
       return Promise.resolve(w.write(text)).then(function(){ return fh.getFile(); }).then(function(f2){
         /* One last look before the new text takes the file's place: if the file changed since it was read, the
            write is dropped and the changed file is dealt with first. */
-        if(stampOf(f2) === sv.read) return w.close();
+        if(stampOf(f2) === sv.read){ mine(); return w.close(); }
         return Promise.resolve(w.abort()).then(null, function(){}).then(function(){ throw wizHold("changed"); });
       });
     }).then(function(){ return fh.getFile(); });
@@ -7199,6 +7223,8 @@ function fieldBack(t){
 }
 function followRound(){
   if(!CURKEY) return;
+  var writing = writeT ? document.activeElement : null;
+  if(writeT){ clearTimeout(writeT); writeT = 0; }
   var r = readJSON(RPFX + CURKEY), st = validState(readJSON(APFX + CURKEY));
   if(!r || !Array.isArray(r.questions)) return;
   var nc = normConfig(r.config);
@@ -7206,6 +7232,7 @@ function followRound(){
   if(sameQs && sameCfg){
     if(JSON.stringify(st.answers) === JSON.stringify(state.answers)) return;
     state.answers = st.answers;
+    fieldBack(writing);
     followWait = true;
     if(followTimer) clearTimeout(followTimer);
     followTimer = setTimeout(function(){ followTimer = null; followCatchUp(); }, 120);
@@ -7400,7 +7427,7 @@ function setupFolders(){
   });
   document.addEventListener("visibilitychange", function(){ if(document.hidden) flushSaves(); else { wakeFolders(); followCatchUp(); } });
   window.addEventListener("focus", function(){ wakeFolders(); followCatchUp(); backNotices(); });
-  document.addEventListener("focusout", function(){ setTimeout(followCatchUp, 0); });
+  document.addEventListener("focusout", function(){ writingDone(); setTimeout(followCatchUp, 0); });
   document.addEventListener("pointerup", function(){ pressAt = 0; }, true);
   document.addEventListener("pointercancel", function(){ pressAt = 0; }, true);
   window.addEventListener("pagehide", flushSaves);
@@ -8970,7 +8997,7 @@ var LINES = {
   }
 };
 /* Timings, in milliseconds. Kept in one place so they are easy to tune. */
-var TIMING = { cpoll: 4000, statMin: 35000, statMax: 75000, statChance: 0.6, nudge: 120000, yawn: 150000, sleep: 180000, remind: 60000, fast: 6000, speedGap: 300000, hatGap: 300000, longThink: 60000, minLine: 6000, lineBase: 1200, linePerChar: 55, lineMax: 11000, actionLine: 13000, piece: 800, faceHold: 1500, staleLine: 45000, poll: 4000, fileSave: 500, scanDelay: 150, back: 8000, holdNew: 60000, hilite: 6000, bstype: 650, think: 1400, typed: 5000, hour: null, estChance: 1 / 3 };
+var TIMING = { cpoll: 4000, statMin: 35000, statMax: 75000, statChance: 0.6, nudge: 120000, yawn: 150000, sleep: 180000, remind: 60000, fast: 6000, speedGap: 300000, hatGap: 300000, longThink: 60000, minLine: 6000, lineBase: 1200, linePerChar: 55, lineMax: 11000, actionLine: 13000, piece: 800, faceHold: 1500, staleLine: 45000, poll: 4000, fileSave: 500, noteSave: 2000, scanDelay: 150, back: 8000, holdNew: 60000, hilite: 6000, bstype: 650, think: 1400, typed: 5000, hour: null, estChance: 1 / 3 };
 try{ if(window.__WIZ_TIMING){ for(var tk in window.__WIZ_TIMING){ if(Object.prototype.hasOwnProperty.call(window.__WIZ_TIMING, tk)) TIMING[tk] = window.__WIZ_TIMING[tk]; } } }catch(e){}
 function nowHour(){ return typeof TIMING.hour === "number" ? TIMING.hour : new Date().getHours(); }
 var HOLD = { hat: 1600, knockout: 900, pick: 1300, skip: 1600, greet: 5600, milestone: 4200, error: 5200, finish: 6500, quip: 5200, batch: 4600,

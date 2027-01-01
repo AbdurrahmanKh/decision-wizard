@@ -2,6 +2,15 @@
 
 What changed in the Decision Wizard and the d-wizard skill, newest first. The wizard and the skill keep their own version numbers. 
 
+## Wizard 1.7.1, 1 January 2027
+
+A note saves once, when you stop writing it.
+
+### Fixed
+
+- Wizard: a note, or a comment on a grouped card, no longer saves with every letter. It saves once, two seconds after you stop writing or as soon as you leave its box, in the browser and in the round's file.
+- Wizard: after saving into a project's folder, the wizard no longer opens every other file in that folder again.
+
 ## Wizard 1.7.0 and skill 1.4.1, 1 January 2027
 
 In the council, each idea is on a pinboard beside the chat, and whatever you write is your reply.

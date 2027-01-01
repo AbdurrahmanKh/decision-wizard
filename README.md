@@ -200,7 +200,7 @@ Complete examples are in [d-wizard/references](d-wizard/references).
 
 ## Versions
 
-- **Wizard: 1.7.0.** It's shown at the bottom of the wizard's Options panel.
+- **Wizard: 1.7.1.** It's shown at the bottom of the wizard's Options panel.
 - **Skill: 1.4.1.** It's in the skill's `SKILL.md`. It needs wizard 0.3.0 or later, 0.4.0 for rounds with ranking, number, or bracket questions, 0.6.0 for project folders, 0.7.0 for companions, 0.7.3 to drop a companion's zip on the wizard as it is, 0.9.0 for brainstorms, 0.11.0 for their round 2, 0.12.0 to keep rounds by project, 0.13.0 to set a stake apart from the notes, 1.1.0 for a companion's lines in the moments that come from what the companions remember, 1.2.0 for relay channels, and 1.3.0 for the switch that lets Claude listen for answers.
 
 A minor update bumps the last number (0.2.2). A major update bumps the middle number (0.3.0). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
